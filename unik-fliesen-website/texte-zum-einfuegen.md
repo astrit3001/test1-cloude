@@ -165,3 +165,29 @@ Projektfotos ersetzen. Wenn keine vorhanden: lieber löschen als fremde Räume z
 }
 ```
 Öffnungszeiten der Ausstellung ergänze ich, sobald du sie mir nennst (nicht auf der Seite gefunden).
+
+---
+
+## 7. Datenschutzerklärung (/datenschutz) – DRINGEND
+Die Seite zeigt nur den Wix-Platzhalter. Eine Datenschutzerklärung selbst zu „erfinden“ ist riskant – bitte mit einem
+Generator erstellen (z. B. e-recht24.de oder datenschutz-generator.de) und dort diese Punkte angeben, die auf eurer Seite
+**tatsächlich laufen** [sicher, im Quelltext gesehen]:
+- Hosting: **Wix.com Ltd.** (Israel; Angemessenheitsbeschluss der EU)
+- **Kontaktformular** (Vorname, Nachname, E-Mail, Telefon, Adresse, Nachricht)
+- **WhatsApp-Chat-Widget** von Smartarget (smartarget.online)
+- **Wix Stores** (Shop) und **Wix Bookings** (book-online)
+- Link zu **Google Maps** (Anfahrt)
+- Cookies / Cookie-Banner von Wix
+- Social-Links: Facebook, Instagram
+Verantwortlicher: Unik Fliesen GmbH, Osnabrücker Straße 284, 48429 Rheine, info@fliesen-unik.de
+
+## 8. Epoxidharz-Seite (jetzt /general-8)
+- URL ändern: Seite → SEO → URL-Slug → `epoxidharz-boden-rheine`
+- Menüname „Epoxidharz & Mikrozement“
+- „indieviduelle“ → **individuelle**; „Pommer“ → **[PRÜFEN: Polymer?]**; „Wand-und“ → **Wand- und**;
+  „Aussenbereich“ → **Außenbereich**; „Farb und Strukturreich“ → **farb- und strukturreich**; „z.b.“ → **z. B.**
+- Bilder heißen nur Nummern (`7c645016-….jpg`) → Alt-Texte, z. B. „Epoxidharzboden in Garage – Unik Fliesen Rheine“
+
+## 9. Shop
+~25 Produkte (Cifre-Serie) stehen mit **0,00 €**. Entweder Preise pflegen oder unter Produkt → „Preis auf Anfrage“
+bzw. Produkte ausblenden. 0-€-Angebote wirken unseriös und können als falsche Preisangabe gelten [vermutlich].

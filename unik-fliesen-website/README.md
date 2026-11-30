@@ -14,6 +14,7 @@ Labels: **[sicher]** = im Quelltext/auf der Seite geprüft · **[vermutlich]** =
 | 1 | Impressum: „USt-IdNr., **z. B.** DE321725545“ – Vorlagentext [sicher] | /impressum | „USt-IdNr.: DE…“ (echte Nr. prüfen) |
 | 2 | Impressum beruft sich auf „§ 5 TMG“ – TMG ist seit 14.05.2024 durch das DDG ersetzt [sicher] | /impressum | „Angaben gemäß § 5 DDG“ |
 | 3 | Rechtsform widersprüchlich: Impressum „GmbH“, Startseite-Footer „UG (haftungsbeschränkt)“ [sicher] | Startseite | überall „Unik Fliesen GmbH“ |
+| 4a | **Datenschutzseite enthält nur den Wix-Platzhaltertext** („muss angepasst werden …“) – keine echte Datenschutzerklärung [sicher laut Abruf] | /datenschutz | echte DSGVO-Erklärung (Generator, s. texte-zum-einfuegen.md §7) – höchstes Abmahnrisiko |
 | 4 | Fremdbilder: Unsplash-/Wix-Stockfotos („Image by Jurre Houtkamp“, „A soffa…“) als Leistungsbilder [sicher] | Start, /innenraeume, /angebot | durch eigene Projektfotos ersetzen |
 
 ## Priorität 2 – Mehr Anfragen
@@ -27,7 +28,9 @@ Labels: **[sicher]** = im Quelltext/auf der Seite geprüft · **[vermutlich]** =
 ## Priorität 3 – Google / SEO
 | # | Problem | Lösung |
 |---|---------|--------|
-| 9 | Sitemap enthält Vorlagen-Seiten: general-5, general-8, general-clean, projects-7, single-project(-1), book-online, shop, fliesen-1, info [sicher] | prüfen: löschen oder „nicht indexieren“ |
+| 9 | Sitemap enthält Vorlagen-Seiten: general-5, general-clean, projects-7, single-project(-1), book-online, fliesen-1, info [sicher; Inhalt nur bei general-8/shop geprüft] | einzeln öffnen: leere löschen |
+| 9a | **/general-8 ist eure echte Epoxidharz-Seite** (guter Inhalt), aber mit Vorlagen-URL [sicher] | URL ändern auf /epoxidharz-boden-rheine (Wix legt Weiterleitung an); Tippfehler „indieviduelle“, „Pommer“ |
+| 9b | **Shop: rund 25 Fliesen mit „Preis 0,00 €“** [sicher] | Preise eintragen oder Text „Preis auf Anfrage“ / Produkte ausblenden |
 | 10 | H1 Startseite „Außergewöhnliche Gestaltung & Renovierungen“ ohne „Fliesenleger Rheine“ [sicher] | z. B. „Fliesenleger in Rheine – Fliesen, Badsanierung & Mikrozement“ |
 | 11 | Meta-Keywords „Business, tagline“ auf allen Seiten (Vorlagenrest) [sicher; SEO-Wirkung gering] | entfernen |
 | 12 | Tippfehler: „Leistunen“, „weitere Leisungen“ (Start); „Sänitärbereich“, „Sillikonfuge“, „spezialisten“, „Terassen“ (/angebot) [sicher] | korrigieren |
