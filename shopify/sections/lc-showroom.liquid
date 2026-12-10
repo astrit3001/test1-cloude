@@ -5,7 +5,7 @@
     nimmt die Farbe des Raums an, dahinter steht groß die Produktart (z. B. MARMOR).
   - Klick auf das mittlere Bild: das Bild wächst randlos auf die ganze Fläche, dazu Infos und eine
     3D-Musterfliese im echten Seitenverhältnis (aus der ersten Formatangabe, z. B. 60x120).
-  - „Im Badplaner ausprobieren“ übergibt die Fliese an den Badplaner (Event lc:plan auf derselben Seite, sonst ?lc_fliese=).
+  - Der Planer-Knopf (Text je nach Rubrik, z. B. „Küche damit planen“, pro Block änderbar) übergibt die Fliese an den Badplaner (Event lc:plan auf derselben Seite, sonst ?lc_fliese=).
   - Block „Look“ (Shop the Look): eigenes Raumbild mit bis zu 6 Produktpunkten (Waschtisch, Spiegel, Armatur …),
     die im Vollbild als pulsierende Punkte mit Produktkarte erscheinen, dazu die Liste „Im Raum“.
   - Ohne WebGL: einfache Wisch-Leiste. prefers-reduced-motion: kein Schwung, keine Verbiegung, kein Flug.
@@ -109,7 +109,7 @@
           -%}
           <li>
             <button type="button" class="lc-sr__item" data-item data-key="look-{{ block.id }}"
-              data-id="{% if tp != blank %}{{ tp.id }}{% endif %}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}"
+              data-id="{% if tp != blank %}{{ tp.id }}{% endif %}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}" data-plan-label="{{ block.settings.plan_label | escape }}"
               data-title="{{ ltitle | escape }}" data-vendor="{{ block.settings.kicker | escape }}" data-url="{% if tp != blank %}{{ tp.url }}{% endif %}" data-word="{{ block.settings.word | default: 'Look' | escape }}"
               data-price="{% if tp != blank %}{{ tp.price_min | money | escape }}{% endif %}" data-varies="{% if tp != blank %}{{ tp.price_varies }}{% endif %}" data-formats="{{ formats | escape }}" data-colors="{% if tp != blank %}{{ tp.variants.size }}{% else %}0{% endif %}"
               data-img="{{ img | image_url: width: 900 }}" data-hi="{{ img | image_url: width: 2200 }}" data-tex="{{ tex }}" data-spots="{{ spots | escape }}" {{ block.shopify_attributes }}>
@@ -151,7 +151,7 @@
               -%}
               <li>
                 <button type="button" class="lc-sr__item" data-item
-                  data-id="{{ p.id }}" data-key="{{ p.id }}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}"
+                  data-id="{{ p.id }}" data-key="{{ p.id }}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}" data-plan-label="{{ block.settings.plan_label | escape }}"
                   data-title="{{ title | escape }}" data-vendor="{{ p.vendor | escape }}" data-url="{{ p.url }}" data-word="{{ word | escape }}"
                   data-price="{{ p.price_min | money | escape }}" data-varies="{{ p.price_varies }}" data-formats="{{ formats | escape }}" data-colors="{{ p.variants.size }}"
                   data-img="{{ p.featured_image | image_url: width: 900 }}" data-hi="{{ p.featured_image | image_url: width: 2200 }}" data-tex="{{ tex }}">
@@ -666,7 +666,7 @@
         const zu = this.$('[data-z-url]');
         zu.hidden = !d.url; if (d.url) zu.href = d.url;
         this.$('[data-z-plan]').href = this.planUrl(d);
-        this.$('[data-z-plan]').textContent = d.id ? 'Im Badplaner ausprobieren' : 'Diesen Look planen';
+        this.$('[data-z-plan]').textContent = this.planLabel(d);
         this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
         this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
         this.spots(it);
@@ -802,6 +802,19 @@
         this.update(true);
       }
       // ---------- Übergabe an den Badplaner ----------
+      planLabel(d) {
+        if (d.planLabel) return d.planLabel;
+        const g = (d.group || '').toLowerCase();
+        const by = [['bad', 'Im Badplaner ausprobieren'], ['spa', 'Im Badplaner ausprobieren'], ['wellness', 'Im Badplaner ausprobieren'],
+          ['ku', 'Küche damit planen'], ['ess', 'Essbereich damit planen'], ['wohn', 'Wohnraum damit planen'], ['kamin', 'Kaminwand damit planen'],
+          ['schlaf', 'Schlafzimmer damit planen'], ['flur', 'Flur damit planen'], ['eingang', 'Flur damit planen'], ['trepp', 'Treppe damit planen'],
+          ['pool', 'Pool damit planen'], ['terr', 'Terrasse damit planen'], ['garten', 'Terrasse damit planen'], ['outdoor', 'Terrasse damit planen'],
+          ['fassad', 'Projekt anfragen'], ['gastro', 'Projekt anfragen'], ['hotel', 'Projekt anfragen'], ['shop', 'Projekt anfragen']];
+        const hit = by.find(([k]) => g.indexOf(k) === 0);
+        if (hit) return hit[1];
+        const pj = { bad: 'Im Badplaner ausprobieren', komplettbad: 'Im Badplaner ausprobieren', wohnen: 'Wohnraum damit planen', terrasse: 'Terrasse damit planen' }[d.projekt];
+        return pj || (d.id ? 'Im Badplaner ausprobieren' : 'Diesen Look planen');
+      }
       planUrl(d) {
         const p = this.dataset.planner;
         return p + (p.indexOf('?') > -1 ? '&' : '?') + 'lc_fliese=' + d.id + '#konfigurator-' + (d.projekt || 'bad');
@@ -1141,6 +1154,12 @@
             }
           ],
           "default": "bad"
+        },
+        {
+          "type": "text",
+          "id": "plan_label",
+          "label": "Text auf dem Planer-Knopf",
+          "info": "Leer = passend zur Rubrik, z. B. „Küche damit planen“ oder „Projekt anfragen“."
         }
       ]
     },
@@ -1208,6 +1227,12 @@
             }
           ],
           "default": "komplettbad"
+        },
+        {
+          "type": "text",
+          "id": "plan_label",
+          "label": "Text auf dem Planer-Knopf",
+          "info": "Leer = passend zur Rubrik, z. B. „Küche damit planen“ oder „Projekt anfragen“."
         },
         {
           "type": "paragraph",
