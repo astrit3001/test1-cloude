@@ -121,8 +121,23 @@
         {%- endif -%}
         {%- assign col = block.settings.collection -%}
         {%- if block.type == 'kollektion' and col != blank -%}
-          {%- for p in col.products limit: block.settings.limit -%}
-            {%- if p.featured_image -%}
+          {%- assign bc = 0 -%}
+          {%- for p in col.products -%}
+            {%- if bc >= block.settings.limit -%}{%- break -%}{%- endif -%}
+            {%- liquid
+              assign rimg = ''
+              for im in p.images
+                if im.src contains 'anwendung' or im.src contains 'ambient' or im.src contains 'raum'
+                  assign rimg = im
+                  break
+                endif
+              endfor
+              if rimg == '' and block.settings.nur_raum == false and p.featured_image
+                assign rimg = p.featured_image
+              endif
+            -%}
+            {%- if rimg != '' -%}
+              {%- assign bc = bc | plus: 1 -%}
               {%- liquid
                 assign n = n | plus: 1
                 assign title = p.title | split: ' – Preis' | first | split: ' - Preis' | first
@@ -155,8 +170,8 @@
                   data-id="{{ p.id }}" data-key="{{ p.id }}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}" data-plan-label="{{ block.settings.plan_label | escape }}"
                   data-title="{{ title | escape }}" data-vendor="{{ p.vendor | escape }}" data-url="{{ p.url }}" data-word="{{ word | escape }}"
                   data-price="{{ p.price_min | money | escape }}" data-varies="{{ p.price_varies }}" data-formats="{{ formats | escape }}" data-colors="{{ p.variants.size }}"
-                  data-img="{{ p.featured_image | image_url: width: 900 }}" data-hi="{{ p.featured_image | image_url: width: 2200 }}" data-tex="{{ tex }}">
-                  {{ p.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: title, sizes: '(max-width: 749px) 70vw, 320px', widths: '400, 600' }}
+                  data-img="{{ rimg | image_url: width: 900 }}" data-hi="{{ rimg | image_url: width: 2200 }}" data-tex="{{ tex }}">
+                  {{ rimg | image_url: width: 600 | image_tag: loading: 'lazy', alt: title, sizes: '(max-width: 749px) 70vw, 320px', widths: '400, 600' }}
                   <span>{{ title }}</span>
                 </button>
               </li>
@@ -409,7 +424,11 @@
         const r = this.getBoundingClientRect();
         this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
         const mob = this.W < 750;
-        this.ch = mob ? Math.min(this.H * 0.58, this.W * 0.84 * 1.25) : Math.min(this.H * 0.58, 640);
+        const tp = this.$('.lc-sr__top'), bt = this.$('.lc-sr__bottom');
+        const ht = tp ? Math.max(0, tp.getBoundingClientRect().bottom - r.top) : 0, hb = bt ? Math.max(0, r.bottom - bt.getBoundingClientRect().top) : 0;
+        const av = Math.max(220, this.H - ht - hb - (mob ? 16 : 32));
+        this.oy = (hb - ht) / 2;
+        this.ch = mob ? Math.min(av, this.W * 0.84 * 1.25) : Math.min(av, 640);
         this.cw = this.ch * 0.8;
         this.S = this.cw * (mob ? 1.08 : 1.12);
         const curve = (+this.dataset.curve || 0) / 100;
@@ -483,7 +502,7 @@
         const zoomed = this.zoomTo > 0 || this.zoom > 0;
         this.slots().forEach((s) => {
           const isZ = zoomed && s.k === this.zoomSlot, it = s.it;
-          gl.uniform2f(u.uC, s.x, (1 - ia) * -50);
+          gl.uniform2f(u.uC, s.x, (1 - ia) * -50 + (this.oy || 0) * (isZ ? 1 - z : 1));
           gl.uniform2f(u.uS, this.cw, this.ch);
           gl.uniform1f(u.uBend, bend);
           gl.uniform1f(u.uZ, isZ ? z : 0);
@@ -865,7 +884,7 @@
   .lc-sr__top > * { pointer-events: auto; }
   .lc-sr__top > :first-child { flex: none; }
   .lc-sr__kicker { margin: 0 0 8px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(244,239,231,.62); }
-  .lc-sr__title { margin: 0; max-width: 14ch; color: #f4efe7; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+  .lc-sr__title { margin: 0; max-width: 22ch; color: #f4efe7; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
   .lc-sr__chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; max-width: min(64vw, 1000px); pointer-events: auto; position: relative; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .lc-sr__chips::-webkit-scrollbar { display: none; }
   .lc-sr__chip { flex: none; white-space: nowrap; font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: rgba(244,239,231,.78); cursor: pointer; transition: background .25s, color .25s; }
@@ -1136,6 +1155,13 @@
           "max": 24,
           "step": 1,
           "default": 10
+        },
+        {
+          "type": "checkbox",
+          "id": "nur_raum",
+          "label": "Nur Produkte mit Raumbild zeigen",
+          "info": "Zeigt nur Produkte, deren Bild-Dateiname anwendung, ambient oder raum enthält.",
+          "default": true
         },
         {
           "type": "text",

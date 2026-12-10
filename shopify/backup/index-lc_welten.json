@@ -1,0 +1,107 @@
+{
+  "type": "lc-collection-carousel",
+  "blocks": {
+    "t1": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-holzoptik",
+        "label": "Fliesen in Holzoptik",
+        "image": "shopify://shop_images/lunaceram-kueche-holzoptik.png",
+        "link": ""
+      }
+    },
+    "t2": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-marmoroptik",
+        "label": "Fliesen in Marmoroptik",
+        "image": "shopify://shop_images/lunaceram-marmorbad.png",
+        "link": ""
+      }
+    },
+    "t5": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-grossformat",
+        "label": "XXL-Großformat",
+        "image": "shopify://shop_images/lunaceram-grossformat-wohnraum.png",
+        "link": ""
+      }
+    },
+    "t8": {
+      "type": "tile",
+      "settings": {
+        "collection": "villa-ceramica-terrassenplatten-2-cm",
+        "label": "Outdoor & Terrasse",
+        "image": "shopify://shop_images/lunaceram-outdoor-pool.png",
+        "link": ""
+      }
+    },
+    "t3": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-steinoptik",
+        "label": "Fliesen in Steinoptik",
+        "link": ""
+      }
+    },
+    "t4": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-betonoptik",
+        "label": "Fliesen in Betonoptik",
+        "link": ""
+      }
+    },
+    "t6": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-poliert",
+        "label": "Polierte Fliesen",
+        "link": ""
+      }
+    },
+    "t7": {
+      "type": "tile",
+      "settings": {
+        "collection": "fliesen-matt",
+        "label": "Matte Fliesen",
+        "link": ""
+      }
+    },
+    "t9": {
+      "type": "tile",
+      "settings": {
+        "collection": "bad-sanitar",
+        "label": "Bad & Sanitär",
+        "link": ""
+      }
+    },
+    "t10": {
+      "type": "tile",
+      "settings": {
+        "collection": "bauchemie",
+        "label": "Fliesenkleber & Bauchemie",
+        "link": ""
+      }
+    }
+  },
+  "block_order": [
+    "t1",
+    "t2",
+    "t5",
+    "t8",
+    "t3",
+    "t4",
+    "t6",
+    "t7",
+    "t9",
+    "t10"
+  ],
+  "settings": {
+    "title": "Fliesenwelten",
+    "heading_style": "lines",
+    "padding_top": 20,
+    "padding_bottom": 20
+  }
+}
