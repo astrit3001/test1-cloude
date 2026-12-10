@@ -216,7 +216,7 @@
   </lc-showroom>
 </section>
 
-{% javascript %}
+<script>
   if (!customElements.get('lc-showroom')) {
     const VS = `
       attribute vec2 aP;
@@ -843,9 +843,9 @@
       }
     });
   }
-{% endjavascript %}
+</script>
 
-{% stylesheet %}
+<style>
   .lc-sr { --c: 40,36,32; position: relative; height: calc(var(--h, 92) * 1svh); min-height: 560px; max-height: 1100px; overflow: hidden; color: #f4efe7; background: #0c0b0a; isolation: isolate; }
   .lc-sr__app { position: absolute; inset: 0; display: block; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .lc-sr__bg { position: absolute; inset: -10%; z-index: 0; background: radial-gradient(60% 55% at 50% 52%, rgba(var(--c), .95) 0%, rgba(var(--c), .35) 45%, rgba(12,11,10,0) 75%), #0c0b0a; }
@@ -1054,7 +1054,7 @@
     .lc-sr__zoom.is-look .lc-sr__za { margin-top: 4px; }
     .lc-sr__zoom.is-look .lc-sr__lookh { margin: 2px 0 4px; }
   }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {

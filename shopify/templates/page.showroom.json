@@ -1,0 +1,119 @@
+{
+  "sections": {
+    "showroom": {
+      "type": "lc-showroom",
+      "blocks": {
+        "baeder": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Bäder",
+            "collection": "fliesen-marmoroptik",
+            "limit": 12,
+            "word": "",
+            "projekt": "bad",
+            "plan_label": ""
+          }
+        },
+        "wohnen": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Wohnen",
+            "collection": "fliesen-holzoptik",
+            "limit": 12,
+            "word": "",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "stein": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Stein & Beton",
+            "collection": "fliesen-steinoptik",
+            "limit": 12,
+            "word": "",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "xxl": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Großformat",
+            "collection": "fliesen-grossformat",
+            "limit": 12,
+            "word": "",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "outdoor": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Outdoor",
+            "collection": "terrassenplatten-2-cm-20-mm-outdoor-feinsteinzeug",
+            "limit": 12,
+            "word": "",
+            "projekt": "terrasse",
+            "plan_label": ""
+          }
+        }
+      },
+      "block_order": [
+        "baeder",
+        "wohnen",
+        "stein",
+        "xxl",
+        "outdoor"
+      ],
+      "settings": {
+        "kicker": "Showroom",
+        "title": "Räume, die man fühlen kann",
+        "height": 92,
+        "curve": 55,
+        "drift": true,
+        "planner_url": "/pages/showroom",
+        "whatsapp": "4917662596394"
+      }
+    },
+    "konfig": {
+      "type": "lc-configurator",
+      "settings": {
+        "title": "Projekt-Konfigurator",
+        "intro": "Projekt wählen, Maße eingeben, Ausstattung, Fliesen und Sanitär anklicken – Material und geschätzte Gesamtkosten werden sofort berechnet.",
+        "whatsapp": "4917662596394",
+        "privacy_url": "",
+        "bath_from": 20000,
+        "spread": 15,
+        "show_3d": true,
+        "pattern_extra": 45,
+        "lay_min": 40,
+        "lay_max": 70,
+        "lay_bath": 200,
+        "xxl_min": 25,
+        "xxl_max": 45,
+        "options": "A|bad|WC|single|Stand-WC mit Aufputz-Spülkasten|400|900|pauschal\nA|bad|WC|single|Wand-WC mit Vorwandelement & Unterputz-Spülkasten|900|2000|pauschal\nA|bad|WC|single|Dusch-WC (WC mit Bidet-Funktion)|2000|4500|pauschal\nA|bad|WC-Extras|multi|Separates Bidet|800|1600|pauschal\nA|bad|WC-Extras|multi|WC-Sitz mit Absenkautomatik|60|150|pauschal\nA|bad|WC-Extras|multi|Urinal|600|1200|pauschal\nA|bad|Dusche|multi|Duschwanne / Duschboard – Einbau & Anschluss|600|1000|pauschal\nA|bad|Dusche|multi|Bodengleiche, geflieste Dusche – Abdichtung & Gefälle|1500|2500|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|90 × 90 cm|935|1105|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|120 × 90 cm|1190|1445|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|140 × 90 cm|1360|1615|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|Walk-in ab 160 × 90 cm|1700|2210|pauschal\nA|bad|Duschablauf|single|Punktablauf|250|500|pauschal\nA|bad|Duschablauf|single|Duschrinne (befliesbar)|600|1100|pauschal\nA|bad|Duschablauf|single|Wandablauf|800|1500|pauschal\nA|bad|Duschbrause|single|Hand- & Kopfbrause (Aufputz-Set)|300|700|pauschal\nA|bad|Duschbrause|single|Regendusche Ø 30 cm mit Thermostat|700|1500|pauschal\nA|bad|Duschbrause|single|Regendusche Ø 40–50 cm, Unterputz-System|1400|3000|pauschal\nA|bad|Duschabtrennung|single|Walk-in Glaswand|700|1600|pauschal\nA|bad|Duschabtrennung|single|Glas-Drehtür / Pendeltür|900|2000|pauschal\nA|bad|Duschabtrennung|single|Schiebetür / Nischenlösung|1000|2200|pauschal\nA|bad|Duschabtrennung|single|Maßanfertigung Glas|1800|4000|pauschal\nA|bad|Dusch-Extras|multi|Gemauerte, geflieste Sitzbank|600|1400|pauschal\nA|bad|Dusch-Extras|multi|Klappsitz|150|450|pauschal\nA|bad|Dusch-Extras|multi|Geflieste Wandnische|300|800|pauschal\nA|bad|Badewanne|single|Einbauwanne|1200|2800|pauschal\nA|bad|Badewanne|single|Freistehende Badewanne|2500|6500|pauschal\nA|bad|Badewanne|single|Whirlpool-Wanne|4500|10000|pauschal\nA|bad|Waschplatz|single|Einzelwaschtisch (Montage & Anschluss)|300|700|pauschal\nA|bad|Waschplatz|single|Doppelwaschtisch (Montage & Anschluss)|600|1300|pauschal\nA|bad|Heizung & Licht|multi|Handtuchheizkörper|400|1100|pauschal\nA|bad|Heizung & Licht|multi|LED-Beleuchtung & Elektroarbeiten|900|2200|pauschal\nA|bad|Heizung & Licht|multi|Lüfter|300|800|pauschal\nL|alle|Vorarbeiten|multi|Altbelag entfernen & entsorgen|25|45|m2_fliesen\nL|innen|Vorarbeiten|multi|Abdichtung Nassbereich|25|45|m2_boden\nL|alle|Vorarbeiten|multi|Untergrund ausgleichen / Estrich|20|40|m2_boden\nL|bad|Vorarbeiten|multi|Sanitär-Rohinstallation (Leitungen neu)|1500|4000|pauschal\nL|innen|Fußbodenheizung|single|Elektrische Fußbodenheizung|60|110|m2_boden\nL|innen|Fußbodenheizung|single|Warmwasser-Fußbodenheizung|80|130|m2_boden",
+        "options_extra": "A|bad|Duschabtrennung|single|Trennmauer aus Ytong (gemauert, je Maß)|700|700|pauschal\nA|bad|Nischen in der Trennmauer (zum Verfliesen)|single|1 Nische|200|200|pauschal\nA|bad|Nischen in der Trennmauer (zum Verfliesen)|single|2 Nischen|400|400|pauschal\nA|bad|Nischen in der Trennmauer (zum Verfliesen)|single|3 Nischen|600|600|pauschal\nA|bad|Maler: Wände ohne Fliesen|single|Spachteln (Q2) & 2× streichen (Feuchtraumfarbe)|22|30|m2_rest\nA|bad|Maler: Wände ohne Fliesen|single|Vliestapete & 2× streichen|30|40|m2_rest\nA|bad|Decke (Trockenbau & Maler)|single|Bestehende Decke spachteln & streichen|25|35|m2_decke\nA|bad|Decke (Trockenbau & Maler)|single|Bestehende Decke: Vliestapete & streichen|32|42|m2_decke\nA|bad|Decke (Trockenbau & Maler)|single|Abgehängte Rigips-Decke (Feuchtraumplatte) + spachteln & streichen|85|110|m2_decke\nA|bad|Decke (Trockenbau & Maler)|single|Abgehängte Rigips-Decke (Feuchtraumplatte) + Vliestapete & streichen|95|120|m2_decke\nA|bad|LED-Spots in der abgehängten Decke|single|4 LED-Spots inkl. Anschluss|440|600|pauschal\nA|bad|LED-Spots in der abgehängten Decke|single|6 LED-Spots inkl. Anschluss|660|900|pauschal\nA|bad|LED-Spots in der abgehängten Decke|single|8 LED-Spots inkl. Anschluss|880|1200|pauschal",
+        "img_komplett": "shopify://shop_images/lunaceram-marmorbad.png",
+        "img_bad": "shopify://shop_images/lunaceram-beratung-showroom-4k.png",
+        "img_wohnen": "shopify://shop_images/lunaceram-kueche-holzoptik.png",
+        "img_terrasse": "shopify://shop_images/lunaceram-outdoor-pool.png",
+        "col_tiles_1": "fliesen-marmoroptik",
+        "col_tiles_2": "fliesen-holzoptik",
+        "col_tiles_3": "fliesen-steinoptik",
+        "col_tiles_4": "fliesen-betonoptik",
+        "col_tiles_5": "fliesen-grossformat",
+        "col_outdoor": "villa-ceramica-terrassenplatten-2-cm",
+        "per_collection": 24,
+        "col_sanitary": "bad-sanitar",
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    }
+  },
+  "order": [
+    "showroom",
+    "konfig"
+  ]
+}
+
