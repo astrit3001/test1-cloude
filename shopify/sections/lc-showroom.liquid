@@ -316,29 +316,49 @@
         this.pos = this.target = 0; this.lastAct = -1;
         if (this.gl && !this.reduce) { this.pos = -this.S * 3; this.intro = 0; }
         this.update(true);
+        this.sc = null; this.stream();
         this.kick();
       }
-      loadAll() {
-        if (this.loading) return; this.loading = true;
-        this.all.forEach((it, k) => {
-          const im = new Image();
-          im.crossOrigin = 'anonymous';
-          im.decoding = 'async';
-          im.onload = () => {
-            it.img = im;
+      loadAll() { this.streamOn = true; this.sc = null; this.stream(); }
+      // Bilder nur rund um die aktuelle Position laden (auch bei 100+ Räumen wenig Grafikspeicher)
+      stream() {
+        if (!this.streamOn || !this.n) return;
+        const c = this.S ? Math.round(this.pos / this.S) : 0, at = (d) => this.items[(((c + d) % this.n) + this.n) % this.n];
+        const near = 6, keep = new Set();
+        for (let d = -near - 4; d <= near + 4; d++) keep.add(at(d));
+        for (let d = 0; d <= near; d++) { this.fetch(at(d)); if (d) this.fetch(at(-d)); }
+        if (this.gl && this.all.length > 2 * near + 9) {
+          this.all.forEach((it) => {
+            if (keep.has(it) || !it.req) return;
+            if (it.tex) this.gl.deleteTexture(it.tex);
+            it.tex = null; it.ok = 0; it.img = null; it.req = false;
+          });
+        }
+      }
+      fetch(it) {
+        if (!it || it.req) return;
+        it.req = true;
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.decoding = 'async';
+        im.onload = () => {
+          if (!it.req) return; // inzwischen wieder entladen
+          it.img = im;
+          if (!it.colDone) {
             try {
-              const c = document.createElement('canvas'); c.width = c.height = 6;
-              const x = c.getContext('2d'); x.drawImage(im, 0, 0, 6, 6);
+              const cv = document.createElement('canvas'); cv.width = cv.height = 6;
+              const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 6, 6);
               const px = x.getImageData(0, 0, 6, 6).data; let r = 0, g = 0, b = 0;
               for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
-              const m = (px.length / 4) * 255; it.col = [r / m, g / m, b / m];
+              const m = (px.length / 4) * 255; it.col = [r / m, g / m, b / m]; it.colDone = true;
             } catch (e) { /* ohne CORS keine Farbe */ }
-            if (this.gl) this.upload(it);
-            if (this.items[this.lastAct] === it) this.update(true);
-            this.kick();
-          };
-          setTimeout(() => { im.src = it.d.img; }, k * 30);
-        });
+          }
+          if (this.gl) this.upload(it);
+          if (this.items[this.lastAct] === it) this.update(true);
+          this.kick();
+        };
+        im.onerror = () => { it.req = false; };
+        im.src = it.d.img;
       }
       // ---------- WebGL ----------
       initGL() {
@@ -407,6 +427,8 @@
       tick() {
         this.raf = 0;
         if (!this.gl || !this.n) return;
+        const sc = Math.round(this.pos / this.S);
+        if (sc !== this.sc) { this.sc = sc; this.stream(); }
         const prev = this.pos, now = performance.now();
         const canDrift = this.drift && this.zoomTo === 0 && !this.hover && this.intro >= 1 && this.inView !== false;
         if (!this.dragging) {
@@ -498,6 +520,7 @@
         this.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => {
           this.querySelectorAll('[data-filter]').forEach((x) => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-selected', x === b); });
           this.setFilter(b.dataset.filter);
+          const cw = b.parentElement; cw.scrollTo({ left: b.offsetLeft - (cw.clientWidth - b.offsetWidth) / 2, behavior: this.reduce ? 'auto' : 'smooth' });
         }));
         this.btns.forEach((b) => b.addEventListener('click', () => {
           const i = this.items.indexOf(this.map.get(b.dataset.id));
@@ -810,10 +833,12 @@
 
   .lc-sr__top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: clamp(20px, 3.4vw, 44px) clamp(16px, 4vw, 56px) 0; pointer-events: none; }
   .lc-sr__top > * { pointer-events: auto; }
+  .lc-sr__top > :first-child { flex: none; }
   .lc-sr__kicker { margin: 0 0 8px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(244,239,231,.62); }
   .lc-sr__title { margin: 0; max-width: 14ch; color: #f4efe7; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
-  .lc-sr__chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .lc-sr__chip { font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: rgba(244,239,231,.78); cursor: pointer; transition: background .25s, color .25s; }
+  .lc-sr__chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; max-width: min(64vw, 1000px); pointer-events: auto; position: relative; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .lc-sr__chips::-webkit-scrollbar { display: none; }
+  .lc-sr__chip { flex: none; white-space: nowrap; font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: rgba(244,239,231,.78); cursor: pointer; transition: background .25s, color .25s; }
   .lc-sr__chip:hover { color: #fff; }
   .lc-sr__chip.is-active { background: #f4efe7; color: #141210; }
   .lc-sr__chip:focus-visible, .lc-sr__nav:focus-visible, .lc-sr__btn:focus-visible, .lc-sr__close:focus-visible { outline: 2px solid #f4efe7; outline-offset: 3px; }
