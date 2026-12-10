@@ -332,8 +332,8 @@
 
         this.modal.hidden = false;
         document.documentElement.style.overflow = 'hidden';
-        this.modal.classList.remove('is-open');
-        this.fly(small, this.$('[data-z-media]'), () => {}, true);
+        this.modal.classList.remove('is-open', 'is-landed', 'is-closing');
+        this.fly(small, this.$('[data-z-media]'), () => this.modal.classList.add('is-landed'), true);
         requestAnimationFrame(() => this.modal.classList.add('is-open'));
         this.$('.lc-cf__close').focus({ preventScroll: true });
       }
@@ -342,19 +342,19 @@
         const c = this.card;
         const done = () => {
           this.modal.hidden = true;
-          this.modal.classList.remove('is-open', 'is-closing');
+          this.modal.classList.remove('is-open', 'is-landed', 'is-closing');
           document.documentElement.style.overflow = '';
         };
-        this.modal.classList.remove('is-open');
+        this.modal.classList.remove('is-open', 'is-landed');
         if (instant || !c) { done(); return; }
-        this.modal.classList.add('is-closing');
+        this.modal.classList.add('is-closing'); // Rahmen sofort weg, nur das Bild fliegt zurück
         this.fly(this.$('[data-z-media]'), c.querySelector('img'), done, false);
         c.focus({ preventScroll: true });
       }
       // Bild fliegt von einem Rechteck ins andere (left/top/width/height, damit object-fit: cover nicht verzerrt)
       fly(fromEl, toEl, done, opening) {
         const big = this.$('[data-z-media]');
-        if (this.flat) { done(); return; }
+        if (this.flat || !fromEl.getClientRects().length) { done(); return; }
         const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
         const img = document.createElement('img');
         img.src = (opening ? fromEl.currentSrc || fromEl.src : this.$('[data-z-img]').src);
@@ -364,14 +364,18 @@
         big.style.visibility = 'hidden';
         if (this.card) this.card.style.visibility = 'hidden';
         img.getBoundingClientRect();
-        Object.assign(img.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', borderRadius: opening ? '0px' : '14px' });
+        Object.assign(img.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', borderRadius: opening ? (window.matchMedia('(max-width: 849px)').matches ? '14px 14px 0 0' : '14px 0 0 14px') : '14px' });
         let fin = false;
         const end = () => {
           if (fin) return; fin = true;
-          img.remove();
-          big.style.visibility = '';
-          if (this.card) this.card.style.visibility = '';
+          const reveal = () => {
+            img.remove();
+            big.style.visibility = '';
+            if (this.card) this.card.style.visibility = '';
+          };
           done();
+          // Beim Öffnen bleibt das geflogene Bild liegen, bis der Rahmen deckend da ist – nichts scheint durch
+          if (opening) setTimeout(reveal, 260); else reveal();
         };
         img.addEventListener('transitionend', (e) => { if (e.propertyName === 'width') end(); });
         setTimeout(end, 800);
@@ -455,7 +459,7 @@
   .lc-cf__box { position: relative; width: 100%; max-width: 1180px; max-height: calc(100vh - 32px); overflow: auto; display: grid; grid-template-columns: 1.7fr 1fr; background: #fff; color: #1c1b19; border-radius: 14px; }
   .lc-cf__media { min-height: 0; background: #1c1b19; }
   .lc-cf__media img { width: 100%; height: 100%; max-height: 80vh; min-height: 360px; object-fit: cover; display: block; }
-  .lc-cf__info { padding: 28px 26px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateX(16px); transition: opacity .35s ease .18s, transform .45s cubic-bezier(.2,.8,.2,1) .18s; }
+  .lc-cf__info { padding: 28px 26px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateX(16px); transition: opacity .3s ease .08s, transform .4s cubic-bezier(.2,.8,.2,1) .08s; }
   .lc-cf__info em { font-style: normal; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a6a3a; }
   .lc-cf__info h3 { margin: 0; font-size: 26px; line-height: 1.2; color: #1c1b19; }
   .lc-cf__price { margin: 0; font-weight: 600; font-size: 17px; }
@@ -464,11 +468,11 @@
   .lc-cf__actions .lc-btn { text-align: center; }
   .lc-cf__wa { background: #1f7a4d !important; border-color: #1f7a4d !important; color: #fff !important; }
   .lc-cf__close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: #1c1b19; font-size: 24px; line-height: 1; cursor: pointer; }
-  .lc-cf__box { opacity: 0; transition: opacity .25s ease; }
+  .lc-cf__box { opacity: 0; transition: opacity .22s ease; }
   .lc-cf__modal.is-open .lc-cf__backdrop { opacity: 1; }
-  .lc-cf__modal.is-open .lc-cf__box { opacity: 1; }
-  .lc-cf__modal.is-open .lc-cf__info { opacity: 1; transform: none; }
-  .lc-cf__modal.is-closing .lc-cf__box { opacity: 0; transition: opacity .3s ease .15s; }
+  .lc-cf__modal.is-landed .lc-cf__box { opacity: 1; }
+  .lc-cf__modal.is-landed .lc-cf__info { opacity: 1; transform: none; }
+  .lc-cf__modal.is-closing .lc-cf__box { opacity: 0; transition: none; }
   @media (max-width: 849px) {
     .lc-cf__box { grid-template-columns: 1fr; }
     .lc-cf__media img { max-height: 52vh; min-height: 240px; }
