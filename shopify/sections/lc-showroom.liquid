@@ -6,12 +6,25 @@
   - Klick auf das mittlere Bild: das Bild wächst randlos auf die ganze Fläche, dazu Infos und eine
     3D-Musterfliese im echten Seitenverhältnis (aus der ersten Formatangabe, z. B. 60x120).
   - „Im Badplaner ausprobieren“ übergibt die Fliese an den Badplaner (Event lc:plan auf derselben Seite, sonst ?lc_fliese=).
+  - Block „Look“ (Shop the Look): eigenes Raumbild mit bis zu 6 Produktpunkten (Waschtisch, Spiegel, Armatur …),
+    die im Vollbild als pulsierende Punkte mit Produktkarte erscheinen, dazu die Liste „Im Raum“.
   - Ohne WebGL: einfache Wisch-Leiste. prefers-reduced-motion: kein Schwung, keine Verbiegung, kein Flug.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
   assign wa = s.whatsapp | remove: '+' | remove: ' '
   assign n = 0
+  assign labels = '|'
+  assign label_n = 0
+  for block in section.blocks
+    assign lb = block.settings.label | default: 'Räume' | strip
+    assign lk = '|' | append: lb | append: '|'
+    unless labels contains lk
+      assign labels = labels | append: lb | append: '|'
+      assign label_n = label_n | plus: 1
+    endunless
+  endfor
+  assign label_list = labels | remove_first: '|' | split: '|'
 -%}
 <section class="lc-sr" id="lc-sr-{{ section.id }}" style="--h: {{ s.height }};">
   <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}">
@@ -24,11 +37,11 @@
         {%- if s.kicker != blank -%}<p class="lc-sr__kicker">{{ s.kicker }}</p>{%- endif -%}
         {%- if s.title != blank -%}<h2 class="lc-sr__title">{{ s.title }}</h2>{%- endif -%}
       </div>
-      {%- if section.blocks.size > 1 -%}
+      {%- if label_n > 1 -%}
         <div class="lc-sr__chips" role="tablist" aria-label="Rubriken">
           <button type="button" class="lc-sr__chip is-active" data-filter="all" role="tab" aria-selected="true">Alle</button>
-          {%- for block in section.blocks -%}
-            <button type="button" class="lc-sr__chip" data-filter="{{ forloop.index0 }}" role="tab" aria-selected="false" {{ block.shopify_attributes }}>{{ block.settings.label }}</button>
+          {%- for lb in label_list -%}
+            <button type="button" class="lc-sr__chip" data-filter="{{ lb | handleize }}" role="tab" aria-selected="false">{{ lb }}</button>
           {%- endfor -%}
         </div>
       {%- endif -%}
@@ -36,8 +49,77 @@
 
     <ol class="lc-sr__list" data-list aria-label="{{ s.title | default: 'Räume' | escape }}">
       {%- for block in section.blocks -%}
+        {%- assign grp = block.settings.label | default: 'Räume' | strip | handleize -%}
+        {%- if block.type == 'look' and block.settings.image != blank -%}
+          {%- liquid
+            assign n = n | plus: 1
+            assign tp = block.settings.tile
+            assign img = block.settings.image
+            assign formats = ''
+            assign tex = ''
+            if tp != blank
+              for v in tp.variants
+                assign f = v.title | split: ' / ' | first
+                if f contains 'cm'
+                  unless formats contains f
+                    assign formats = formats | append: f | append: '|'
+                  endunless
+                endif
+              endfor
+              for im in tp.images
+                if im.src contains 'farbe'
+                  assign tex = im | image_url: width: 600
+                  break
+                endif
+              endfor
+              if tex == '' and tp.featured_image
+                assign tex = tp.featured_image | image_url: width: 600
+              endif
+            endif
+            assign spots = ''
+            for i in (1..6)
+              assign pk = 'p' | append: i
+              assign sp = block.settings[pk]
+              if sp != blank
+                assign xk = 'x' | append: i
+                assign yk = 'y' | append: i
+                assign sp_img = sp.featured_image | image_url: width: 300
+                assign sp_title = sp.title | split: ' – Preis' | first | split: ' - Preis' | first
+                assign sp_price = sp.price_min | money
+                if sp.price_varies
+                  assign sp_price = 'ab ' | append: sp_price
+                endif
+                assign j_t = sp_title | json
+                assign j_k = sp.type | json
+                assign j_p = sp_price | json
+                assign j_u = sp.url | json
+                assign j_i = sp_img | json
+                assign one = '{"x":' | append: block.settings[xk] | append: ',"y":' | append: block.settings[yk] | append: ',"id":' | append: sp.id | append: ',"t":' | append: j_t | append: ',"k":' | append: j_k | append: ',"p":' | append: j_p | append: ',"u":' | append: j_u | append: ',"i":' | append: j_i | append: '}'
+                if spots != ''
+                  assign spots = spots | append: ','
+                endif
+                assign spots = spots | append: one
+              endif
+            endfor
+            assign spots = '[' | append: spots | append: ']'
+            assign ltitle = block.settings.title
+            if ltitle == blank and tp != blank
+              assign ltitle = tp.title | split: ' – Preis' | first | split: ' - Preis' | first
+            endif
+          -%}
+          <li>
+            <button type="button" class="lc-sr__item" data-item data-key="look-{{ block.id }}"
+              data-id="{% if tp != blank %}{{ tp.id }}{% endif %}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}"
+              data-title="{{ ltitle | escape }}" data-vendor="{{ block.settings.kicker | escape }}" data-url="{% if tp != blank %}{{ tp.url }}{% endif %}" data-word="{{ block.settings.word | default: 'Look' | escape }}"
+              data-price="{% if tp != blank %}{{ tp.price_min | money | escape }}{% endif %}" data-varies="{% if tp != blank %}{{ tp.price_varies }}{% endif %}" data-formats="{{ formats | escape }}" data-colors="{% if tp != blank %}{{ tp.variants.size }}{% else %}0{% endif %}"
+              data-img="{{ img | image_url: width: 900 }}" data-hi="{{ img | image_url: width: 2200 }}" data-tex="{{ tex }}" data-spots="{{ spots | escape }}" {{ block.shopify_attributes }}>
+              {{ img | image_url: width: 600 | image_tag: loading: 'lazy', alt: ltitle, sizes: '(max-width: 749px) 70vw, 320px', widths: '400, 600' }}
+              <span>{{ ltitle }}</span>
+            </button>
+          </li>
+        {%- endif -%}
         {%- assign col = block.settings.collection -%}
-        {%- if col != blank -%}
+        {%- if block.type == 'kollektion' and col != blank -%}
           {%- for p in col.products limit: block.settings.limit -%}
             {%- if p.featured_image -%}
               {%- liquid
@@ -69,7 +151,7 @@
               -%}
               <li>
                 <button type="button" class="lc-sr__item" data-item
-                  data-id="{{ p.id }}" data-group="{{ forloop.parentloop.index0 }}" data-projekt="{{ block.settings.projekt }}"
+                  data-id="{{ p.id }}" data-key="{{ p.id }}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}"
                   data-title="{{ title | escape }}" data-vendor="{{ p.vendor | escape }}" data-url="{{ p.url }}" data-word="{{ word | escape }}"
                   data-price="{{ p.price_min | money | escape }}" data-varies="{{ p.price_varies }}" data-formats="{{ formats | escape }}" data-colors="{{ p.variants.size }}"
                   data-img="{{ p.featured_image | image_url: width: 900 }}" data-hi="{{ p.featured_image | image_url: width: 2200 }}" data-tex="{{ tex }}">
@@ -109,6 +191,7 @@
           <h3 class="lc-sr__zt" id="lc-sr-t-{{ section.id }}" data-z-title></h3>
           <p class="lc-sr__zp" data-z-price></p>
           <div class="lc-sr__zf" data-z-formats></div>
+          <div class="lc-sr__look" data-z-look hidden><p class="lc-sr__lookh">Im Raum</p><ul data-z-looklist></ul></div>
           <div class="lc-sr__za">
             <a class="lc-sr__btn lc-sr__btn--main" data-z-plan href="#">Im Badplaner ausprobieren</a>
             <a class="lc-sr__btn" data-z-url href="#">Fliese ansehen</a>
@@ -127,6 +210,7 @@
           <button type="button" class="lc-sr__nav" data-znext aria-label="Nächster Raum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
+      <div class="lc-sr__spots" data-spots-layer></div>
     </div>
   </lc-showroom>
 </section>
@@ -190,8 +274,11 @@
         const map = new Map();
         this.btns.forEach((b) => {
           const d = b.dataset;
-          if (map.has(d.id)) { map.get(d.id).groups.push(d.group); return; }
-          map.set(d.id, { d, btn: b, groups: [d.group], tex: null, ok: 0, fade: 0, img: null, col: [0.16, 0.15, 0.14] });
+          const k = d.key || d.id;
+          if (map.has(k)) { map.get(k).groups.push(d.group); return; }
+          let spots = [];
+          try { spots = JSON.parse(d.spots || '[]'); } catch (e) { spots = []; }
+          map.set(k, { spots, d, btn: b, groups: [d.group], tex: null, ok: 0, fade: 0, img: null, col: [0.16, 0.15, 0.14] });
         });
         this.map = map;
         this.all = [...map.values()];
@@ -203,7 +290,7 @@
         this.classList.add(this.gl ? 'is-gl' : 'is-flat');
         this.setFilter('all');
         this.bind();
-        this.ro = new ResizeObserver(() => { this.measure(); this.kick(); });
+        this.ro = new ResizeObserver(() => { this.measure(); this.kick(); if (!this.$('[data-zoom]').hidden) this.place(); });
         this.ro.observe(this);
         this.io = new IntersectionObserver(([e]) => {
           this.inView = e.isIntersecting;
@@ -221,7 +308,7 @@
       // ---------- Daten & Filter ----------
       setFilter(f) {
         this.items = this.all.filter((it) => f === 'all' || it.groups.includes(f));
-        const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => b.dataset.id === it.d.id && b.dataset.group === f))));
+        const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => (b.dataset.key || b.dataset.id) === (it.d.key || it.d.id) && b.dataset.group === f))));
         this.btns.forEach((b) => { b.parentElement.hidden = !show.has(b); });
         this.n = this.items.length;
         this.$('[data-n]').textContent = '/ ' + String(this.n).padStart(2, '0');
@@ -514,6 +601,7 @@
           slab.classList.add('is-held');
         });
         zm.addEventListener('pointerleave', () => slab.classList.remove('is-held'));
+        zm.addEventListener('click', (e) => { if (!e.target.closest('.lc-sr__spot, .lc-sr__card, .lc-sr__look')) this.spotOpen(-1); });
         let sx = null;
         zm.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
         zm.addEventListener('touchend', (e) => {
@@ -547,8 +635,13 @@
         const f = list(d.formats);
         f.forEach((x) => { const s = document.createElement('span'); s.textContent = x; fb.appendChild(s); });
         if (+d.colors > 1) { const s = document.createElement('span'); s.className = 'is-n'; s.textContent = d.colors + ' Varianten'; fb.appendChild(s); }
-        this.$('[data-z-url]').href = d.url;
+        const zu = this.$('[data-z-url]');
+        zu.hidden = !d.url; if (d.url) zu.href = d.url;
         this.$('[data-z-plan]').href = this.planUrl(d);
+        this.$('[data-z-plan]').textContent = d.id ? 'Im Badplaner ausprobieren' : 'Diesen Look planen';
+        this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
+        this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
+        this.spots(it);
         const wa = this.$('[data-z-wa]');
         if (wa) wa.href = 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent('Guten Tag, ich interessiere mich für ' + d.title + ' (' + location.origin + d.url + ').');
         this.$('[data-z-i]').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(this.n).padStart(2, '0');
@@ -566,9 +659,78 @@
         // großes Bild überblenden
         const a = this.$('[data-hi-a]'), b = this.$('[data-hi-b]');
         const front = a.classList.contains('is-on') ? a : b, back = front === a ? b : a;
-        back.onload = () => { back.classList.add('is-on'); front.classList.remove('is-on'); };
+        back.onload = () => { back.classList.add('is-on'); front.classList.remove('is-on'); this.place(); };
         back.alt = d.title;
         back.src = d.hi;
+      }
+      // ---------- Shop the Look ----------
+      spots(it) {
+        const layer = this.$('[data-spots-layer]'), box = this.$('[data-z-look]'), ul = this.$('[data-z-looklist]');
+        layer.textContent = ''; ul.textContent = ''; this.spotOpen(-1);
+        box.hidden = !it.spots.length;
+        this.curSpots = it.spots;
+        it.spots.forEach((p, k) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'lc-sr__spot'; b.style.setProperty('--d', (0.25 + k * 0.09).toFixed(2) + 's');
+          b.setAttribute('aria-label', (p.k ? p.k + ': ' : '') + p.t);
+          b.innerHTML = '<i></i><b>' + (k + 1) + '</b>';
+          b.addEventListener('click', (e) => { e.stopPropagation(); this.spotOpen(this.spotI === k ? -1 : k); });
+          b.addEventListener('mouseenter', () => { if (this.fine) this.spotOpen(k); });
+          layer.appendChild(b);
+          const li = document.createElement('li');
+          const a = document.createElement('a'); a.href = p.u || '#';
+          a.innerHTML = '<span class="n">' + (k + 1) + '</span><img alt="" loading="lazy"><span class="t"><em></em><strong></strong></span><span class="p"></span>';
+          a.querySelector('img').src = p.i || '';
+          a.querySelector('em').textContent = p.k || '';
+          a.querySelector('strong').textContent = p.t;
+          a.querySelector('.p').textContent = p.p || '';
+          a.addEventListener('mouseenter', () => this.spotOpen(k));
+          a.addEventListener('focus', () => this.spotOpen(k));
+          li.appendChild(a); ul.appendChild(li);
+        });
+        const card = document.createElement('div');
+        card.className = 'lc-sr__card'; card.hidden = true;
+        card.innerHTML = '<img alt=""><div><em></em><strong></strong><span></span><a class="lc-sr__cardlink" href="#">Produkt ansehen</a></div>';
+        layer.appendChild(card);
+        this.place();
+      }
+      place() {
+        // Punkte auf das Bild legen (object-fit: cover beachten)
+        const layer = this.$('[data-spots-layer]');
+        const img = this.$('[data-hi-a].is-on, [data-hi-b].is-on') || this.$('[data-hi-a]');
+        if (!this.curSpots || !layer.children.length) return;
+        const W = layer.clientWidth, H = layer.clientHeight;
+        const iw = img.naturalWidth || 4, ih = img.naturalHeight || 5;
+        const sc = Math.max(W / iw, H / ih), ox = (W - iw * sc) / 2, oy = (H - ih * sc) / 2;
+        this.curSpots.forEach((p, k) => {
+          const b = layer.children[k];
+          const x = ox + (p.x / 100) * iw * sc, y = oy + (p.y / 100) * ih * sc;
+          b.style.left = x + 'px'; b.style.top = y + 'px';
+          b.hidden = x < 16 || x > W - 16 || y < 16 || y > H - 16;
+        });
+        if (this.spotI >= 0) this.spotOpen(this.spotI);
+      }
+      spotOpen(k) {
+        const layer = this.$('[data-spots-layer]');
+        const card = layer.querySelector('.lc-sr__card');
+        this.spotI = k;
+        [...layer.querySelectorAll('.lc-sr__spot')].forEach((b, j) => b.classList.toggle('is-on', j === k));
+        [...this.querySelectorAll('[data-z-looklist] li')].forEach((li, j) => li.classList.toggle('is-on', j === k));
+        if (!card) return;
+        if (k < 0 || !this.curSpots[k]) { card.hidden = true; return; }
+        const p = this.curSpots[k], b = layer.children[k];
+        card.querySelector('img').src = p.i || '';
+        card.querySelector('em').textContent = p.k || '';
+        card.querySelector('strong').textContent = p.t;
+        card.querySelector('span').textContent = p.p || '';
+        const a = card.querySelector('a'); a.href = p.u || '#';
+        card.hidden = false;
+        const W = layer.clientWidth, H = layer.clientHeight, cw = card.offsetWidth, chh = card.offsetHeight;
+        const x = parseFloat(b.style.left), y = parseFloat(b.style.top);
+        let L = x + 26, T = y - chh / 2;
+        if (L + cw > W - 12) L = x - 26 - cw;
+        L = Math.max(12, Math.min(W - cw - 12, L)); T = Math.max(76, Math.min(H - chh - 12, T));
+        card.style.left = L + 'px'; card.style.top = T + 'px';
       }
       open() {
         const zm = this.$('[data-zoom]');
@@ -771,8 +933,71 @@
     .lc-sr__za .lc-sr__btn--main { flex: 1 1 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .lc-sr__spot i { animation: none; opacity: 0; }
+    .lc-sr__spot { transition: opacity .2s !important; scale: 1 !important; }
     .lc-sr__word span.is-in, .lc-sr__name.is-in > *, .lc-sr__slab { animation: none !important; opacity: 1; }
     .lc-sr__info > *, .lc-sr__slabwrap, .lc-sr__znav, .lc-sr__hi img, .lc-sr__shade { transition: opacity .2s !important; transform: none !important; }
+  }
+
+  /* Shop the Look */
+  .lc-sr__spots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .lc-sr__close, .lc-sr__znav, .lc-sr__za { position: relative; z-index: 5; }
+  .lc-sr__close { position: absolute; }
+  .lc-sr__znav { position: absolute; }
+  .lc-sr__spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; display: grid; place-items: center; opacity: 0; scale: .3; transition: opacity .4s ease, scale .6s cubic-bezier(.2,1.4,.4,1); }
+  .lc-sr__zoom.is-in .lc-sr__spot { opacity: 1; scale: 1; transition-delay: calc(var(--d) + .25s); }
+  .lc-sr__spot b { position: relative; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #141210; background: #f4efe7; box-shadow: 0 4px 16px rgba(0,0,0,.35); transition: transform .25s cubic-bezier(.2,.8,.2,1), background .2s; }
+  .lc-sr__spot i { position: absolute; inset: 7px; border-radius: 50%; border: 1.5px solid rgba(244,239,231,.9); animation: lc-sr-ping 2.4s cubic-bezier(.2,.8,.2,1) infinite; animation-delay: var(--d); }
+  @keyframes lc-sr-ping { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+  .lc-sr__spot:hover b, .lc-sr__spot.is-on b { transform: scale(1.18); background: #fff; }
+  .lc-sr__spot.is-on i { animation: none; opacity: 0; }
+  .lc-sr__spot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+  .lc-sr__spot[hidden] { display: none; }
+  .lc-sr__card { position: absolute; width: 290px; display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px; border-radius: 16px; background: rgba(250,247,242,.94); color: #141210; box-shadow: 0 18px 50px rgba(0,0,0,.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); pointer-events: auto; animation: lc-sr-card .35s cubic-bezier(.2,.8,.2,1); }
+  .lc-sr__card[hidden] { display: none; }
+  @keyframes lc-sr-card { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+  .lc-sr__card img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: #e7e1d8; }
+  .lc-sr__card div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .lc-sr__card em { font-style: normal; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #7a7166; }
+  .lc-sr__card strong { font-size: 14px; line-height: 1.25; font-weight: 600; }
+  .lc-sr__card span { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .lc-sr__cardlink { margin-top: auto; font-size: 13px; font-weight: 600; color: #141210; text-decoration: underline; text-underline-offset: 3px; }
+  .lc-sr__look[hidden] { display: none; }
+  .lc-sr__lookh { margin: 8px 0 6px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.65); }
+  .lc-sr__look ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-width: 440px; }
+  .lc-sr__look a { display: grid; grid-template-columns: 22px 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 10px 5px 6px; border-radius: 12px; color: #fff; text-decoration: none; transition: background .2s; }
+  .lc-sr__look li.is-on a, .lc-sr__look a:hover { background: rgba(255,255,255,.12); }
+  .lc-sr__look .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #f4efe7; color: #141210; }
+  .lc-sr__look img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,.1); }
+  .lc-sr__look .t { display: flex; flex-direction: column; min-width: 0; }
+  .lc-sr__look em { font-style: normal; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .lc-sr__look strong { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lc-sr__look .p { font-size: 13px; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lc-sr__slabwrap[hidden] { display: none; }
+  @media (max-width: 849px) {
+    .lc-sr__look ul { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+    .lc-sr__look li { flex: none; }
+    .lc-sr__look a { grid-template-columns: 22px 36px; padding: 4px; }
+    .lc-sr__look .t, .lc-sr__look .p { display: none; }
+    .lc-sr__look img { width: 36px; height: 36px; }
+    .lc-sr__card { width: min(290px, calc(100% - 24px)); }
+  }
+
+  /* Looks: Raumbild in eigenem Feld, damit die Punkte nie unter dem Text liegen */
+  .lc-sr__zoom.is-look .lc-sr__hi, .lc-sr__zoom.is-look .lc-sr__spots { left: 46%; }
+  .lc-sr__zoom.is-look .lc-sr__hi { overflow: hidden; background: #0c0b0a; box-shadow: -50px 0 90px rgba(0,0,0,.55); }
+  .lc-sr__zoom.is-look .lc-sr__shade { background: linear-gradient(90deg, rgba(10,9,8,.92) 0%, rgba(10,9,8,.82) 40%, rgba(10,9,8,.55) 46%, rgba(10,9,8,0) 47%); }
+  .lc-sr__zoom.is-look .lc-sr__panel { grid-template-columns: minmax(0, min(540px, 40vw)) 1fr; }
+  @media (max-width: 849px) {
+    .lc-sr__zoom.is-look .lc-sr__hi, .lc-sr__zoom.is-look .lc-sr__spots { left: 0; bottom: 48%; }
+    .lc-sr__zoom.is-look .lc-sr__hi { box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+    .lc-sr__zoom.is-look .lc-sr__shade { background: linear-gradient(0deg, rgba(10,9,8,.97) 0%, rgba(10,9,8,.95) 52%, rgba(10,9,8,0) 53%); }
+    .lc-sr__zoom.is-look .lc-sr__panel { grid-template-columns: 1fr; }
+    .lc-sr__zoom.is-look .lc-sr__zf, .lc-sr__zoom.is-look .lc-sr__zv { display: none; }
+    .lc-sr__zoom.is-look .lc-sr__zt { font-size: 26px; }
+    .lc-sr__zoom.is-look .lc-sr__info { gap: 6px; }
+    .lc-sr__zoom.is-look .lc-sr__za { margin-top: 4px; }
+    .lc-sr__zoom.is-look .lc-sr__lookh { margin: 2px 0 4px; }
   }
 {% endstylesheet %}
 
@@ -781,24 +1006,357 @@
   "name": "LC 3D-Showroom",
   "tag": "div",
   "settings": [
-    { "type": "text", "id": "kicker", "label": "Kleine Zeile über der Überschrift", "default": "Showroom" },
-    { "type": "text", "id": "title", "label": "Überschrift", "default": "Räume, die man fühlen kann" },
-    { "type": "range", "id": "height", "label": "Höhe (Anteil der Bildschirmhöhe)", "min": 60, "max": 100, "step": 2, "unit": "%", "default": 92 },
-    { "type": "range", "id": "curve", "label": "Biegung der Bildbahn", "min": 0, "max": 100, "step": 5, "default": 55 },
-    { "type": "checkbox", "id": "drift", "label": "Langsam weiterlaufen, wenn niemand bedient", "default": true },
-    { "type": "text", "id": "planner_url", "label": "Seite mit dem Badplaner", "default": "/", "info": "Steht der Badplaner auf derselben Seite, wird die Fliese ohne Neuladen übernommen." },
-    { "type": "text", "id": "whatsapp", "label": "WhatsApp-Nummer (international)", "default": "4917662596394" }
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kleine Zeile über der Überschrift",
+      "default": "Showroom"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Überschrift",
+      "default": "Räume, die man fühlen kann"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Höhe (Anteil der Bildschirmhöhe)",
+      "min": 60,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 92
+    },
+    {
+      "type": "range",
+      "id": "curve",
+      "label": "Biegung der Bildbahn",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 55
+    },
+    {
+      "type": "checkbox",
+      "id": "drift",
+      "label": "Langsam weiterlaufen, wenn niemand bedient",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "planner_url",
+      "label": "Seite mit dem Badplaner",
+      "default": "/",
+      "info": "Steht der Badplaner auf derselben Seite, wird die Fliese ohne Neuladen übernommen."
+    },
+    {
+      "type": "text",
+      "id": "whatsapp",
+      "label": "WhatsApp-Nummer (international)",
+      "default": "4917662596394"
+    }
   ],
   "blocks": [
     {
       "type": "kollektion",
       "name": "Rubrik",
       "settings": [
-        { "type": "text", "id": "label", "label": "Name der Rubrik", "default": "Bäder" },
-        { "type": "collection", "id": "collection", "label": "Kollektion (Bild = Hauptbild / Anwendungsbild der Produkte)" },
-        { "type": "range", "id": "limit", "label": "Anzahl Bilder", "min": 3, "max": 24, "step": 1, "default": 10 },
-        { "type": "text", "id": "word", "label": "Großes Wort im Hintergrund", "info": "Gilt, wenn das Produkt keine Produktart hat. Leer = Name der Rubrik." },
-        { "type": "select", "id": "projekt", "label": "Projekt im Badplaner", "options": [ { "value": "bad", "label": "Bad" }, { "value": "komplettbad", "label": "Komplettbad" }, { "value": "wohnen", "label": "Wohnen" }, { "value": "terrasse", "label": "Terrasse" } ], "default": "bad" }
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Name der Rubrik",
+          "default": "Bäder"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Kollektion (Bild = Hauptbild / Anwendungsbild der Produkte)"
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "label": "Anzahl Bilder",
+          "min": 3,
+          "max": 24,
+          "step": 1,
+          "default": 10
+        },
+        {
+          "type": "text",
+          "id": "word",
+          "label": "Großes Wort im Hintergrund",
+          "info": "Gilt, wenn das Produkt keine Produktart hat. Leer = Name der Rubrik."
+        },
+        {
+          "type": "select",
+          "id": "projekt",
+          "label": "Projekt im Badplaner",
+          "options": [
+            {
+              "value": "bad",
+              "label": "Bad"
+            },
+            {
+              "value": "komplettbad",
+              "label": "Komplettbad"
+            },
+            {
+              "value": "wohnen",
+              "label": "Wohnen"
+            },
+            {
+              "value": "terrasse",
+              "label": "Terrasse"
+            }
+          ],
+          "default": "bad"
+        }
+      ]
+    },
+    {
+      "type": "look",
+      "name": "Look (Shop the Look)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Rubrik",
+          "default": "Badmöbel",
+          "info": "Blöcke mit gleichem Namen landen in derselben Rubrik."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Raumbild",
+          "info": "Hochformat wirkt am besten (ca. 4:5)."
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kleine Zeile",
+          "default": "Shop the Look"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name des Looks",
+          "info": "Leer = Name der Fliese."
+        },
+        {
+          "type": "text",
+          "id": "word",
+          "label": "Großes Wort im Hintergrund",
+          "default": "Look"
+        },
+        {
+          "type": "product",
+          "id": "tile",
+          "label": "Fliese im Raum (optional)",
+          "info": "Für Musterfliese und „Im Badplaner ausprobieren“."
+        },
+        {
+          "type": "select",
+          "id": "projekt",
+          "label": "Projekt im Badplaner",
+          "options": [
+            {
+              "value": "bad",
+              "label": "Bad"
+            },
+            {
+              "value": "komplettbad",
+              "label": "Komplettbad"
+            },
+            {
+              "value": "wohnen",
+              "label": "Wohnen"
+            },
+            {
+              "value": "terrasse",
+              "label": "Terrasse"
+            }
+          ],
+          "default": "komplettbad"
+        },
+        {
+          "type": "paragraph",
+          "content": "Punkte setzen: Produkt wählen, dann mit den Reglern auf das Möbel im Bild schieben. Die Werte beziehen sich auf das ganze Bild."
+        },
+        {
+          "type": "header",
+          "content": "Punkt 1: Waschtisch / Unterschrank"
+        },
+        {
+          "type": "product",
+          "id": "p1",
+          "label": "Produkt"
+        },
+        {
+          "type": "range",
+          "id": "x1",
+          "label": "Position von links",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y1",
+          "label": "Position von oben",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Punkt 2: Spiegel"
+        },
+        {
+          "type": "product",
+          "id": "p2",
+          "label": "Produkt"
+        },
+        {
+          "type": "range",
+          "id": "x2",
+          "label": "Position von links",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y2",
+          "label": "Position von oben",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Punkt 3: Armatur"
+        },
+        {
+          "type": "product",
+          "id": "p3",
+          "label": "Produkt"
+        },
+        {
+          "type": "range",
+          "id": "x3",
+          "label": "Position von links",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y3",
+          "label": "Position von oben",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Punkt 4: Weiteres Produkt"
+        },
+        {
+          "type": "product",
+          "id": "p4",
+          "label": "Produkt"
+        },
+        {
+          "type": "range",
+          "id": "x4",
+          "label": "Position von links",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y4",
+          "label": "Position von oben",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Punkt 5: Weiteres Produkt"
+        },
+        {
+          "type": "product",
+          "id": "p5",
+          "label": "Produkt"
+        },
+        {
+          "type": "range",
+          "id": "x5",
+          "label": "Position von links",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y5",
+          "label": "Position von oben",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Punkt 6: Weiteres Produkt"
+        },
+        {
+          "type": "product",
+          "id": "p6",
+          "label": "Produkt"
+        },
+        {
+          "type": "range",
+          "id": "x6",
+          "label": "Position von links",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y6",
+          "label": "Position von oben",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
       ]
     }
   ],
@@ -806,9 +1364,33 @@
     {
       "name": "LC 3D-Showroom",
       "blocks": [
-        { "type": "kollektion", "settings": { "label": "Bäder", "projekt": "bad" } },
-        { "type": "kollektion", "settings": { "label": "Wohnen", "projekt": "wohnen" } },
-        { "type": "kollektion", "settings": { "label": "Outdoor", "projekt": "terrasse" } }
+        {
+          "type": "kollektion",
+          "settings": {
+            "label": "Bäder",
+            "projekt": "bad"
+          }
+        },
+        {
+          "type": "kollektion",
+          "settings": {
+            "label": "Wohnen",
+            "projekt": "wohnen"
+          }
+        },
+        {
+          "type": "kollektion",
+          "settings": {
+            "label": "Outdoor",
+            "projekt": "terrasse"
+          }
+        },
+        {
+          "type": "look",
+          "settings": {
+            "label": "Badmöbel"
+          }
+        }
       ]
     }
   ]
