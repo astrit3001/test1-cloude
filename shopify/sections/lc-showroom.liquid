@@ -6,6 +6,7 @@
   - Klick auf das mittlere Bild: das Bild wächst randlos auf die ganze Fläche, dazu Infos und eine
     3D-Musterfliese im echten Seitenverhältnis (aus der ersten Formatangabe, z. B. 60x120).
   - Der Planer-Knopf (Text je nach Rubrik, z. B. „Küche damit planen“, pro Block änderbar) übergibt die Fliese an den Badplaner (Event lc:plan auf derselben Seite, sonst ?lc_fliese=).
+    „Projekt anfragen“ (Gastro, Fassade) öffnet stattdessen WhatsApp, wenn eine Nummer eingetragen ist.
   - Block „Look“ (Shop the Look): eigenes Raumbild mit bis zu 6 Produktpunkten (Waschtisch, Spiegel, Armatur …),
     die im Vollbild als pulsierende Punkte mit Produktkarte erscheinen, dazu die Liste „Im Raum“.
   - Ohne WebGL: einfache Wisch-Leiste. prefers-reduced-motion: kein Schwung, keine Verbiegung, kein Flug.
@@ -665,12 +666,16 @@
         if (+d.colors > 1) { const s = document.createElement('span'); s.className = 'is-n'; s.textContent = d.colors + ' Varianten'; fb.appendChild(s); }
         const zu = this.$('[data-z-url]');
         zu.hidden = !d.url; if (d.url) zu.href = d.url;
-        this.$('[data-z-plan]').href = this.planUrl(d);
-        this.$('[data-z-plan]').textContent = this.planLabel(d);
+        const pb = this.$('[data-z-plan]'), lab = this.planLabel(d);
+        this.ask = lab === 'Projekt anfragen' && !!this.dataset.wa;
+        pb.textContent = lab;
+        pb.href = this.ask ? this.askUrl(d) : this.planUrl(d);
+        if (this.ask) { pb.target = '_blank'; pb.rel = 'noopener'; } else { pb.removeAttribute('target'); pb.removeAttribute('rel'); }
         this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
         this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
         this.spots(it);
         const wa = this.$('[data-z-wa]');
+        if (wa) wa.style.display = this.ask ? 'none' : '';
         if (wa) wa.href = 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent('Guten Tag, ich interessiere mich für ' + d.title + ' (' + location.origin + d.url + ').');
         this.$('[data-z-i]').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(this.n).padStart(2, '0');
         // Musterfliese im echten Seitenverhältnis (erste Formatangabe, z. B. 60x120)
@@ -815,11 +820,18 @@
         const pj = { bad: 'Im Badplaner ausprobieren', komplettbad: 'Im Badplaner ausprobieren', wohnen: 'Wohnraum damit planen', terrasse: 'Terrasse damit planen' }[d.projekt];
         return pj || (d.id ? 'Im Badplaner ausprobieren' : 'Diesen Look planen');
       }
+      askUrl(d) {
+        const chip = this.querySelector('[data-filter="' + d.group + '"]');
+        const art = chip ? chip.textContent.trim() : '';
+        const t = 'Guten Tag, ich habe eine Projektanfrage' + (art ? ' (' + art + ')' : '') + ' und interessiere mich für ' + d.title + (d.url && d.url.charAt(0) === '/' ? ' (' + location.origin + d.url + ')' : '') + '.';
+        return 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent(t);
+      }
       planUrl(d) {
         const p = this.dataset.planner;
         return p + (p.indexOf('?') > -1 ? '&' : '?') + 'lc_fliese=' + d.id + '#konfigurator-' + (d.projekt || 'bad');
       }
       plan(e) {
+        if (this.ask) return; // WhatsApp-Anfrage → normaler Link
         const cfg = document.querySelector('lc-configurator');
         if (!cfg) return; // andere Seite → normaler Link
         e.preventDefault();
