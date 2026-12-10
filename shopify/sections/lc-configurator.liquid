@@ -1994,16 +1994,24 @@
         if (location.hash.indexOf('#konfigurator-') === 0) setTimeout(() => pick(location.hash.slice(14)), 400);
         // Aus der Inspirationsseite: ?lc_fliese=<Produkt-ID> wählt die Fliese als Bodenfliese vor (Wand übernimmt sie)
         const pre = new URLSearchParams(location.search).get('lc_fliese');
-        if (pre) setTimeout(() => {
-          const p = this.tiles.find((x) => String(x.id) === pre);
-          if (!p) return;
-          const v = p.vs.find((vv) => vv.ok) || p.vs[0];
-          this.sel.boden = { p, vid: v.id };
-          this.slot = 'wand';
-          this.renderTiles();
-          this.update();
-        }, 600);
+        if (pre) setTimeout(() => this.preselectTile(pre), 600);
         window.addEventListener('hashchange', () => { if (location.hash.indexOf('#konfigurator-') === 0) pick(location.hash.slice(14)); });
+        // Vom Coverflow auf derselben Seite: Projekt + Fliese ohne Neuladen übernehmen
+        document.addEventListener('lc:plan', (e) => {
+          const d = e.detail || {};
+          if (d.projekt) pick(d.projekt);
+          if (d.id) this.preselectTile(d.id);
+        });
+      }
+      preselectTile(id) {
+        const p = this.tiles.find((x) => String(x.id) === String(id));
+        if (!p) return false;
+        const v = p.vs.find((vv) => vv.ok) || p.vs[0];
+        this.sel.boden = { p, vid: v.id };
+        this.slot = 'wand';
+        this.renderTiles();
+        this.update();
+        return true;
       }
       readJSON(q) { try { return JSON.parse(this.$(q).textContent); } catch (e) { return []; } }
       parseOptions(txt) {
