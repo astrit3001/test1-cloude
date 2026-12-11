@@ -1,0 +1,186 @@
+{%- liquid
+  assign c = section.settings.collection
+  if c == blank
+    assign c = collections['aktion-grossformat']
+  endif
+  assign df = section.settings.display_font
+  assign min_all = 0
+  assign min_xl = 0
+  assign min_xl_size = section.settings.xl_size | default: '120×120'
+  assign small_key = section.settings.small_size | default: '60×120' | split: ' ' | first
+  for p in c.products
+    for v in p.variants
+      if v.title contains small_key and v.price > 0
+        if min_all == 0 or v.price < min_all
+          assign min_all = v.price
+        endif
+      endif
+      if v.title contains min_xl_size and v.price > 0
+        if min_xl == 0 or v.price < min_xl
+          assign min_xl = v.price
+        endif
+      endif
+    endfor
+  endfor
+  assign pics = section.settings.collage | split: ','
+  assign ticker = section.settings.ticker | default: 'Aktion · Großformat 120×120 & 60×120 · solange der Vorrat reicht'
+-%}
+<section class="lc-akx" aria-labelledby="lc-akx-h-{{ section.id }}" style="--akx-font: {{ df.family }}, {{ df.fallback_families }};">
+  <div class="lc-akx__ticker" aria-hidden="true">
+    <div class="lc-akx__tick">
+      {%- for i in (1..2) -%}
+        <span>{% for k in (1..4) %}<b>{{ ticker | escape }}</b><i>✦</i>{% endfor %}</span>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="lc-akx__main">
+    <div class="lc-akx__copy">
+      <p class="lc-akx__eyebrow"><span class="lc-akx__dot"></span>{{ section.settings.eyebrow | escape }}</p>
+      <h2 class="lc-akx__h" id="lc-akx-h-{{ section.id }}">
+        <span class="lc-akx__h1">{{ section.settings.line1 | escape }}</span>
+        <span class="lc-akx__h2">{{ section.settings.line2 | escape }}</span>
+      </h2>
+      <p class="lc-akx__sub">{{ section.settings.sub | escape }}</p>
+
+      {%- if min_all > 0 -%}
+        <div class="lc-akx__prices">
+          <div class="lc-akx__price">
+            <span class="lc-akx__from">ab</span>
+            <span class="lc-akx__big">{{ min_all | money_without_currency }}<sup>€</sup></span>
+            <span class="lc-akx__unit">pro m²<br>{{ section.settings.small_size | escape }}</span>
+          </div>
+          {%- if min_xl > 0 -%}
+            <div class="lc-akx__price lc-akx__price--2">
+              <span class="lc-akx__from">ab</span>
+              <span class="lc-akx__mid">{{ min_xl | money_without_currency }}<sup>€</sup></span>
+              <span class="lc-akx__unit">pro m²<br>{{ min_xl_size }} cm</span>
+            </div>
+          {%- endif -%}
+        </div>
+        <p class="lc-akx__legal">Preise inkl. MwSt., zzgl. Versand · Feinsteinzeug 1. Wahl</p>
+      {%- endif -%}
+
+      <div class="lc-akx__ctas">
+        <a class="lc-akx__btn" href="{{ c.url }}">{{ section.settings.cta | escape }} <span aria-hidden="true">→</span></a>
+        <span class="lc-akx__count">{{ c.products_count }} Serien in der Aktion</span>
+      </div>
+    </div>
+
+    <div class="lc-akx__collage" aria-hidden="true">
+      {%- for h in pics limit: 3 -%}
+        {%- assign hh = h | strip -%}{%- assign hp = all_products[hh] -%}
+        {%- if hp != blank and hp.featured_image != blank -%}
+          <a class="lc-akx__pic lc-akx__pic--{{ forloop.index }}" href="{{ hp.url }}" tabindex="-1">
+            {{ hp.featured_image | image_url: width: 1100 | image_tag: loading: 'lazy', widths: '400, 700, 1100', sizes: '(max-width: 849px) 60vw, 30vw', alt: '' }}
+            <span>{{ hp.title | split: ' – ' | first }}</span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="lc-akx__stamp"><span>Nur solange<br>Vorrat reicht</span></div>
+    </div>
+  </div>
+
+  <ul class="lc-akx__series" role="list">
+    {%- for p in c.products limit: 12 -%}
+      <li>
+        <a href="{{ p.url }}">
+          {%- if p.featured_image -%}{{ p.featured_image | image_url: width: 240, height: 240, crop: 'center' | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+          <span class="lc-akx__sn">{{ p.title | split: ' – ' | first | remove: 'BIEN ' }}</span>
+          {%- if p.price_min > 0 -%}<span class="lc-akx__sp">ab {{ p.price_min | money_without_currency }} €/m²</span>{%- endif -%}
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+<style>
+  {{ df | font_face: font_display: 'swap' }}
+  .lc-akx { --akx-y: #f5c542; --akx-bg: #0e0d0c; position: relative; background: var(--akx-bg); color: #f4efe7; overflow: hidden; margin: clamp(16px, 3vw, 40px) 0; isolation: isolate; }
+  .lc-akx::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 80% at 85% 40%, rgba(245,197,66,.16), transparent 60%), radial-gradient(40% 60% at 10% 100%, rgba(245,197,66,.08), transparent 70%); }
+  .lc-akx__ticker { background: var(--akx-y); color: #111; overflow: hidden; white-space: nowrap; transform: rotate(-1.2deg) scale(1.03); margin: 10px 0 0; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .lc-akx__tick { display: inline-flex; animation: lc-akx-tick 38s linear infinite; }
+  .lc-akx__tick > span { display: inline-flex; align-items: center; }
+  .lc-akx__tick b { font-family: var(--akx-font); font-weight: 700; text-transform: uppercase; font-size: clamp(16px, 1.6vw, 22px); letter-spacing: .06em; padding: 10px 0; }
+  .lc-akx__tick i { font-style: normal; margin: 0 22px; font-size: 14px; }
+  @keyframes lc-akx-tick { to { transform: translateX(-50%); } }
+
+  .lc-akx__main { max-width: 1400px; margin: 0 auto; padding: clamp(36px, 5vw, 72px) clamp(18px, 3vw, 40px) clamp(24px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .lc-akx__eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--akx-y); }
+  .lc-akx__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--akx-y); box-shadow: 0 0 0 0 rgba(245,197,66,.7); animation: lc-akx-pulse 1.8s infinite; }
+  @keyframes lc-akx-pulse { 70% { box-shadow: 0 0 0 12px rgba(245,197,66,0); } 100% { box-shadow: 0 0 0 0 rgba(245,197,66,0); } }
+  .lc-akx__h { margin: 0; font-family: var(--akx-font); font-weight: 700; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; }
+  .lc-akx__h1 { display: block; font-size: clamp(50px, 7.4vw, 118px); color: #fff; white-space: nowrap; }
+  .lc-akx__h2 { display: block; white-space: nowrap; font-size: clamp(44px, 6.4vw, 100px); color: transparent; -webkit-text-stroke: 2px var(--akx-y); margin-top: .08em; }
+  .lc-akx__sub { margin: 18px 0 0; max-width: 34em; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; color: rgba(244,239,231,.78); }
+  .lc-akx__prices { display: flex; flex-wrap: wrap; align-items: flex-end; row-gap: 18px; gap: clamp(18px, 3vw, 44px); margin: 26px 0 6px; }
+  .lc-akx__price { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 12px; align-items: end; }
+  .lc-akx__from { grid-column: 1 / -1; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: rgba(244,239,231,.7); }
+  .lc-akx__big, .lc-akx__mid { font-family: var(--akx-font); font-weight: 700; line-height: .9; color: var(--akx-y); }
+  .lc-akx__big { font-size: clamp(60px, 6.6vw, 108px); }
+  .lc-akx__mid { font-size: clamp(36px, 3.8vw, 58px); color: #fff; }
+  .lc-akx__big sup, .lc-akx__mid sup { font-size: .42em; vertical-align: top; margin-left: 4px; position: relative; top: .14em; }
+  .lc-akx__unit { font-size: 13px; line-height: 1.35; color: rgba(244,239,231,.75); padding-bottom: .5em; }
+  .lc-akx__price--2 { padding-left: clamp(18px, 3vw, 44px); border-left: 1px solid rgba(255,255,255,.18); }
+  .lc-akx__legal { margin: 8px 0 0; font-size: 12px; color: rgba(244,239,231,.55); }
+  .lc-akx__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; }
+  .lc-akx__btn { display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 30px; background: var(--akx-y); color: #111 !important; font-family: var(--akx-font); font-weight: 700; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; border-radius: 999px; box-shadow: 0 12px 34px rgba(245,197,66,.28); transition: transform .2s ease, box-shadow .2s ease; }
+  .lc-akx__btn span { transition: transform .2s ease; }
+  .lc-akx__btn:hover { transform: translateY(-2px); box-shadow: 0 18px 44px rgba(245,197,66,.4); }
+  .lc-akx__btn:hover span { transform: translateX(4px); }
+  .lc-akx__btn:focus-visible, .lc-akx a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .lc-akx__count { font-size: 14px; color: rgba(244,239,231,.7); }
+
+  .lc-akx__collage { position: relative; height: clamp(320px, 38vw, 540px); }
+  .lc-akx__pic { position: absolute; overflow: hidden; border-radius: 6px; box-shadow: 0 30px 60px rgba(0,0,0,.55); background: #222; text-decoration: none; }
+  .lc-akx__pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .lc-akx__pic:hover img { transform: scale(1.05); }
+  .lc-akx__pic span { position: absolute; left: 12px; bottom: 10px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+  .lc-akx__pic--1 { left: 0; top: 4%; width: 64%; height: 70%; z-index: 2; transform: rotate(-2deg); }
+  .lc-akx__pic--2 { right: 0; top: 0; width: 46%; height: 52%; z-index: 1; transform: rotate(2.5deg); }
+  .lc-akx__pic--3 { right: 6%; bottom: 0; width: 52%; height: 46%; z-index: 3; transform: rotate(-1deg); }
+  .lc-akx__stamp { position: absolute; left: 50%; top: 50%; z-index: 4; width: clamp(104px, 10vw, 140px); aspect-ratio: 1; margin: calc(clamp(104px, 10vw, 140px) / -2) 0 0 calc(clamp(104px, 10vw, 140px) / -2); border-radius: 50%; background: var(--akx-y); color: #111; display: grid; place-items: center; text-align: center; transform: rotate(-12deg); box-shadow: 0 14px 30px rgba(0,0,0,.45); animation: lc-akx-wob 6s ease-in-out infinite; }
+  .lc-akx__stamp::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed rgba(17,17,17,.55); border-radius: 50%; }
+  .lc-akx__stamp span { font-family: var(--akx-font); font-weight: 700; text-transform: uppercase; font-size: clamp(13px, 1.15vw, 16px); line-height: 1.05; letter-spacing: .03em; }
+  @keyframes lc-akx-wob { 50% { transform: rotate(-4deg) scale(1.05); } }
+
+  .lc-akx__series { list-style: none; margin: 0 auto; padding: 8px clamp(18px, 3vw, 40px) clamp(28px, 3vw, 44px); max-width: 1400px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lc-akx__series::-webkit-scrollbar { display: none; }
+  .lc-akx__series li { scroll-snap-align: start; }
+  .lc-akx__series a { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 8px 12px 8px 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: rgba(255,255,255,.04); color: #f4efe7; text-decoration: none; transition: border-color .2s, background .2s; }
+  .lc-akx__series a:hover { border-color: var(--akx-y); background: rgba(245,197,66,.08); }
+  .lc-akx__series img { grid-row: 1 / 3; width: 56px; height: 56px; object-fit: cover; border-radius: 4px; }
+  .lc-akx__sn { font-family: var(--akx-font); font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: .03em; align-self: end; }
+  .lc-akx__sp { font-size: 13px; color: var(--akx-y); align-self: start; }
+
+  @media (max-width: 849px) {
+    .lc-akx__main { grid-template-columns: 1fr; }
+    .lc-akx__collage { height: 74vw; order: -1; margin: 0 -4px; }
+    .lc-akx__btn { width: 100%; justify-content: center; }
+    .lc-akx__series { grid-auto-columns: 74%; }
+    .lc-akx__eyebrow { letter-spacing: .12em; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lc-akx__tick, .lc-akx__dot, .lc-akx__stamp { animation: none; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Aktion-Banner",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Aktions-Kollektion" },
+    { "type": "font_picker", "id": "display_font", "label": "Aktions-Schrift", "default": "oswald_n7" },
+    { "type": "text", "id": "ticker", "label": "Laufband", "default": "Aktion · Großformat 120×120 & 60×120 · solange der Vorrat reicht" },
+    { "type": "text", "id": "eyebrow", "label": "Kleine Zeile oben", "default": "BIEN Werkslager-Aktion" },
+    { "type": "text", "id": "line1", "label": "Überschrift Zeile 1", "default": "Großformat" },
+    { "type": "text", "id": "line2", "label": "Überschrift Zeile 2 (Kontur)", "default": "120 × 120" },
+    { "type": "text", "id": "sub", "label": "Text", "default": "Feinsteinzeug 1. Wahl direkt aus dem Werkslager – große Platten, wenig Fugen, jetzt zum Aktionspreis." },
+    { "type": "text", "id": "small_size", "label": "Format zum kleinsten Preis", "default": "60×120 cm" },
+    { "type": "text", "id": "xl_size", "label": "Zweites Format (wie in den Varianten)", "default": "120×120" },
+    { "type": "text", "id": "collage", "label": "Collage: 3 Produkt-Handles, kommagetrennt", "default": "bien-aktion-las-palmas,bien-aktion-arch,bien-aktion-rubi" },
+    { "type": "text", "id": "cta", "label": "Button", "default": "Zur Aktion" }
+  ],
+  "presets": [{ "name": "Aktion-Banner" }]
+}
+{% endschema %}

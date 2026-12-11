@@ -1,0 +1,178 @@
+{%- liquid
+  assign c = section.settings.collection
+  if c == blank
+    assign c = collections['lagerware']
+  endif
+  assign per_type = section.settings.per_type
+  assign types = ''
+  assign counts = ''
+-%}
+<section class="lc-lw" aria-labelledby="lc-lw-h-{{ section.id }}">
+  <div class="lc-lw__wrap">
+    <header class="lc-lw__head">
+      <div class="lc-lw__title">
+        <p class="lc-lw__eyebrow"><span></span>{{ section.settings.eyebrow | escape }}</p>
+        <h2 id="lc-lw-h-{{ section.id }}">{{ section.settings.title | escape }}</h2>
+      </div>
+      <div class="lc-lw__stat">
+        <strong>{{ c.products_count }}</strong>
+        <span>{{ section.settings.stat_label | escape }}</span>
+      </div>
+    </header>
+
+    <div class="lc-lw__bar">
+      <div class="lc-lw__chips" role="tablist" aria-label="Lagerware filtern">
+        <button type="button" class="lc-lw__chip is-on" data-lw-f="" role="tab" aria-selected="true">Alle</button>
+        {%- for t in c.all_types -%}
+          {%- if t != blank -%}<button type="button" class="lc-lw__chip" data-lw-f="{{ t | handleize }}" role="tab" aria-selected="false">{{ t | escape }}</button>{%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="lc-lw__arrows">
+        <button type="button" class="lc-lw__arrow" data-lw-prev aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="lc-lw__arrow" data-lw-next aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <div class="lc-lw__rail" data-lw-rail tabindex="0" aria-label="Lagerware – seitlich scrollen">
+      {%- for t in c.all_types -%}
+        {%- assign n = 0 -%}
+        {%- for product in c.products -%}
+          {%- if product.type == t and n < per_type -%}
+            {%- unless section.settings.exclude_tag != blank and product.tags contains section.settings.exclude_tag -%}
+              {%- assign n = n | plus: 1 -%}
+              <div class="lc-lw__item" data-lw-t="{{ t | handleize }}" style="--o: {{ n }}">
+                {%- render 'lc-product-card', product: product, badge_tags: '', note: section.settings.card_note -%}
+              </div>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+    <div class="lc-lw__progress" aria-hidden="true"><span data-lw-prog></span></div>
+
+    <div class="lc-lw__foot">
+      <ul class="lc-lw__facts" role="list">
+        {%- assign facts = section.settings.facts | split: '|' -%}
+        {%- for f in facts -%}<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ f | strip | escape }}</li>{%- endfor -%}
+      </ul>
+      <a class="lc-lw__all" href="{{ c.url }}">Alle {{ c.products_count }} Lagerartikel ansehen <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lc-lw { background: #f2ebe1; color: #1c1b19; padding: clamp(36px, 5vw, 72px) 0 clamp(32px, 4vw, 56px); margin: 0 0 clamp(16px, 3vw, 40px); }
+  .lc-lw__wrap { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+  .lc-lw__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .lc-lw__eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #2e7d32; }
+  .lc-lw__eyebrow span { width: 9px; height: 9px; border-radius: 50%; background: #2e7d32; box-shadow: 0 0 0 4px rgba(46,125,50,.18); }
+  .lc-lw__title h2 { margin: 0; font-family: var(--lc-serif, Georgia, serif); font-weight: 400; font-size: clamp(36px, 5vw, 68px); line-height: 1; letter-spacing: -.01em; }
+  .lc-lw__stat { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: #111; color: #f4efe7; border-radius: 4px; }
+  .lc-lw__stat strong { font-family: var(--lc-serif, Georgia, serif); font-weight: 400; font-size: clamp(40px, 4.4vw, 60px); line-height: 1; color: #d4b47a; }
+  .lc-lw__stat span { font-size: 13px; line-height: 1.35; max-width: 10em; }
+
+  .lc-lw__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: clamp(22px, 3vw, 34px) 0 16px; }
+  .lc-lw__chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lc-lw__chip { height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid #cfc3b2; background: transparent; color: #1c1b19; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .lc-lw__chip:hover { border-color: #111; }
+  .lc-lw__chip[hidden] { display: none; }
+  .lc-lw__chip.is-on { background: #111; border-color: #111; color: #fff; }
+  .lc-lw__arrows { display: flex; gap: 8px; }
+  .lc-lw__arrow { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #111; background: #fff; color: #111; display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s, opacity .2s; }
+  .lc-lw__arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .lc-lw__arrow:hover { background: #111; color: #fff; }
+  .lc-lw__arrow:disabled { opacity: .3; cursor: default; background: #fff; color: #111; }
+
+  .lc-lw__rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(232px, 21vw, 290px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 0; padding: 4px 2px 18px; scrollbar-width: none; outline: none; }
+  .lc-lw__rail::-webkit-scrollbar { display: none; }
+  .lc-lw__item { scroll-snap-align: start; display: flex; }
+  .lc-lw__item[hidden] { display: none; }
+  .lc-lw__item .lc-pcard { width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
+  .lc-lw__item .lc-pcard:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(17,17,17,.12); }
+  .lc-lw__item .lc-pcard__media { aspect-ratio: 1; overflow: hidden; }
+  .lc-lw__item .lc-pcard__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .lc-lw__item .lc-pcard:hover .lc-pcard__media img { transform: scale(1.05); }
+  .lc-lw__item .lc-pcard__body { flex: 1; display: flex; flex-direction: column; }
+  .lc-lw__item .lc-pcard__body > .lc-btn, .lc-lw__item .lc-pcard__body > form { margin-top: auto; }
+  .lc-lw.is-anim .lc-lw__item:not([hidden]) { animation: lc-lw-in .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(min(var(--i, 0), 6) * 50ms); }
+  @keyframes lc-lw-in { from { opacity: 0; transform: translateY(14px); } }
+
+  .lc-lw__progress { height: 3px; background: rgba(17,17,17,.1); border-radius: 3px; overflow: hidden; }
+  .lc-lw__progress span { display: block; height: 100%; width: 20%; background: #111; border-radius: 3px; transform-origin: left; transition: transform .15s linear, width .2s; }
+
+  .lc-lw__foot { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 22px; }
+  .lc-lw__facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: #4a453e; }
+  .lc-lw__facts li { display: inline-flex; align-items: center; gap: 8px; }
+  .lc-lw__facts svg { width: 18px; height: 18px; fill: none; stroke: #2e7d32; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .lc-lw__all { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; background: #111; color: #fff !important; text-decoration: none; font-weight: 600; border-radius: 999px; transition: background .2s, color .2s; }
+  .lc-lw__all:hover { background: #b8955a; color: #111 !important; }
+  .lc-lw a:focus-visible, .lc-lw button:focus-visible, .lc-lw__rail:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+  .lc-lw__item .lc-pcard__title span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 18px; line-height: 1.25; }
+  .lc-lw__item .lc-pcard__sku { font-size: 12px; }
+  @media (max-width: 749px) {
+    .lc-lw__arrows { display: none; }
+    .lc-lw__chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .lc-lw__rail { grid-auto-columns: 72%; margin: 0 calc(-1 * clamp(16px, 3vw, 40px)); padding-left: clamp(16px, 3vw, 40px); padding-right: clamp(16px, 3vw, 40px); scroll-padding-left: clamp(16px, 3vw, 40px); }
+    .lc-lw__all { width: 100%; justify-content: center; font-size: 15px; padding: 0 18px; white-space: nowrap; }
+    .lc-lw__item .lc-pcard__title span { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lc-lw.is-anim .lc-lw__item { animation: none; } }
+</style>
+
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling.previousElementSibling;
+    if (!root || !root.classList.contains('lc-lw')) return;
+    var rail = root.querySelector('[data-lw-rail]'), prog = root.querySelector('[data-lw-prog]');
+    var prev = root.querySelector('[data-lw-prev]'), next = root.querySelector('[data-lw-next]');
+    var items = [].slice.call(rail.querySelectorAll('.lc-lw__item'));
+    function step() { var it = items.find(function (x) { return !x.hidden; }); return it ? it.getBoundingClientRect().width + 16 : 300; }
+    function upd() {
+      var max = rail.scrollWidth - rail.clientWidth;
+      var w = rail.scrollWidth ? Math.min(100, rail.clientWidth / rail.scrollWidth * 100) : 100;
+      prog.style.width = w + '%';
+      prog.style.transform = 'translateX(' + (max > 0 ? rail.scrollLeft / max * (100 / w * 100 - 100) : 0) + '%)';
+      if (prev) prev.disabled = rail.scrollLeft < 4;
+      if (next) next.disabled = rail.scrollLeft > max - 4;
+    }
+    if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -step() * 2, behavior: 'smooth' }); });
+    if (next) next.addEventListener('click', function () { rail.scrollBy({ left: step() * 2, behavior: 'smooth' }); });
+    rail.addEventListener('scroll', upd, { passive: true });
+    rail.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); rail.scrollBy({ left: step(), behavior: 'smooth' }); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); rail.scrollBy({ left: -step(), behavior: 'smooth' }); }
+    });
+    window.addEventListener('resize', upd);
+    root.querySelectorAll('[data-lw-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-lw-f');
+        root.querySelectorAll('[data-lw-f]').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+        var k = 0;
+        items.forEach(function (it) { var show = !f || it.getAttribute('data-lw-t') === f; it.hidden = !show; if (show) it.style.setProperty('--i', k++); });
+        root.classList.remove('is-anim'); void root.offsetWidth; root.classList.add('is-anim');
+        rail.scrollTo({ left: 0 });
+        upd();
+      });
+    });
+    root.querySelectorAll('[data-lw-f]').forEach(function (b) { var f = b.getAttribute('data-lw-f'); if (f && !items.some(function (it) { return it.getAttribute('data-lw-t') === f; })) b.hidden = true; });
+    var k = 0; items.forEach(function (it) { it.style.setProperty('--i', k++); });
+    upd();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Lagerware",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Kollektion" },
+    { "type": "text", "id": "eyebrow", "label": "Kleine Zeile", "default": "Sofort lieferbar" },
+    { "type": "text", "id": "title", "label": "Überschrift", "default": "Lagerware" },
+    { "type": "text", "id": "stat_label", "label": "Text neben der Zahl", "default": "Artikel ab Lager verfügbar" },
+    { "type": "range", "id": "per_type", "label": "Produkte je Produktart", "min": 4, "max": 16, "step": 1, "default": 10 },
+    { "type": "text", "id": "card_note", "label": "Hinweis unter dem Preis", "default": "inkl. MwSt., zzgl. Versand" },
+    { "type": "text", "id": "exclude_tag", "label": "Produkte mit diesem Tag ausblenden", "default": "Sockel" },
+    { "type": "text", "id": "facts", "label": "Vorteile unten (mit | trennen)", "default": "Versand 150 € pro Lieferung|Ab 1.000 € Warenwert nur 75 €|Ab 2.000 € versandkostenfrei|Auf unserer Tour manchmal kostenlos – fragen Sie uns" }
+  ],
+  "presets": [{ "name": "Lagerware" }]
+}
+{% endschema %}
