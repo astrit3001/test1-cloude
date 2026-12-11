@@ -59,6 +59,12 @@
           {%- endif -%}
         </div>
         <p class="lc-akx__legal">Preise inkl. MwSt., zzgl. Versand · Feinsteinzeug 1. Wahl</p>
+      {%- if section.settings.end_date != blank -%}
+        <div class="lc-akx__cd" data-end="{{ section.settings.end_date | escape }}T23:59:59" hidden>
+          <span class="lc-akx__cdl">Aktion endet in</span>
+          <span class="lc-akx__cdt"><b data-d>0</b><i>Tage</i></span><span class="lc-akx__cdt"><b data-h>00</b><i>Std</i></span><span class="lc-akx__cdt"><b data-m>00</b><i>Min</i></span><span class="lc-akx__cdt"><b data-s>00</b><i>Sek</i></span>
+        </div>
+      {%- endif -%}
       {%- endif -%}
 
       <div class="lc-akx__ctas">
@@ -163,7 +169,16 @@
   @media (prefers-reduced-motion: reduce) {
     .lc-akx__tick, .lc-akx__dot, .lc-akx__stamp { animation: none; }
   }
+  .lc-akx__cd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+  .lc-akx__cd[hidden] { display: none; }
+  .lc-akx__cdl { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #f5c542; margin-right: 6px; }
+  .lc-akx__cdt { display: inline-grid; justify-items: center; min-width: 54px; padding: 7px 8px 6px; border: 1px solid rgba(245,197,66,.45); border-radius: 8px; background: rgba(245,197,66,.08); }
+  .lc-akx__cdt b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; color: #f4efe7; }
+  .lc-akx__cdt i { font-style: normal; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: rgba(244,239,231,.6); margin-top: 3px; }
 </style>
+<script>
+(function(){document.querySelectorAll(".lc-akx__cd[data-end]").forEach(function(el){var end=new Date(el.getAttribute("data-end")).getTime();if(isNaN(end))return;var q=function(s){return el.querySelector(s)};var p=function(n){return n<10?"0"+n:""+n};function tick(){var r=end-Date.now();if(r<=0){el.hidden=true;return false}el.hidden=false;var s=Math.floor(r/1000);q("[data-d]").textContent=Math.floor(s/86400);q("[data-h]").textContent=p(Math.floor(s%86400/3600));q("[data-m]").textContent=p(Math.floor(s%3600/60));q("[data-s]").textContent=p(s%60);return true}if(tick()){var t=setInterval(function(){if(!tick())clearInterval(t)},1000)}})})();
+</script>
 
 {% schema %}
 {
@@ -179,7 +194,8 @@
     { "type": "text", "id": "small_size", "label": "Format zum kleinsten Preis", "default": "60×120 cm" },
     { "type": "text", "id": "xl_size", "label": "Zweites Format (wie in den Varianten)", "default": "120×120" },
     { "type": "text", "id": "collage", "label": "Collage: 3 Produkt-Handles, kommagetrennt", "default": "bien-aktion-las-palmas,bien-aktion-arch,bien-aktion-rubi" },
-    { "type": "text", "id": "cta", "label": "Button", "default": "Zur Aktion" }
+    { "type": "text", "id": "cta", "label": "Button", "default": "Zur Aktion" },
+    { "type": "text", "id": "end_date", "label": "Aktion endet am (JJJJ-MM-TT, leer = kein Countdown)", "info": "Nur ein echtes Enddatum eintragen. Nach Ablauf verschwindet der Countdown automatisch." }
   ],
   "presets": [{ "name": "Aktion-Banner" }]
 }

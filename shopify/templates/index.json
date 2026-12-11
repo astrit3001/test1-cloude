@@ -1,0 +1,792 @@
+{
+  "sections": {
+    "lc_hero": {
+      "type": "lc-hero",
+      "blocks": {
+        "s0": {
+          "type": "slide",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/luna-ceram-banner-inhaber.png",
+            "image_mobile": "shopify://shop_images/luna-ceram-banner-mobil.png",
+            "focus_mobile": "50%",
+            "collection": "",
+            "kicker": "",
+            "title": "",
+            "button_label": "",
+            "link": ""
+          }
+        },
+        "s1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/lunaceram-grossformat-wohnraum.png",
+            "focus_mobile": "15%",
+            "collection": "",
+            "kicker": "Großformat. Große Wirkung.",
+            "title": "XXL-Fliesen",
+            "button_label": "Entdecken",
+            "link": "/collections/fliesen-grossformat"
+          }
+        },
+        "s2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/lunaceram-marmorbad.png",
+            "focus_mobile": "85%",
+            "collection": "",
+            "kicker": "Komplettbadsanierung · Rundum-sorglos",
+            "title": "Ihr neues Bad aus einer Hand",
+            "button_label": "Bad konfigurieren",
+            "link": "#konfigurator-komplettbad"
+          }
+        },
+        "s3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/lunaceram-kueche-holzoptik.png",
+            "focus_mobile": "85%",
+            "collection": "",
+            "kicker": "Warm, natürlich, pflegeleicht",
+            "title": "Fliesen in Holzoptik",
+            "button_label": "Entdecken",
+            "link": "/collections/fliesen-holzoptik"
+          }
+        },
+        "s4": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/lunaceram-outdoor-pool.png",
+            "focus_mobile": "15%",
+            "collection": "",
+            "kicker": "Outdoor · 2 cm Terrassenplatten",
+            "title": "Terrasse & Pool",
+            "button_label": "Entdecken",
+            "link": "/collections/villa-ceramica-terrassenplatten-2-cm"
+          }
+        },
+        "u1": {
+          "type": "usp",
+          "settings": {
+            "text": "Komplettbadsanierung",
+            "link": "#konfigurator-komplettbad"
+          }
+        },
+        "u2": {
+          "type": "usp",
+          "settings": {
+            "text": "Verlegeservice",
+            "link": "/pages/fliesenverlegung-unik-fliesen"
+          }
+        },
+        "u3": {
+          "type": "usp",
+          "settings": {
+            "text": "Projekt-Konfigurator",
+            "link": "#konfigurator"
+          }
+        },
+        "u4": {
+          "type": "usp",
+          "settings": {
+            "text": "XXL-Großformate",
+            "link": "/collections/fliesen-grossformat"
+          }
+        },
+        "u5": {
+          "type": "usp",
+          "settings": {
+            "text": "Ausstellung Rheine",
+            "link": "/pages/ausstellung"
+          }
+        },
+        "u6": {
+          "type": "usp",
+          "settings": {
+            "text": "Fachberatung",
+            "link": "https://wa.me/4917662596394"
+          }
+        },
+        "u0a": {
+          "type": "usp",
+          "settings": {
+            "text": "Waschtisch-Konfigurator",
+            "link": "/pages/konfigurator-waschtisch-arbeitsplatte"
+          }
+        },
+        "u0b": {
+          "type": "usp",
+          "settings": {
+            "text": "Badmöbel-Konfigurator",
+            "link": "/pages/ilbagno-bespoke"
+          }
+        }
+      },
+      "block_order": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "u0a",
+        "u0b",
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
+      "settings": {
+        "autoplay": 7,
+        "box_title": "Luna Ceram",
+        "box_subtitle": "The Art of Ceramics",
+        "box_text": "Exklusive Fliesen & Sanitär – und auf Wunsch die komplette Verlegung durch Unik Fliesen. Alles aus einer Hand.",
+        "box_button_label": "Projekt konfigurieren",
+        "box_button_link": "#konfigurator",
+        "padding_top": 20,
+        "padding_bottom": 12
+      }
+    },
+    "custom_liquid_Q6VHLr": {
+      "type": "custom-liquid",
+      "name": "t:names.custom_liquid",
+      "settings": {
+        "custom_liquid": "{% assign hero = all_products['marca-corona-velo'].featured_image %}\n{% assign partners = 'Navarti|navarti-fliesen|navarti-piazza-poliertes-feinsteinzeug-preis-auf-anfrage|AMB-PIAZZA-ARENA-MATE-120X120,Energieker|energieker-fliesen|energieker-luminescence-feinsteinzeugfliesen,Marca Corona|marca-corona|marca-corona-velo,La Fenice|la-fenice|la-fenice-marble-velvet,Villa Ceramica|villa-ceramica-fliesen|villa-ceramica-aral-xxl-grossformatfliese-100-300-cm-preis-pro-stuck|villa-ceramica-aral_c4ac2292,Vitacer|vitacer|,CRZ64|crz64|crz64-coquina-steinoptik-preis-pro-m,ATS|ats|ats-assoluto,Cifre Cerámica|cifre-ceramica|cifre-alpine-fliesenserie-preis-auf-anfrage,APE Grupo|ape-grupo|ape-serie-zuhause|VVFN2909BI50921_ZUHAUSE_ASCHE_AMB_4,Qua / Bien|bien|bien-100x100-pulpis-grey-full-lap-26-m-lagerware|qua-pulpis-grey-original-hersteller-1,Seranit|seranit-lagerware|seranit-serenity-preis-pro-m|seranit-serenity-katalog' | split: ',' %}\n<section class=\"lc-partner\" id=\"partnermarken\" aria-labelledby=\"lc-partner-title\">\n  <div class=\"lc-partner-hero\">\n    <div class=\"lc-partner-intro\">\n      <h2 id=\"lc-partner-title\">Unsere Partnermarken</h2>\n      <p>Direkter Kontakt zu zwölf Herstellern aus Spanien, Italien und der Türkei.</p>\n      <a class=\"lc-partner-cta\" href=\"#partnermarken-kollektionen\">Kollektionen entdecken</a>\n    </div>\n    {% if hero != blank %}{{ hero | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '480, 750, 960, 1200', sizes: '(max-width: 750px) 100vw, 55vw', alt: '' }}{% endif %}\n  </div>\n  <div class=\"lc-partner-grid\" id=\"partnermarken-kollektionen\">\n    {% for partner in partners %}\n      {% assign fields = partner | split: '|' %}\n      {% assign brand = fields[0] %}\n      {% assign collection = collections[fields[1]] %}\n      {% assign product = all_products[fields[2]] %}\n      {% assign photo = product.featured_image | default: collection.image | default: collection.products.first.featured_image %}\n      {% if fields[3] != blank %}{% for im in product.images %}{% if im.src contains fields[3] %}{% assign photo = im %}{% break %}{% endif %}{% endfor %}{% endif %}\n      {% case brand %}\n        {% when 'ATS' %}\n          {% assign application = product.images | where: 'alt', 'ATS Assoluto – Anwendungsbild 2' | first %}\n          {% assign photo = application | default: photo %}\n        {% when 'Vitacer' %}\n          {% assign application = all_products['vitacer-bannau-natural-rett-100x100x1cm-r10-b-grip-matt-v3-s4-lagerware'].featured_image %}\n          {% assign photo = application | default: photo %}\n      {% endcase %}\n      {% capture destination %}{% if brand == \"Energieker\" %}{{ routes.search_url }}?type=product&q=Energieker{% elsif collection != blank and collection.products_count > 0 %}{{ collection.url }}{% elsif product.vendor != blank %}{{ product.vendor | url_for_vendor }}{% else %}{{ routes.search_url }}?type=product&q={{ brand | url_encode }}{% endif %}{% endcapture %}\n      <a class=\"lc-partner-card\" href=\"{{ destination | strip | escape }}\">\n        {% if photo != blank %}{{ photo | image_url: width: 800 | image_tag: loading: 'lazy', widths: '300, 480, 640, 800', sizes: '(max-width: 750px) 50vw, 33vw', alt: '' }}{% endif %}\n        <span>{{ brand | escape }}</span>\n      </a>\n    {% endfor %}\n  </div>\n</section>\n<style>\n.lc-partner{max-width:1440px;margin:clamp(24px,4vw,56px) auto;padding:0 clamp(14px,3vw,38px);color:#231c17;scroll-margin-top:130px}\n.lc-partner-hero{display:grid;grid-template-columns:1fr 1.15fr;background:#f2ebe1}\n.lc-partner-intro{padding:clamp(20px,4vw,62px);align-self:center}\n.lc-partner-intro h2{font-size:clamp(30px,4vw,56px);line-height:1.07;margin:0}\n.lc-partner-intro p{margin:16px 0 22px}\n.lc-partner-cta{display:inline-block;background:#472f22;color:#fff;padding:12px 19px;text-decoration:none}\n.lc-partner-hero img{display:block;width:100%;height:100%;max-height:330px;object-fit:cover}\n.lc-partner-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);margin-top:clamp(12px,2vw,24px);scroll-margin-top:130px}\n.lc-partner-card{display:flex;flex-direction:column;justify-content:flex-end;background:#f2ebe1;color:#231c17;text-decoration:none;overflow:hidden}\n.lc-partner-card img{width:100%;height:auto;aspect-ratio:2.55;object-fit:cover;display:block}\n.lc-partner-card span{text-align:center;padding:10px 7px;font-size:clamp(17px,2vw,25px);font-weight:600}\n.lc-partner-card:hover span,.lc-partner-cta:hover{text-decoration:underline}\n.lc-partner a:focus-visible{outline:2px solid #683f2a;outline-offset:3px}\n@media(max-width:750px){.lc-partner-hero{grid-template-columns:1fr}.lc-partner-hero img{max-height:220px}.lc-partner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-partner-card img{aspect-ratio:1.55}}\n</style>",
+        "color_scheme": "",
+        "section_width": "page-width",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "lc_seo_intro": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<section class=\"lc-home-seo\" aria-label=\"Fliesen aus Spanien und Italien\" style=\"max-width:1100px;margin:0 auto;padding:18px 16px 26px;text-align:center;\">\n  <h1 style=\"font-size:clamp(1.45rem,2.15vw,2.1rem);line-height:1.3;letter-spacing:-0.025em;margin:0 0 12px;\">Fliesen aus Spanien &amp; Italien – XXL, Feinsteinzeug und Terrassenplatten</h1>\n  <p style=\"font-size:clamp(0.95rem,1.2vw,1.1rem);line-height:1.65;max-width:850px;margin:0 auto 15px;\">Bei <strong>LunaCeram in Rheine</strong> entdecken Sie Boden- und Wandfliesen von Navarti, AZUVI, Vitacer und APE Grupo aus Spanien sowie Energieker und Marca Corona aus Italien. Von Holz- und Marmoroptik über <strong>XXL-Großformat</strong> bis zu <strong>2-cm-Terrassenplatten</strong> – wir beraten zu Format, Menge, Beschaffung und auf Wunsch zur Verlegung.</p>\n  <p style=\"font-size:clamp(0.93rem,1.12vw,1.05rem);line-height:1.8;margin:0;\">\n    <a href=\"/pages/spanische-fliesen\" style=\"text-decoration:underline;text-underline-offset:3px;margin-inline:7px;\">Spanische Fliesen entdecken</a>\n    <a href=\"/pages/italienische-fliesen\" style=\"text-decoration:underline;text-underline-offset:3px;margin-inline:7px;\">Italienische Fliesen entdecken</a>\n    <a href=\"/pages/fliesenhersteller-spanien-italien\" style=\"text-decoration:underline;text-underline-offset:3px;margin-inline:7px;\">Weitere Marken &amp; Kataloge anfragen</a>\n  </p>\n</section>",
+        "color_scheme": "scheme-1",
+        "section_width": "page-width",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "lc_beratung": {
+      "type": "lc-testimonial",
+      "blocks": {
+        "q1": {
+          "type": "quote",
+          "settings": {
+            "stars": 0,
+            "quote": "Fliesen kauft man nicht jeden Tag. Deshalb nehmen wir uns Zeit für Sie – vom ersten Muster bis zur fertig verlegten Fläche.",
+            "author": "Ihr LunaCeram-Team"
+          }
+        },
+        "q2": {
+          "type": "quote",
+          "settings": {
+            "stars": 0,
+            "quote": "Können wir nur weiterempfehlen. Wir haben leider mehrmals verschoben und trotzdem waren der Chef und die Mitarbeiter super flexibel. Vielen Dank für die schnelle und sehr gute Arbeit.",
+            "author": "Sandra Santos"
+          }
+        },
+        "q3": {
+          "type": "quote",
+          "settings": {
+            "stars": 0,
+            "quote": "Super zuverlässig. Tolles Preis-Leistungs-Verhältnis und vor allem ein ehrlicher Fachmann, der auf die Bedürfnisse der Kunden eingeht und sie nicht über den Tisch zieht! Kann man nur weiterempfehlen.",
+            "author": "Marvin Richter"
+          }
+        },
+        "q4": {
+          "type": "quote",
+          "settings": {
+            "stars": 0,
+            "quote": "Hat alles bestens geklappt. Immer pünktlich, gute, zuverlässige und schnelle Arbeit. Wir sind bestens zufrieden und können es nur weiterempfehlen.",
+            "author": "Timo Büscher"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/lunaceram-beratung-showroom-4k.png",
+        "panel_color": "#e9e1d6",
+        "text_color": "#111111",
+        "autoplay": 7,
+        "button_label": "Beratung per WhatsApp",
+        "button_link": "https://wa.me/4917662596394",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_verlegeservice": {
+      "type": "lc-steps",
+      "blocks": {
+        "f1": {
+          "type": "fact",
+          "settings": {
+            "value": "30",
+            "label": "Mitarbeiter im Verlegeteam"
+          }
+        },
+        "f2": {
+          "type": "fact",
+          "settings": {
+            "value": "3",
+            "label": "Ansprechpartner für Material & Verlegung"
+          }
+        },
+        "f3": {
+          "type": "fact",
+          "settings": {
+            "value": "XXL",
+            "label": "Großformate & Terrassen auf Anfrage"
+          }
+        },
+        "st1": {
+          "type": "step",
+          "settings": {
+            "title": "Beratung & Auswahl",
+            "text": "In unserer Ausstellung in Rheine oder per WhatsApp: Wir finden die passende Fliese für Raum, Nutzung und Budget."
+          }
+        },
+        "st2": {
+          "type": "step",
+          "settings": {
+            "title": "Fotos, Pläne & Angebot",
+            "text": "Sie senden uns Fläche, Fotos oder Pläne. Sie erhalten ein individuelles Angebot für Material und Verlegearbeiten."
+          }
+        },
+        "st3": {
+          "type": "step",
+          "settings": {
+            "title": "Lieferung",
+            "text": "Material, Kleber und Zubehör werden auf Ihren Termin abgestimmt geliefert – auch XXL-Platten im Spezialtransport."
+          }
+        },
+        "st4": {
+          "type": "step",
+          "settings": {
+            "title": "Fachgerechte Verlegung",
+            "text": "Unser ausführender Betrieb Unik Fliesen verlegt Ihre Fliesen sauber und termingerecht – vom Bad bis zur Terrasse."
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "st1",
+        "st2",
+        "st3",
+        "st4"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/lunaceram-grossformat-wohnraum.png",
+        "focus": "15% 20%",
+        "kicker": "Verlegeservice · Unik Fliesen",
+        "title": "Fliesen kaufen. Verlegen lassen. Fertig.",
+        "text": "<p>Bei LunaCeram bekommen Sie nicht nur hochwertige Fliesen, sondern auf Wunsch das <strong>fertige Ergebnis</strong>. Unser ausführender Betrieb <strong>Unik Fliesen GmbH</strong> übernimmt die Verlegung – ob Badsanierung, Neubau, Wohnbereich, XXL-Großformat oder Terrasse.</p><p>Sie haben feste Ansprechpartner für Material, Lieferung und Ausführung. Kein Abstimmen zwischen Händler und Handwerker, keine Schnittstellen.</p>",
+        "btn1_label": "Projekt konfigurieren",
+        "btn1_link": "#konfigurator",
+        "btn2_label": "Per WhatsApp anfragen",
+        "btn2_link": "https://wa.me/4917662596394",
+        "note": "Die Verlegung ist nicht im Produktpreis enthalten und wird individuell angeboten. Einsatzgebiet und Termin nach Absprache.",
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "lc_komplettbad": {
+      "type": "lc-image-text",
+      "settings": {
+        "heading": "Komplettbadsanierung",
+        "image": "shopify://shop_images/lunaceram-marmorbad.png",
+        "collection": "",
+        "image_kicker": "Rundum-sorglos",
+        "image_title": "Alles aus einer Hand",
+        "title": "Ihr neues Bad – komplett aus einer Hand",
+        "subtitle": "Fliesen · Sanitär · Installation · Verlegung",
+        "text": "<p>Von der Planung bis zum fertigen Traumbad: Wir liefern hochwertige Fliesen und Sanitär von Ilbagno (APE Grupo) und unser Partner Unik Fliesen setzt alles fachgerecht um.</p><ul><li>Fliesen in Marmor-, Stein-, Holz- oder Betonoptik – auch XXL</li><li>WC, Dusch-WC, bodengleiche Dusche, Badewanne, Waschtisch</li><li>Abbruch, Abdichtung, Fußbodenheizung, Installation</li><li>Ein Ansprechpartner-Team, ein Angebot, ein Termin</li></ul><p><strong>Ihr individuelles Angebot</strong> inkl. Material, Sanitär, Installation und Verlegung – abgestimmt auf Größe und Ausstattung Ihres Bades.</p>",
+        "button_label": "Bad jetzt konfigurieren",
+        "button_link": "#konfigurator-komplettbad",
+        "reverse": true,
+        "style": "dark",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_konfig": {
+      "type": "lc-configurator",
+      "settings": {
+        "title": "Projekt-Konfigurator",
+        "intro": "Projekt wählen, Maße eingeben, Ausstattung, Fliesen und Sanitär anklicken – Material und geschätzte Gesamtkosten werden sofort berechnet.",
+        "whatsapp": "4917662596394",
+        "privacy_url": "",
+        "bath_from": 20000,
+        "spread": 15,
+        "show_3d": true,
+        "pattern_extra": 45,
+        "lay_min": 40,
+        "lay_max": 70,
+        "lay_bath": 200,
+        "xxl_min": 25,
+        "xxl_max": 45,
+        "options": "A|bad|WC|single|Stand-WC mit Aufputz-Spülkasten|400|900|pauschal\nA|bad|WC|single|Wand-WC mit Vorwandelement & Unterputz-Spülkasten|900|2000|pauschal\nA|bad|WC|single|Dusch-WC (WC mit Bidet-Funktion)|2000|4500|pauschal\nA|bad|WC-Extras|multi|Separates Bidet|800|1600|pauschal\nA|bad|WC-Extras|multi|WC-Sitz mit Absenkautomatik|60|150|pauschal\nA|bad|WC-Extras|multi|Urinal|600|1200|pauschal\nA|bad|Dusche|multi|Duschwanne / Duschboard – Einbau & Anschluss|600|1000|pauschal\nA|bad|Dusche|multi|Bodengleiche, geflieste Dusche – Abdichtung & Gefälle|1500|2500|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|90 × 90 cm|935|1105|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|120 × 90 cm|1190|1445|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|140 × 90 cm|1360|1615|pauschal\nA|bad|Duschgröße (Preis Duschwanne / Duschboard)|single|Walk-in ab 160 × 90 cm|1700|2210|pauschal\nA|bad|Duschablauf|single|Punktablauf|250|500|pauschal\nA|bad|Duschablauf|single|Duschrinne (befliesbar)|600|1100|pauschal\nA|bad|Duschablauf|single|Wandablauf|800|1500|pauschal\nA|bad|Duschbrause|single|Hand- & Kopfbrause (Aufputz-Set)|300|700|pauschal\nA|bad|Duschbrause|single|Regendusche Ø 30 cm mit Thermostat|700|1500|pauschal\nA|bad|Duschbrause|single|Regendusche Ø 40–50 cm, Unterputz-System|1400|3000|pauschal\nA|bad|Duschabtrennung|single|Walk-in Glaswand|700|1600|pauschal\nA|bad|Duschabtrennung|single|Glas-Drehtür / Pendeltür|900|2000|pauschal\nA|bad|Duschabtrennung|single|Schiebetür / Nischenlösung|1000|2200|pauschal\nA|bad|Duschabtrennung|single|Maßanfertigung Glas|1800|4000|pauschal\nA|bad|Dusch-Extras|multi|Gemauerte, geflieste Sitzbank|600|1400|pauschal\nA|bad|Dusch-Extras|multi|Klappsitz|150|450|pauschal\nA|bad|Dusch-Extras|multi|Geflieste Wandnische|300|800|pauschal\nA|bad|Badewanne|single|Einbauwanne|1200|2800|pauschal\nA|bad|Badewanne|single|Freistehende Badewanne|2500|6500|pauschal\nA|bad|Badewanne|single|Whirlpool-Wanne|4500|10000|pauschal\nA|bad|Waschplatz|single|Einzelwaschtisch (Montage & Anschluss)|300|700|pauschal\nA|bad|Waschplatz|single|Doppelwaschtisch (Montage & Anschluss)|600|1300|pauschal\nA|bad|Heizung & Licht|multi|Handtuchheizkörper|400|1100|pauschal\nA|bad|Heizung & Licht|multi|LED-Beleuchtung & Elektroarbeiten|900|2200|pauschal\nA|bad|Heizung & Licht|multi|Lüfter|300|800|pauschal\nL|alle|Vorarbeiten|multi|Altbelag entfernen & entsorgen|25|45|m2_fliesen\nL|innen|Vorarbeiten|multi|Abdichtung Nassbereich|25|45|m2_boden\nL|alle|Vorarbeiten|multi|Untergrund ausgleichen / Estrich|20|40|m2_boden\nL|bad|Vorarbeiten|multi|Sanitär-Rohinstallation (Leitungen neu)|1500|4000|pauschal\nL|innen|Fußbodenheizung|single|Elektrische Fußbodenheizung|60|110|m2_boden\nL|innen|Fußbodenheizung|single|Warmwasser-Fußbodenheizung|80|130|m2_boden",
+        "options_extra": "A|bad|Duschabtrennung|single|Trennmauer aus Ytong (gemauert, je Maß)|700|700|pauschal\nA|bad|Nischen in der Trennmauer (zum Verfliesen)|single|1 Nische|200|200|pauschal\nA|bad|Nischen in der Trennmauer (zum Verfliesen)|single|2 Nischen|400|400|pauschal\nA|bad|Nischen in der Trennmauer (zum Verfliesen)|single|3 Nischen|600|600|pauschal\nA|bad|Maler: Wände ohne Fliesen|single|Spachteln (Q2) & 2× streichen (Feuchtraumfarbe)|22|30|m2_rest\nA|bad|Maler: Wände ohne Fliesen|single|Vliestapete & 2× streichen|30|40|m2_rest\nA|bad|Decke (Trockenbau & Maler)|single|Bestehende Decke spachteln & streichen|25|35|m2_decke\nA|bad|Decke (Trockenbau & Maler)|single|Bestehende Decke: Vliestapete & streichen|32|42|m2_decke\nA|bad|Decke (Trockenbau & Maler)|single|Abgehängte Rigips-Decke (Feuchtraumplatte) + spachteln & streichen|85|110|m2_decke\nA|bad|Decke (Trockenbau & Maler)|single|Abgehängte Rigips-Decke (Feuchtraumplatte) + Vliestapete & streichen|95|120|m2_decke\nA|bad|LED-Spots in der abgehängten Decke|single|4 LED-Spots inkl. Anschluss|440|600|pauschal\nA|bad|LED-Spots in der abgehängten Decke|single|6 LED-Spots inkl. Anschluss|660|900|pauschal\nA|bad|LED-Spots in der abgehängten Decke|single|8 LED-Spots inkl. Anschluss|880|1200|pauschal",
+        "img_komplett": "shopify://shop_images/lunaceram-marmorbad.png",
+        "img_bad": "shopify://shop_images/lunaceram-beratung-showroom-4k.png",
+        "img_wohnen": "shopify://shop_images/lunaceram-kueche-holzoptik.png",
+        "img_terrasse": "shopify://shop_images/lunaceram-outdoor-pool.png",
+        "col_tiles_1": "fliesen-marmoroptik",
+        "col_tiles_2": "fliesen-holzoptik",
+        "col_tiles_3": "fliesen-steinoptik",
+        "col_tiles_4": "fliesen-betonoptik",
+        "col_tiles_5": "fliesen-grossformat",
+        "col_outdoor": "villa-ceramica-terrassenplatten-2-cm",
+        "per_collection": 24,
+        "col_sanitary": "bad-sanitar",
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "lc_navarti_intro": {
+      "type": "lc-image-text",
+      "settings": {
+        "heading": "Navarti",
+        "collection": "navarti-infinita-grossformatfliesen-maximum",
+        "image_kicker": "Großformatfliesen bis zum Maximum",
+        "image_title": "Navarti INFINITA",
+        "title": "Navarti",
+        "subtitle": "Feinsteinzeug in Holz-, Marmor- und Steinoptik",
+        "text": "<p>Navarti steht für moderne Feinsteinzeugfliesen in vielen Formaten – von klassischen 30×60 cm bis zu XXL-Großformaten. Die Kollektionen eignen sich für Wohnräume, Bäder und Küchen.</p><p>Bei LunaCeram finden Sie eine große Auswahl an Navarti-Serien. Gerne beraten wir Sie persönlich zu Format, Oberfläche und Verlegung.</p>",
+        "button_label": "Jetzt Navarti entdecken",
+        "button_link": "/collections/navarti-fliesen",
+        "reverse": false,
+        "style": "dark",
+        "padding_top": 24,
+        "padding_bottom": 8
+      }
+    },
+    "lc_navarti_products": {
+      "type": "lc-product-carousel",
+      "settings": {
+        "collection": "navarti-fliesen",
+        "title": "Navarti Topseller",
+        "heading_style": "plain",
+        "layout": "carousel",
+        "limit": 12,
+        "badge_tags": "Großformat,Neu,Topseller",
+        "note": "inkl. MwSt., zzgl. Versand",
+        "button_label": "",
+        "padding_top": 12,
+        "padding_bottom": 24
+      }
+    },
+    "lc_holz_products": {
+      "type": "lc-product-carousel",
+      "settings": {
+        "collection": "fliesen-holzoptik",
+        "title": "Holzoptik Highlights",
+        "heading_style": "lines",
+        "layout": "carousel",
+        "limit": 12,
+        "badge_tags": "Großformat,Neu,Topseller",
+        "note": "inkl. MwSt., zzgl. Versand",
+        "button_label": "Jetzt Holzoptik entdecken",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_outdoor_intro": {
+      "type": "lc-image-text",
+      "settings": {
+        "heading": "Outdoor",
+        "image": "shopify://shop_images/lunaceram-outdoor-pool.png",
+        "collection": "villa-ceramica-terrassenplatten-2-cm",
+        "image_kicker": "2 cm Terrassenplatten",
+        "image_title": "Terrasse & Pool",
+        "title": "Draußen wohnen – auf 2 cm Feinsteinzeug",
+        "subtitle": "Villa Ceramica Eris, Fobos & Proteo",
+        "text": "<p>Unsere 2 cm starken Terrassenplatten von Villa Ceramica gibt es in 60×60 und 60×120 cm – für Terrassen, Poolumrandungen und Gartenwege. Feinsteinzeug ist pflegeleicht und farbbeständig.</p><p>Auf Wunsch verlegt Unik Fliesen Ihre Terrasse komplett. Fragen Sie einfach Ihr Angebot für Material und Verlegung an.</p><p><em>Abbildung beispielhaft.</em></p>",
+        "button_label": "Terrassenplatten ansehen",
+        "button_link": "/collections/villa-ceramica-terrassenplatten-2-cm",
+        "reverse": true,
+        "style": "dark",
+        "padding_top": 24,
+        "padding_bottom": 8
+      }
+    },
+    "lc_outdoor_products": {
+      "type": "lc-product-carousel",
+      "settings": {
+        "collection": "villa-ceramica-terrassenplatten-2-cm",
+        "title": "Terrassenplatten 2 cm",
+        "heading_style": "plain",
+        "layout": "carousel",
+        "limit": 12,
+        "badge_tags": "Großformat,Neu,Topseller",
+        "note": "inkl. MwSt., zzgl. Versand",
+        "button_label": "",
+        "padding_top": 12,
+        "padding_bottom": 24
+      }
+    },
+    "lc_villa_intro": {
+      "type": "lc-image-text",
+      "settings": {
+        "heading": "Villa Ceramica",
+        "collection": "villa-ceramica-xxl-grossformatfliesen-v-lam",
+        "image_kicker": "XXL-Platten für fugenarme Flächen",
+        "image_title": "Villa Ceramica V-LAM",
+        "title": "Villa Ceramica",
+        "subtitle": "Fliesen, XXL-Platten und Terrassenplatten",
+        "text": "<p>Von Wand- und Bodenfliesen über großformatige V-LAM-Platten bis zu 2 cm starken Terrassenplatten: Villa Ceramica bietet passende Lösungen für innen und außen.</p>",
+        "button_label": "Jetzt Villa Ceramica entdecken",
+        "button_link": "/collections/villa-ceramica-fliesen",
+        "reverse": false,
+        "style": "dark",
+        "padding_top": 24,
+        "padding_bottom": 8
+      }
+    },
+    "lc_villa_products": {
+      "type": "lc-product-carousel",
+      "settings": {
+        "collection": "villa-ceramica-fliesen",
+        "title": "Villa Ceramica Topseller",
+        "heading_style": "plain",
+        "layout": "carousel",
+        "limit": 12,
+        "badge_tags": "Großformat,Neu,Topseller",
+        "note": "inkl. MwSt., zzgl. Versand",
+        "button_label": "",
+        "padding_top": 12,
+        "padding_bottom": 24
+      }
+    },
+    "lc_marmor_products": {
+      "type": "lc-product-carousel",
+      "settings": {
+        "collection": "fliesen-marmoroptik",
+        "title": "Marmoroptik Highlights",
+        "heading_style": "lines",
+        "layout": "carousel",
+        "limit": 12,
+        "badge_tags": "Großformat,Neu,Topseller",
+        "note": "inkl. MwSt., zzgl. Versand",
+        "button_label": "Jetzt Marmoroptik entdecken",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_stein_products": {
+      "type": "lc-product-carousel",
+      "settings": {
+        "collection": "fliesen-steinoptik",
+        "title": "Steinoptik Highlights",
+        "heading_style": "lines",
+        "layout": "carousel",
+        "limit": 12,
+        "badge_tags": "Großformat,Neu,Topseller",
+        "note": "inkl. MwSt., zzgl. Versand",
+        "button_label": "Jetzt Steinoptik entdecken",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_brands": {
+      "type": "lc-brands",
+      "blocks": {
+        "b1": {
+          "type": "brand",
+          "settings": {
+            "name": "NAVARTI",
+            "collection": "navarti-fliesen",
+            "link": ""
+          }
+        },
+        "b2": {
+          "type": "brand",
+          "settings": {
+            "name": "VITACER",
+            "collection": "vitacer",
+            "link": ""
+          }
+        },
+        "b3": {
+          "type": "brand",
+          "settings": {
+            "name": "APE GRUPO",
+            "collection": "ape-grupo",
+            "link": ""
+          }
+        },
+        "b4": {
+          "type": "brand",
+          "settings": {
+            "name": "VILLA CERAMICA",
+            "collection": "villa-ceramica-fliesen",
+            "link": ""
+          }
+        },
+        "seo_energieker": {
+          "type": "brand",
+          "settings": {
+            "name": "Energieker",
+            "collection": "",
+            "link": "/collections/energieker-fliesen"
+          }
+        },
+        "seo_azuvi": {
+          "type": "brand",
+          "settings": {
+            "name": "AZUVI",
+            "collection": "",
+            "link": "/collections/azuvi"
+          }
+        },
+        "seo_marcacorona": {
+          "type": "brand",
+          "settings": {
+            "name": "Marca Corona",
+            "collection": "",
+            "link": "/collections/marca-corona"
+          }
+        },
+        "seo_seranit": {
+          "type": "brand",
+          "settings": {
+            "name": "Seranit",
+            "collection": "",
+            "link": "/collections/seranit-lagerware"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "seo_energieker",
+        "seo_azuvi",
+        "seo_marcacorona",
+        "seo_seranit"
+      ],
+      "settings": {
+        "title": "Unsere Marken",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_service": {
+      "type": "lc-cards",
+      "blocks": {
+        "c1": {
+          "type": "card",
+          "settings": {
+            "title": "Persönliche Beratung",
+            "text": "<p>Fragen zu Format, Oberfläche oder Menge? Schreiben Sie uns direkt per WhatsApp – wir helfen gerne weiter.</p>",
+            "button_label": "WhatsApp-Beratung",
+            "link": "https://wa.me/4917662596394"
+          }
+        },
+        "c2": {
+          "type": "card",
+          "settings": {
+            "title": "Ausstellung in Rheine",
+            "text": "<p>Fliesen live erleben: Unik Fliesen GmbH, Osnabrücker Str. 284, 48429 Rheine. Bitte vereinbaren Sie vorab einen Termin.</p>",
+            "button_label": "Ausstellung & Anfahrt",
+            "link": "/pages/ausstellung"
+          }
+        },
+        "c3": {
+          "type": "card",
+          "settings": {
+            "title": "Unsere Projekte",
+            "text": "<p>Bäder, Duschen, Wohnräume und Treppen: Sehen Sie echte Referenzen unserer Teams aus Rheine und Umgebung.</p>",
+            "button_label": "Projekte ansehen",
+            "link": "/pages/projekte"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "settings": {
+        "title": "Unser Service",
+        "columns": 3,
+        "padding_top": 24,
+        "padding_bottom": 40
+      }
+    },
+    "lc_projektfilm": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:32px;max-width:1100px;margin:auto\"><video controls playsinline preload=\"metadata\" aria-label=\"Villa Referenzprojekt\" style=\"width:100%;max-width:340px;aspect-ratio:9/16;object-fit:contain;background:#171717;border-radius:8px\" src=\"https://cdn.shopify.com/s/files/1/1012/9604/6412/files/villa-niederlande-720_8458b52a-c919-4598-abe3-d49cc3c6183f.mp4?v=1796188259\"></video><div style=\"flex:1 1 260px\"><p>UNIK Fliesen · Referenzprojekt</p><h2>Luxusvilla in den Niederlanden</h2><p>XXL-Fliesen bis 2,40 m, Mosaike und präzise Gehrungsschnitte. Entdecken Sie echte Handwerkskunst.</p><a class=\"button\" href=\"/collections/fliesen\">Passende Fliesen entdecken</a></div></div>",
+        "section_width": "page-width",
+        "color_scheme": "scheme-1",
+        "padding-block-start": 32,
+        "padding-block-end": 32
+      }
+    },
+    "lc_waschtisch": {
+      "type": "lc-image-text",
+      "settings": {
+        "heading": "Waschtisch nach Maß",
+        "image": "shopify://shop_images/lunaceram-waschtisch-block-visualisierung.png",
+        "collection": "",
+        "image_kicker": "Rund, eckig oder Block",
+        "image_title": "Ihr Waschtisch aus Feinsteinzeug",
+        "title": "Welche Form passt zu Ihrem Bad?",
+        "subtitle": "Waschtisch aus Feinsteinzeug nach Maß",
+        "text": "<p>Ob Block, Aufsatzbecken oder Waschtisch aus einer Platte: Wir fertigen Ihren Waschtisch nach Maß in der Fliese Ihrer Wahl.</p><p>Lassen Sie sich im Showroom von Unik Fliesen in Rheine beraten oder fragen Sie Ihr Angebot direkt an.</p><p><em>Abbildung: Visualisierung, beispielhaft.</em></p>",
+        "button_label": "Waschtische ansehen",
+        "button_link": "/collections/waschtische-waschbecken",
+        "reverse": false,
+        "style": "dark",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "lc_waschtisch_video": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:32px;max-width:1100px;margin:auto\"><video controls playsinline preload=\"metadata\" aria-label=\"Visualisierung: Waschtisch aus Feinsteinzeug in verschiedenen Formen\" style=\"width:100%;max-width:340px;aspect-ratio:9/16;object-fit:contain;background:#171717;border-radius:8px\" src=\"https://cdn.shopify.com/videos/c/vp/f4cf8877191e4d9084d4b274d4a9a7f1/f4cf8877191e4d9084d4b274d4a9a7f1.HD-1080p-2.5Mbps-103542323.mp4\"></video><div style=\"flex:1 1 260px\"><p>Unik Fliesen · Waschtisch nach Maß</p><h2>Welche Form würden Sie nehmen?</h2><p>Rund, eckig oder Block: Ihr Waschtisch aus Feinsteinzeug, gefertigt nach Maß. Beratung in unserem Showroom in Rheine.</p><p><em>Visualisierung, beispielhaft.</em></p><a class=\"button\" href=\"/collections/waschtische-waschbecken\">Waschtische ansehen</a></div></div>",
+        "section_width": "page-width",
+        "color_scheme": "scheme-1",
+        "padding-block-start": 32,
+        "padding-block-end": 32
+      }
+    },
+    "lc_lagerware": {
+      "type": "lc-lagerware",
+      "settings": {
+        "collection": "lagerware"
+      }
+    },
+    "lc-cs1": {
+      "type": "lc-config-shortcuts",
+      "settings": {}
+    },
+    "lc_aktion": {
+      "type": "lc-aktion-banner",
+      "settings": {
+        "collection": "aktion-grossformat"
+      }
+    },
+    "lc_showroom": {
+      "type": "lc-showroom",
+      "blocks": {
+        "baeder": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Bäder",
+            "collection": "fliesen-marmoroptik",
+            "limit": 12,
+            "word": "",
+            "projekt": "bad",
+            "plan_label": ""
+          }
+        },
+        "wohnen": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Wohnen",
+            "collection": "fliesen-holzoptik",
+            "limit": 12,
+            "word": "",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "stein": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Stein & Beton",
+            "collection": "fliesen-steinoptik",
+            "limit": 12,
+            "word": "",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "xxl": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Großformat",
+            "collection": "fliesen-grossformat",
+            "limit": 12,
+            "word": "",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "outdoor": {
+          "type": "kollektion",
+          "settings": {
+            "label": "Outdoor",
+            "collection": "terrassenplatten-2-cm-20-mm-outdoor-feinsteinzeug",
+            "limit": 12,
+            "word": "",
+            "projekt": "terrasse",
+            "plan_label": ""
+          }
+        },
+        "raeume": {
+          "type": "raeume",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "raeume",
+        "baeder",
+        "wohnen",
+        "stein",
+        "xxl",
+        "outdoor"
+      ],
+      "settings": {
+        "kicker": "Showroom",
+        "title": "Räume, die man fühlen kann",
+        "height": 84,
+        "curve": 55,
+        "drift": true,
+        "planner_url": "/",
+        "whatsapp": "4917662596394",
+        "ausschluss": "16220161147212"
+      }
+    }
+  },
+  "order": [
+    "lc_hero",
+    "lc-cs1",
+    "lc_showroom",
+    "lc_aktion",
+    "lc_lagerware",
+    "custom_liquid_Q6VHLr",
+    "lc_projektfilm",
+    "lc_seo_intro",
+    "lc_beratung",
+    "lc_verlegeservice",
+    "lc_komplettbad",
+    "lc_konfig",
+    "lc_waschtisch",
+    "lc_waschtisch_video",
+    "lc_navarti_intro",
+    "lc_navarti_products",
+    "lc_holz_products",
+    "lc_outdoor_intro",
+    "lc_outdoor_products",
+    "lc_villa_intro",
+    "lc_villa_products",
+    "lc_marmor_products",
+    "lc_stein_products",
+    "lc_brands",
+    "lc_service"
+  ]
+}
