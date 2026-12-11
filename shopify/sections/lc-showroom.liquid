@@ -27,9 +27,13 @@
     endunless
   endfor
   assign label_list = labels | remove_first: '|' | split: '|'
+  assign raeume = section.blocks | where: 'type', 'raeume' | first
+  if raeume
+    assign label_n = 2
+  endif
 -%}
 <section class="lc-sr" id="lc-sr-{{ section.id }}" style="--h: {{ s.height }};">
-  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}">
+  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
     <div class="lc-sr__bg" aria-hidden="true"></div>
     <div class="lc-sr__word" aria-hidden="true"><span data-word></span></div>
     <canvas class="lc-sr__gl" data-gl aria-hidden="true"></canvas>
@@ -42,7 +46,11 @@
       {%- if label_n > 1 -%}
         <div class="lc-sr__chips" role="tablist" aria-label="Rubriken">
           <button type="button" class="lc-sr__chip is-active" data-filter="all" role="tab" aria-selected="true">Alle</button>
-          {%- for lb in label_list -%}
+          {%- if raeume -%}
+            {%- assign rl = 'bad:Bad|kueche:Küche|essen:Essen|wohnen:Wohnen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade' | split: '|' -%}
+            {%- for x in rl -%}{%- assign xx = x | split: ':' -%}<button type="button" class="lc-sr__chip" data-filter="{{ xx[0] }}" role="tab" aria-selected="false">{{ xx[1] }}</button>{%- endfor -%}
+          {%- endif -%}
+          {%- for lb in label_list -%}{%- if raeume -%}{%- break -%}{%- endif -%}
             <button type="button" class="lc-sr__chip" data-filter="{{ lb | handleize }}" role="tab" aria-selected="false">{{ lb }}</button>
           {%- endfor -%}
         </div>
@@ -183,7 +191,7 @@
         {%- endif -%}
       {%- endfor -%}
     </ol>
-    {%- if n == 0 -%}<p class="lc-sr__empty">Bitte im Theme-Editor mindestens eine Kollektion mit Raumbildern wählen.</p>{%- endif -%}
+    {%- if n == 0 and raeume == blank -%}<p class="lc-sr__empty">Bitte im Theme-Editor mindestens eine Kollektion mit Raumbildern wählen.</p>{%- endif -%}
 
     <div class="lc-sr__cursor" data-cursor aria-hidden="true"><span data-cursor-t>Ziehen</span></div>
 
@@ -211,6 +219,7 @@
           <p class="lc-sr__zp" data-z-price></p>
           <div class="lc-sr__zf" data-z-formats></div>
           <div class="lc-sr__look" data-z-look hidden><p class="lc-sr__lookh">Im Raum</p><ul data-z-looklist></ul></div>
+          <div class="lc-sr__zx" data-z-extra hidden></div>
           <div class="lc-sr__za">
             <a class="lc-sr__btn lc-sr__btn--main" data-z-plan href="#">Im Badplaner ausprobieren</a>
             <a class="lc-sr__btn" data-z-url href="#">Fliese ansehen</a>
@@ -283,6 +292,40 @@
 
     customElements.define('lc-showroom', class extends HTMLElement {
       connectedCallback() {
+        // Raumbilder der Partnermarken kommen gepackt als Datei (assets/lc-raeume.txt), damit die Seite leicht bleibt
+        if (this.dataset.src && !this.built && 'DecompressionStream' in window) {
+          this.built = true;
+          fetch(this.dataset.src).then((r) => r.text()).then((t) => {
+            const bin = Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0));
+            return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+          }).then((j) => { this.build(j); this.init(); }).catch(() => this.init());
+          return;
+        }
+        this.init();
+      }
+      build(j) {
+        const list = this.querySelector('[data-list]'), F = '/cdn/shop/files/', frag = document.createDocumentFragment();
+        const G = { b: 'bad', k: 'kueche', e: 'essen', w: 'wohnen', s: 'schlafen', o: 'outdoor', g: 'gewerbe' };
+        const W = { bad: 'Bad', kueche: 'Küche', essen: 'Essen', wohnen: 'Wohnen', schlafen: 'Schlafen', outdoor: 'Outdoor', gewerbe: 'Gewerbe' };
+        const pj = { bad: 'bad', outdoor: 'terrasse' };
+        // gemischt, damit nicht viele Bilder derselben Serie hintereinander kommen
+        const r = j.r.slice();
+        for (let i = r.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [r[i], r[k]] = [r[k], r[i]]; }
+        r.forEach(([fn, pi, gc, f]) => {
+          const p = j.p[pi], g = G[gc]; if (!p || !g) return;
+          const li = document.createElement('li'), b = document.createElement('button');
+          b.type = 'button'; b.className = 'lc-sr__item'; b.setAttribute('data-item', '');
+          Object.assign(b.dataset, { id: '', key: fn, group: g, projekt: pj[g] || 'wohnen', planLabel: g === 'gewerbe' ? 'Projekt anfragen' : '',
+            title: p[1], vendor: j.v[p[2]] || '', url: '/products/' + p[0], handle: p[0], word: W[g], price: '', varies: '', formats: '',
+            colors: '', img: F + fn + '?width=900', hi: F + fn + '?width=2200', tex: '', flag: f || '' });
+          const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + fn + '?width=600';
+          const sp = document.createElement('span'); sp.textContent = p[1];
+          b.append(im, sp); li.appendChild(b); frag.appendChild(li);
+        });
+        list.textContent = '';
+        list.appendChild(frag);
+      }
+      init() {
         this.$ = (q) => this.querySelector(q);
         this.sec = this.closest('.lc-sr') || this;
         this.btns = [...this.querySelectorAll('[data-item]')];
@@ -551,7 +594,7 @@
           const cw = b.parentElement; cw.scrollTo({ left: b.offsetLeft - (cw.clientWidth - b.offsetWidth) / 2, behavior: this.reduce ? 'auto' : 'smooth' });
         }));
         this.btns.forEach((b) => b.addEventListener('click', () => {
-          const i = this.items.indexOf(this.map.get(b.dataset.id));
+          const i = this.items.indexOf(this.map.get(b.dataset.key || b.dataset.id));
           if (i < 0) return;
           if (this.gl) {
             const c = Math.round(this.target / this.S);
@@ -689,11 +732,13 @@
         if (+d.colors > 1) { const s = document.createElement('span'); s.className = 'is-n'; s.textContent = d.colors + ' Varianten'; fb.appendChild(s); }
         const zu = this.$('[data-z-url]');
         zu.hidden = !d.url; if (d.url) zu.href = d.url;
+        this.extra(d);
         const pb = this.$('[data-z-plan]'), lab = this.planLabel(d);
         this.ask = lab === 'Projekt anfragen' && !!this.dataset.wa;
         pb.textContent = lab;
         pb.href = this.ask ? this.askUrl(d) : this.planUrl(d);
         if (this.ask) { pb.target = '_blank'; pb.rel = 'noopener'; } else { pb.removeAttribute('target'); pb.removeAttribute('rel'); }
+        pb.classList.toggle('lc-sr__btn--main', !d.flag);
         this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
         this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
         this.spots(it);
@@ -717,7 +762,39 @@
         const front = a.classList.contains('is-on') ? a : b, back = front === a ? b : a;
         back.onload = () => { back.classList.add('is-on'); front.classList.remove('is-on'); this.place(); };
         back.alt = d.title;
-        back.src = d.hi;
+        if (front.getAttribute('src') !== d.hi) back.src = d.hi;
+      }
+      // Waschtisch, Badmöbel, Tisch, Duschboard: passende Konfiguratoren; Preis live aus dem Shop
+      extra(d) {
+        const x = this.$('[data-z-extra]'); x.textContent = '';
+        const add = (t, h, main) => { const a = document.createElement('a'); a.className = 'lc-sr__btn' + (main ? ' lc-sr__btn--main' : ''); a.href = h; a.textContent = t; x.appendChild(a); };
+        if (d.flag === 'wt') { add('Waschtisch konfigurieren', '/pages/konfigurator-waschtisch-arbeitsplatte', 1); add('Badmöbel nach Maß', '/pages/ilbagno-bespoke'); }
+        if (d.flag === 'ti') {
+          if (this.dataset.tisch) { const p = document.createElement('p'); p.className = 'lc-sr__zxp'; p.textContent = this.dataset.tisch; x.appendChild(p); }
+          add('Eigenen Tisch konfigurieren', '/pages/keramiktisch-konfigurator', 1);
+        }
+        if (d.flag === 'du') add('Duschboards ansehen & kaufen', '/collections/duschwannen', 1);
+        x.hidden = !x.childNodes.length;
+        if (d.handle && !d.priceReq) {
+          d.priceReq = '1';
+          fetch('/products/' + d.handle + '.js').then((r) => r.json()).then((p) => {
+            d.id = p.id;
+            d.price = p.price_min > 0 ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(p.price_min / 100) : 'Preis auf Anfrage';
+            d.varies = String(!!p.price_varies && p.price_min > 0);
+            if (!d.formats) {
+              const fm = [];
+              p.variants.forEach((v) => { const m = String(v.title).match(/(\d+(?:[.,]\d+)?)\s*[×xX]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)?/i); const s = m && m[1] + ' × ' + m[2] + ' ' + (m[3] || 'cm').toLowerCase(); if (s && fm.indexOf(s) < 0) fm.push(s); });
+              d.formats = fm.slice(0, 4).join('|'); d.colors = p.variants.length;
+            }
+            if (!d.tex) {
+              const key = d.key || '', ims = (p.images || []).map((u) => (u.indexOf('//') === 0 ? 'https:' + u : u));
+              const t = ims.find((u) => /farbe/i.test(u)) || ims.find((u) => u.indexOf(key) < 0 && !/amb|anwendung|ambient|raum|hf_/i.test(u)) || '';
+              if (t) d.tex = t + (t.indexOf('?') > -1 ? '&' : '?') + 'width=600';
+            }
+            const cur = this.items[this.zi];
+            if (cur && cur.d === d && !this.$('[data-zoom]').hidden) this.fill(this.zi);
+          }).catch(() => {});
+        }
       }
       // ---------- Shop the Look ----------
       spots(it) {
@@ -871,6 +948,9 @@
 </script>
 
 <style>
+  .lc-sr__zx { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+  .lc-sr__zx[hidden] { display: none; }
+  .lc-sr__zxp { flex-basis: 100%; margin: 0 0 2px; font-size: 14px; line-height: 1.45; color: rgba(244,239,231,.82); }
   .lc-sr { --c: 40,36,32; position: relative; height: calc(var(--h, 92) * 1svh); min-height: 560px; max-height: 1100px; overflow: hidden; color: #f4efe7; background: #0c0b0a; isolation: isolate; }
   .lc-sr__app { position: absolute; inset: 0; display: block; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .lc-sr__bg { position: absolute; inset: -10%; z-index: 0; background: radial-gradient(60% 55% at 50% 52%, rgba(var(--c), .95) 0%, rgba(var(--c), .35) 45%, rgba(12,11,10,0) 75%), #0c0b0a; }
@@ -1143,6 +1223,23 @@
     }
   ],
   "blocks": [
+    {
+      "type": "raeume",
+      "name": "Raumbilder Partnermarken",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Zeigt alle eingeordneten Raumbilder der Partnermarken (Datei assets/lc-raeume.txt) mit festen Rubriken."
+        },
+        {
+          "type": "text",
+          "id": "tisch_preis",
+          "label": "Beispielpreis bei Tisch-Bildern",
+          "default": "Beispiel: Keramiktisch Trivio 190 × 90 cm – 2.905 € + 300 € Lieferung (Richtpreis inkl. MwSt.)"
+        }
+      ]
+    },
     {
       "type": "kollektion",
       "name": "Rubrik",

@@ -57,9 +57,14 @@
             "projekt": "terrasse",
             "plan_label": ""
           }
+        },
+        "raeume": {
+          "type": "raeume",
+          "settings": {}
         }
       },
       "block_order": [
+        "raeume",
         "baeder",
         "wohnen",
         "stein",
