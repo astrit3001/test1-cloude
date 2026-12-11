@@ -14,6 +14,7 @@
 {%- liquid
   assign s = section.settings
   assign wa = s.whatsapp | remove: '+' | remove: ' '
+  assign ausschl = s.ausschluss | remove: ' ' | prepend: ',' | append: ','
   assign n = 0
   assign labels = '|'
   assign label_n = 0
@@ -136,6 +137,8 @@
                 assign rimg = p.featured_image
               endif
             -%}
+            {%- assign pid = p.id | prepend: ',' | append: ',' -%}
+            {%- if ausschl contains pid -%}{%- assign rimg = '' -%}{%- endif -%}
             {%- if rimg != '' -%}
               {%- assign bc = bc | plus: 1 -%}
               {%- liquid
@@ -201,7 +204,7 @@
       <div class="lc-sr__hi" aria-hidden="true"><img data-hi-a alt=""><img data-hi-b alt=""></div>
       <div class="lc-sr__shade"></div>
       <div class="lc-sr__panel" role="dialog" aria-modal="true" aria-labelledby="lc-sr-t-{{ section.id }}">
-        <button type="button" class="lc-sr__close" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" class="lc-sr__close" data-close aria-label="Zurück zum Showroom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Zurück</span></button>
         <div class="lc-sr__info">
           <p class="lc-sr__zv" data-z-vendor></p>
           <h3 class="lc-sr__zt" id="lc-sr-t-{{ section.id }}" data-z-title></h3>
@@ -455,9 +458,9 @@
         const sc = Math.round(this.pos / this.S);
         if (sc !== this.sc) { this.sc = sc; this.stream(); }
         const prev = this.pos, now = performance.now();
-        const canDrift = this.drift && this.zoomTo === 0 && !this.hover && this.intro >= 1 && this.inView !== false;
+        const canDrift = this.drift && this.zoomTo === 0 && !this.dragging && this.intro >= 1 && this.inView !== false;
         if (!this.dragging) {
-          if (canDrift && now - this.idle > 3500) { this.target += 0.5; this.drifting = true; }
+          if (canDrift && now - this.idle > 2500) { this.target += 0.5; this.drifting = true; }
           else if (this.drifting) { this.drifting = false; this.target = Math.round(this.target / this.S) * this.S; }
           this.pos += (this.target - this.pos) * (this.reduce ? 1 : (this.drifting ? 0.25 : 0.075));
           if (Math.abs(this.target - this.pos) < 0.05) this.pos = this.target;
@@ -635,6 +638,7 @@
         // Vollbild
         const zm = this.$('[data-zoom]');
         this.$('[data-close]').addEventListener('click', () => this.close());
+        window.addEventListener('popstate', () => { if (this.hist) { this.hist = false; this.close(); } setTimeout(() => { try { if (this.sr) history.scrollRestoration = this.sr; } catch (e) {} }, 50); });
         this.$('[data-zprev]').addEventListener('click', () => this.zstep(-1));
         this.$('[data-znext]').addEventListener('click', () => this.zstep(1));
         this.$('[data-z-plan]').addEventListener('click', (e) => this.plan(e));
@@ -805,10 +809,12 @@
           clearTimeout(this.zt); this.zt = setTimeout(() => zm.classList.add('is-in'), this.reduce ? 0 : 640);
         } else requestAnimationFrame(() => zm.classList.add('is-in'));
         setTimeout(() => this.$('[data-close]').focus({ preventScroll: true }), 60);
+        if (!this.hist) { try { this.sr = history.scrollRestoration; history.scrollRestoration = 'manual'; history.pushState({ lcsr: 1 }, ''); this.hist = true; } catch (e) {} }
       }
       close(instant) {
         const zm = this.$('[data-zoom]');
         if (zm.hidden) return;
+        if (this.hist) { this.hist = false; try { history.back(); } catch (e) {} }
         clearTimeout(this.zt);
         zm.classList.remove('is-in');
         this.zoomTo = 0; this.touch(); this.kick();
@@ -954,7 +960,7 @@
   .lc-sr__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,9,8,.84) 0%, rgba(10,9,8,.5) 36%, rgba(10,9,8,0) 62%), linear-gradient(0deg, rgba(10,9,8,.6) 0%, rgba(10,9,8,0) 40%); opacity: 0; transition: opacity .5s ease; }
   .lc-sr__zoom.is-in .lc-sr__shade { opacity: 1; }
   .lc-sr__panel { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 540px) 1fr; align-items: end; gap: 24px; padding: 90px clamp(20px, 4vw, 56px) clamp(84px, 9vw, 110px); }
-  .lc-sr__close { position: absolute; top: clamp(16px, 3vw, 36px); right: clamp(16px, 3vw, 36px); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(12,11,10,.35); color: #fff; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; transition: opacity .3s .1s, background .2s; }
+  .lc-sr__close { position: absolute; top: clamp(16px, 3vw, 36px); right: clamp(16px, 3vw, 36px); height: 48px; padding: 0 20px 0 14px; gap: 6px; grid-auto-flow: column; font: inherit; font-size: 15px; font-weight: 500; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(12,11,10,.35); color: #fff; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; transition: opacity .3s .1s, background .2s; }
   .lc-sr__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .lc-sr__close:hover { background: rgba(255,255,255,.18); }
   .lc-sr__info > *, .lc-sr__slabwrap, .lc-sr__znav { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
@@ -1110,6 +1116,11 @@
       "max": 100,
       "step": 5,
       "default": 55
+    },
+    {
+      "type": "text",
+      "id": "ausschluss",
+      "label": "Produkte ausblenden (Produkt-IDs, mit Komma getrennt)"
     },
     {
       "type": "checkbox",

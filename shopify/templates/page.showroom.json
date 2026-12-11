@@ -73,7 +73,8 @@
         "curve": 55,
         "drift": true,
         "planner_url": "/pages/showroom",
-        "whatsapp": "4917662596394"
+        "whatsapp": "4917662596394",
+        "ausschluss": "16220161147212"
       }
     },
     "konfig": {
@@ -116,4 +117,3 @@
     "konfig"
   ]
 }
-
