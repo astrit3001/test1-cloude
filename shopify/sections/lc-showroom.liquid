@@ -212,8 +212,8 @@
       <div class="lc-sr__hi" aria-hidden="true"><img data-hi-a alt=""><img data-hi-b alt=""></div>
       <div class="lc-sr__shade"></div>
       <div class="lc-sr__panel" role="dialog" aria-modal="true" aria-labelledby="lc-sr-t-{{ section.id }}">
-        <button type="button" class="lc-sr__close" data-close aria-label="Zurück zum Showroom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Zurück</span></button>
         <div class="lc-sr__info">
+          <button type="button" class="lc-sr__close" data-close aria-label="Zurück zum Showroom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Zurück zum Showroom</span></button>
           <p class="lc-sr__zv" data-z-vendor></p>
           <h3 class="lc-sr__zt" id="lc-sr-t-{{ section.id }}" data-z-title></h3>
           <p class="lc-sr__zp" data-z-price></p>
@@ -233,6 +233,7 @@
           <p class="lc-sr__slabcap" data-slabcap></p>
         </div>
         <div class="lc-sr__znav">
+          <button type="button" class="lc-sr__zback" data-close aria-label="Zurück zum Showroom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Zurück</span></button>
           <button type="button" class="lc-sr__nav" data-zprev aria-label="Vorheriger Raum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <span data-z-i></span>
           <button type="button" class="lc-sr__nav" data-znext aria-label="Nächster Raum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -680,7 +681,7 @@
         document.addEventListener('keydown', this.onKey);
         // Vollbild
         const zm = this.$('[data-zoom]');
-        this.$('[data-close]').addEventListener('click', () => this.close());
+        this.querySelectorAll('[data-close]').forEach((x) => x.addEventListener('click', () => this.close()));
         window.addEventListener('popstate', () => { if (this.hist) { this.hist = false; this.close(); } setTimeout(() => { try { if (this.sr) history.scrollRestoration = this.sr; } catch (e) {} }, 50); });
         this.$('[data-zprev]').addEventListener('click', () => this.zstep(-1));
         this.$('[data-znext]').addEventListener('click', () => this.zstep(1));
@@ -1040,7 +1041,7 @@
   .lc-sr__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,9,8,.84) 0%, rgba(10,9,8,.5) 36%, rgba(10,9,8,0) 62%), linear-gradient(0deg, rgba(10,9,8,.6) 0%, rgba(10,9,8,0) 40%); opacity: 0; transition: opacity .5s ease; }
   .lc-sr__zoom.is-in .lc-sr__shade { opacity: 1; }
   .lc-sr__panel { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 540px) 1fr; align-items: end; gap: 24px; padding: 90px clamp(20px, 4vw, 56px) clamp(84px, 9vw, 110px); }
-  .lc-sr__close { position: absolute; top: clamp(16px, 3vw, 36px); right: clamp(16px, 3vw, 36px); height: 48px; padding: 0 20px 0 14px; gap: 6px; grid-auto-flow: column; font: inherit; font-size: 15px; font-weight: 500; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(12,11,10,.35); color: #fff; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; transition: opacity .3s .1s, background .2s; }
+  .lc-sr__close { position: relative; align-self: flex-start; margin: 0 0 14px; height: 46px; padding: 0 20px 0 14px; gap: 6px; grid-auto-flow: column; font: inherit; font-size: 15px; font-weight: 500; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(12,11,10,.55); color: #fff; display: inline-grid; place-items: center; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; transition: opacity .3s .1s, background .2s; }
   .lc-sr__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .lc-sr__close:hover { background: rgba(255,255,255,.18); }
   .lc-sr__info > *, .lc-sr__slabwrap, .lc-sr__znav { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
@@ -1102,7 +1103,7 @@
   /* Shop the Look */
   .lc-sr__spots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
   .lc-sr__close, .lc-sr__znav, .lc-sr__za { position: relative; z-index: 5; }
-  .lc-sr__close { position: absolute; }
+  .lc-sr__close { position: relative; }
   .lc-sr__znav { position: absolute; }
   .lc-sr__spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; display: grid; place-items: center; opacity: 0; scale: .3; transition: opacity .4s ease, scale .6s cubic-bezier(.2,1.4,.4,1); }
   .lc-sr__zoom.is-in .lc-sr__spot { opacity: 1; scale: 1; transition-delay: calc(var(--d) + .25s); }
@@ -1158,6 +1159,19 @@
     .lc-sr__zoom.is-look .lc-sr__info { gap: 6px; }
     .lc-sr__zoom.is-look .lc-sr__za { margin-top: 4px; }
     .lc-sr__zoom.is-look .lc-sr__lookh { margin: 2px 0 4px; }
+  }
+  @media (max-width: 849px) {
+    .lc-sr__zoom .lc-sr__panel { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 20px 0; }
+    .lc-sr__zoom .lc-sr__info { margin-top: auto; }
+    .lc-sr__zoom .lc-sr__close { display: none; }
+    .lc-sr__zoom .lc-sr__slabwrap { position: relative; top: auto; left: auto; order: -1; align-self: flex-start; flex-direction: row; margin: 64px 0 0; }
+    .lc-sr__zoom .lc-sr__znav { position: sticky; bottom: 0; left: auto; right: auto; flex: none; align-self: stretch; gap: 10px; margin: 0 -20px; padding: 14px 20px 18px; background: linear-gradient(0deg, rgba(10,9,8,.96) 55%, rgba(10,9,8,0)); }
+  }
+  .lc-sr__zback { display: none; }
+  @media (max-width: 849px) {
+    .lc-sr__zoom .lc-sr__zback { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 18px 0 14px; margin-right: auto; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: #f4efe7; color: #14110f; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .lc-sr__zback svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .lc-sr__zoom .lc-sr__znav span[data-z-i] { font-size: 12px; }
   }
 </style>
 
