@@ -161,6 +161,7 @@
       this.pts = [[.18,.5],[.82,.5],[.98,.97],[.02,.97]];
       this.querySelectorAll('[data-h]').forEach(function(h){ self.bindHandle(h); });
       window.addEventListener('resize', function(){ if (self.dlg.open) self.layout(); });
+      if (location.hash === '#lc-raum') setTimeout(function(){ self.scrollIntoView({block:'center'}); self.open(); }, 700);
     }
     selectedOptions(){
       var out = {fmt:'', other:[]};

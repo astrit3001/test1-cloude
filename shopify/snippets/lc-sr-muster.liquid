@@ -1,0 +1,148 @@
+{%- comment -%}
+  Showroom: die 3D-Musterfliese (.lc-sr__slabwrap in sections/lc-showroom.liquid) wird anklickbar.
+  Klick/Enter öffnet eine große Ansicht der Fliese mit Zoom und Aktionen
+  (im Shop öffnen, im eigenen Raum ansehen, im Badplaner, WhatsApp).
+  Eigenständig, ändert lc-showroom.liquid nicht. Eingebunden in layout/theme.liquid.
+{%- endcomment -%}
+<style>
+  .lc-sr__slabwrap.lc-mu-ok { cursor: zoom-in; }
+  .lc-sr__slabwrap.lc-mu-ok:focus-visible { outline: 2px solid #f4efe7; outline-offset: 10px; border-radius: 8px; }
+  .lc-sr__slabwrap.lc-mu-ok .lc-sr__slab { transition: transform .5s cubic-bezier(.2,.8,.2,1), width .4s, height .4s, scale .3s; }
+  .lc-sr__slabwrap.lc-mu-ok:hover .lc-sr__slab { scale: 1.05; }
+  .lc-smx__tag { order: 3; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(244,239,231,.92); color: #141210; font-size: 12px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+  .lc-smx { position: fixed; inset: 0; z-index: 2147483000; display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: rgba(10,9,8,.94); color: #f4efe7; font-family: inherit; animation: lc-smx-in .25s ease; }
+  @keyframes lc-smx-in { from { opacity: 0; } }
+  .lc-smx[hidden] { display: none; }
+  .lc-smx__view { position: relative; overflow: hidden; touch-action: none; cursor: zoom-in; display: grid; place-items: center; }
+  .lc-smx__view.is-z { cursor: grab; }
+  .lc-smx__view img { max-width: 92%; max-height: 88%; object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.6); transform-origin: 0 0; user-select: none; -webkit-user-drag: none; transition: transform .25s ease; }
+  .lc-smx__view.is-drag img { transition: none; }
+  .lc-smx__side { display: flex; flex-direction: column; gap: 12px; padding: 28px 24px; background: #141210; overflow-y: auto; }
+  .lc-smx__x { align-self: flex-end; width: 42px; height: 42px; border: 1px solid rgba(244,239,231,.25); border-radius: 50%; background: none; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+  .lc-smx__k { margin: 6px 0 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(244,239,231,.6); }
+  .lc-smx__t { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; }
+  .lc-smx__f { margin: 0 0 6px; font-size: 14px; color: rgba(244,239,231,.75); }
+  .lc-smx__b { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244,239,231,.3); background: none; color: #f4efe7; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; }
+  .lc-smx__b:hover { background: rgba(244,239,231,.08); }
+  .lc-smx__b--main { background: #f4efe7; border-color: #f4efe7; color: #141210; }
+  .lc-smx__b--main:hover { background: #fff; }
+  .lc-smx__b--wa { border-color: #25d366; }
+  .lc-smx__b[hidden] { display: none; }
+  .lc-smx__x:focus-visible, .lc-smx__b:focus-visible { outline: 2px solid #f4efe7; outline-offset: 2px; }
+  .lc-smx__n { margin: 4px 0 0; font-size: 12px; color: rgba(244,239,231,.55); line-height: 1.5; }
+  .lc-smx__zb { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+  .lc-smx__zb button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(244,239,231,.3); background: rgba(20,18,16,.8); color: #f4efe7; font-size: 20px; cursor: pointer; }
+  @media (max-width: 749px) {
+    .lc-smx { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .lc-smx__side { padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); gap: 8px; max-height: 52vh; }
+    .lc-smx__x { position: absolute; top: 12px; right: 12px; background: rgba(20,18,16,.8); z-index: 2; }
+    .lc-smx__t { font-size: 18px; }
+    .lc-smx__zb { bottom: 10px; right: 10px; }
+  }
+</style>
+<script>
+(function () {
+  if (window.__lcSrMuster) return; window.__lcSrMuster = true;
+  var ov, img, view, st = { s: 1, x: 0, y: 0 }, lastFocus = null;
+  function q(root, sel) { return root ? root.querySelector(sel) : null; }
+  function texUrl(slab) {
+    var v = slab.style.getPropertyValue('--tex') || getComputedStyle(slab).getPropertyValue('--tex') || '';
+    var m = v.match(/url\(["']?(.*?)["']?\)/); if (!m || !m[1]) return '';
+    var u = m[1].replace(/%22/g, '"');
+    return /[?&]width=\d+/.test(u) ? u.replace(/([?&])width=\d+/, '$1width=1800') : u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=1800';
+  }
+  function apply() { img.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.s + ')'; view.classList.toggle('is-z', st.s > 1); }
+  function zoomAt(f, cx, cy) {
+    var r = img.getBoundingClientRect(), ns = Math.max(1, Math.min(5, st.s * f));
+    if (ns === 1) { st = { s: 1, x: 0, y: 0 }; apply(); return; }
+    var bx = img.offsetLeft, by = img.offsetTop;
+    var px = cx - r.left, py = cy - r.top, k = ns / st.s;
+    st.x = st.x + px - px * k; st.y = st.y + py - py * k; st.s = ns; apply();
+    void bx; void by;
+  }
+  function build() {
+    ov = document.createElement('div'); ov.className = 'lc-smx'; ov.hidden = true;
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Musterfliese groß ansehen');
+    ov.innerHTML = '<div class="lc-smx__view" data-v><img alt="" data-i draggable="false"><div class="lc-smx__zb"><button type="button" data-zo aria-label="Verkleinern">−</button><button type="button" data-zi aria-label="Vergrößern">+</button></div></div>' +
+      '<div class="lc-smx__side"><button type="button" class="lc-smx__x" data-x aria-label="Schließen">&times;</button>' +
+      '<p class="lc-smx__k" data-k></p><h3 class="lc-smx__t" data-t></h3><p class="lc-smx__f" data-f></p>' +
+      '<a class="lc-smx__b lc-smx__b--main" data-shop href="#">Fliese im Shop öffnen</a>' +
+      '<a class="lc-smx__b" data-room href="#">In meinem Raum ansehen</a>' +
+      '<a class="lc-smx__b" data-plan href="#">Im Badplaner ausprobieren</a>' +
+      '<a class="lc-smx__b" data-tab href="#" target="_blank" rel="noopener">Fliese in neuem Tab öffnen</a>' +
+      '<a class="lc-smx__b lc-smx__b--wa" data-wa href="#" target="_blank" rel="noopener">Per WhatsApp nachfragen</a>' +
+      '<p class="lc-smx__n">Doppelklick, Mausrad oder zwei Finger zum Zoomen. „In meinem Raum ansehen“ öffnet die Produktseite: dort ein Foto vom eigenen Boden hochladen und die Fliese darauf legen.</p></div>';
+    document.body.appendChild(ov);
+    img = q(ov, '[data-i]'); view = q(ov, '[data-v]');
+    q(ov, '[data-x]').addEventListener('click', close);
+    q(ov, '[data-zi]').addEventListener('click', function () { var r = view.getBoundingClientRect(); zoomAt(1.6, r.left + r.width / 2, r.top + r.height / 2); });
+    q(ov, '[data-zo]').addEventListener('click', function () { var r = view.getBoundingClientRect(); zoomAt(1 / 1.6, r.left + r.width / 2, r.top + r.height / 2); });
+    view.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; if (st.s > 1) { st = { s: 1, x: 0, y: 0 }; apply(); } else zoomAt(2.5, e.clientX, e.clientY); });
+    view.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+    var ptrs = {}, last = null, pinch = 0;
+    view.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; view.setPointerCapture(e.pointerId); ptrs[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; view.classList.add('is-drag'); });
+    view.addEventListener('pointermove', function (e) {
+      if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = [e.clientX, e.clientY];
+      var ids = Object.keys(ptrs);
+      if (ids.length === 2) {
+        var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; return;
+      }
+      if (st.s > 1 && last) { st.x += e.clientX - last[0]; st.y += e.clientY - last[1]; apply(); }
+      last = [e.clientX, e.clientY];
+    });
+    var up = function (e) { delete ptrs[e.pointerId]; pinch = 0; last = null; if (!Object.keys(ptrs).length) view.classList.remove('is-drag'); };
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+    window.addEventListener('keydown', function (e) {
+      if (!ov || ov.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+      else if (e.key === 'Tab') {
+        var f = [].slice.call(ov.querySelectorAll('button, a[href]:not([hidden])')).filter(function (x) { return x.offsetParent !== null; });
+        if (!f.length) return; var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      } else e.stopImmediatePropagation();
+    }, true);
+  }
+  function open(wrap) {
+    var app = wrap.closest('lc-showroom'), slab = q(wrap, '[data-slab]'); if (!slab) return;
+    var src = texUrl(slab); if (!src) return;
+    if (!ov) build();
+    lastFocus = document.activeElement;
+    st = { s: 1, x: 0, y: 0 }; apply();
+    var title = (q(app, '[data-z-title]') || {}).textContent || 'Fliese';
+    img.src = src; img.alt = 'Musterfliese ' + title;
+    q(ov, '[data-k]').textContent = (q(app, '[data-z-vendor]') || {}).textContent || '';
+    q(ov, '[data-t]').textContent = title;
+    var price = ((q(app, '[data-z-price]') || {}).textContent || '').trim();
+    q(ov, '[data-f]').textContent = [((q(wrap, '[data-slabcap]') || {}).textContent || '').replace(/^Muster\s*·\s*/i, ''), price].filter(Boolean).join(' · ');
+    var zu = q(app, '[data-z-url]'), url = zu && !zu.hidden && zu.getAttribute('href') && zu.getAttribute('href') !== '#' ? zu.getAttribute('href') : '';
+    var shop = q(ov, '[data-shop]'), room = q(ov, '[data-room]'), tab = q(ov, '[data-tab]');
+    [shop, room, tab].forEach(function (a) { a.hidden = !url; });
+    if (url) { shop.href = url; tab.href = url; room.href = url.split('#')[0] + '#lc-raum'; }
+    var zp = q(app, '[data-z-plan]'), plan = q(ov, '[data-plan]');
+    plan.hidden = !zp || !zp.getAttribute('href') || zp.getAttribute('href') === '#';
+    if (!plan.hidden) { plan.href = zp.href; plan.textContent = zp.textContent || 'Im Badplaner ausprobieren'; plan.onclick = function (e) { e.preventDefault(); close(); zp.click(); }; }
+    var zw = q(app, '[data-z-wa]'), wa = q(ov, '[data-wa]');
+    wa.hidden = !zw || zw.style.display === 'none' || !zw.getAttribute('href') || zw.getAttribute('href') === '#';
+    if (!wa.hidden) wa.href = zw.href;
+    ov.hidden = false; document.documentElement.style.overflow = 'hidden';
+    q(ov, '[data-x]').focus();
+  }
+  function close() {
+    if (!ov) return; ov.hidden = true; document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function enhance(wrap) {
+    if (wrap.classList.contains('lc-mu-ok')) return;
+    wrap.classList.add('lc-mu-ok'); wrap.tabIndex = 0; wrap.setAttribute('role', 'button'); wrap.setAttribute('aria-label', 'Musterfliese groß ansehen');
+    var t = document.createElement('span'); t.className = 'lc-smx__tag'; t.setAttribute('aria-hidden', 'true');
+    t.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Antippen: groß ansehen';
+    wrap.appendChild(t);
+    wrap.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(wrap); });
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(wrap); } });
+  }
+  function scan() { document.querySelectorAll('lc-showroom .lc-sr__slabwrap').forEach(enhance); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
