@@ -453,8 +453,6 @@
         const r = j.r.slice();
         for (let i = r.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [r[i], r[k]] = [r[k], r[i]]; }
         r.forEach(([fn, pi, gc, f]) => {
-          // Rubrik einzelner Bilder korrigieren (Dateiname-Teil → Rubrik-Kürzel), z. B. Restaurant ist Gewerbe, nicht Küche
-          const RX = { LILYSUITE_RISTORANTE_DEK: 'g' }; for (const k in RX) if (fn.indexOf(k) > -1) gc = RX[k];
           const p = j.p[pi], g = G[gc]; if (!p || !g) return;
           const li = document.createElement('li'), b = document.createElement('button');
           b.type = 'button'; b.className = 'lc-sr__item'; b.setAttribute('data-item', '');
