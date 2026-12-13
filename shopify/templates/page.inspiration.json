@@ -3,14 +3,181 @@
     "inspiration": {
       "type": "lc-inspiration",
       "blocks": {
-        "baeder": { "type": "tab", "settings": { "label": "Bäder", "collection": "fliesen-marmoroptik", "limit": 24 } },
-        "wohnen": { "type": "tab", "settings": { "label": "Wohnen", "collection": "fliesen-holzoptik", "limit": 24 } },
-        "stein": { "type": "tab", "settings": { "label": "Stein & Beton", "collection": "fliesen-steinoptik", "limit": 24 } },
-        "xxl": { "type": "tab", "settings": { "label": "Großformat", "collection": "fliesen-grossformat", "limit": 24 } },
-        "outdoor": { "type": "tab", "settings": { "label": "Outdoor", "collection": "terrassenplatten-2-cm-20-mm-outdoor-feinsteinzeug", "limit": 24 } },
-        "mosaik": { "type": "tab", "settings": { "label": "Mosaik", "collection": "mosaike", "limit": 24 } }
+        "baeder": {
+          "type": "tab",
+          "settings": {
+            "label": "Bäder",
+            "collection": "fliesen-marmoroptik",
+            "limit": 24
+          }
+        },
+        "wohnen": {
+          "type": "tab",
+          "settings": {
+            "label": "Wohnen",
+            "collection": "fliesen-holzoptik",
+            "limit": 24
+          }
+        },
+        "treppen": {
+          "type": "tab",
+          "settings": {
+            "label": "Treppen",
+            
+            "limit": 4
+          }
+        },
+        "treppen_gehrung": {
+          "type": "note",
+          "settings": {
+            "heading": "Treppenstufen auf Gehrung – aus Ihrer Wunschfliese",
+            "text": "<p>Gibt es zu Ihrer Fliese keine fertige Stufe, fertigen wir die Stufen selbst: Trittstufe und Setzstufe werden auf Gehrung geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene. Boden und Treppe passen dadurch exakt zusammen.</p>",
+            "button": "Treppe auf Gehrung anfragen",
+            "wa_text": "Guten Tag, ich interessiere mich für Treppenstufen auf Gehrung aus meiner Wunschfliese."
+          }
+        },
+        "treppe_1": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR110816BI34505_A035736_PELDANO_RECTO_C1_ALABAMA_CENERE_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alabama Cenere",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_2": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR110818BI34507_A035738_PELDANO_RECTO_C1_ALABAMA_NEBBIA_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alabama Nebbia",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_3": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR110820BI34509_A035740_PELDANO_RECTO_C1_ALABAMA_SANDALO_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alabama Sandalo",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_4": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR78826BI38635_A032633_PELDANO_RECTO_ANT_C3_ALABAMA_CENERE_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alabama Cenere (Antislip)",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_5": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR78828BI68148_A032635_PELDANO_RECTO_ANT_C3_ALABAMA_NEBBIA_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alabama Nebbia (Antislip)",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_6": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR78830BI38638_A032637_PELDANO_RECTO_ANT_C3_ALABAMA_SANDALO_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alabama Sandalo (Antislip)",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_7": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR193107BI65909_A045616_PELDANO_RECTO_ANT_C3_ALLOY_CREAM_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alloy Cream (Antislip)",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_8": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR193109BI65910_A045618_PELDANO_RECTO_ANT_C3_ALLOY_PEARL_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Alloy Pearl (Antislip)",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "treppe_9": {
+          "type": "photo",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/PR174674BI60552_A042364_PELDANO_RECTO_ANT_C3_CASALE_COTTO_33X120_SZ7.jpg",
+            "kicker": "APE · Fertigstufe",
+            "title": "Stufe gerade – Casale Cotto (Antislip)",
+            "text": "Werkseitig gefertigte Trittstufe mit Kante, 33 × 120 cm. Alternativ fertigen wir Stufen aus Ihrer Wunschfliese auf Gehrung.",
+            "link": "/products/lc-ape-pool-formteile-2026"
+          }
+        },
+        "stein": {
+          "type": "tab",
+          "settings": {
+            "label": "Stein & Beton",
+            "collection": "fliesen-steinoptik",
+            "limit": 24
+          }
+        },
+        "xxl": {
+          "type": "tab",
+          "settings": {
+            "label": "Großformat",
+            "collection": "fliesen-grossformat",
+            "limit": 24
+          }
+        },
+        "outdoor": {
+          "type": "tab",
+          "settings": {
+            "label": "Outdoor",
+            "collection": "terrassenplatten-2-cm-20-mm-outdoor-feinsteinzeug",
+            "limit": 24
+          }
+        },
+        "mosaik": {
+          "type": "tab",
+          "settings": {
+            "label": "Mosaik",
+            "collection": "mosaike",
+            "limit": 24
+          }
+        }
       },
-      "block_order": ["baeder", "wohnen", "stein", "xxl", "outdoor", "mosaik"],
+      "block_order": [
+        "baeder",
+        "wohnen",
+        "treppen",
+        "treppen_gehrung",
+        "treppe_1",
+        "treppe_2",
+        "treppe_3",
+        "treppe_4",
+        "treppe_5",
+        "treppe_6",
+        "treppe_7",
+        "treppe_8",
+        "treppe_9",
+        "stein",
+        "xxl",
+        "outdoor",
+        "mosaik"
+      ],
       "settings": {
         "title": "Inspiration",
         "intro": "Lassen Sie sich von fertigen Räumen inspirieren – Bild anklicken, Fliese ansehen und direkt im Badplaner ausprobieren.",
@@ -21,5 +188,7 @@
       }
     }
   },
-  "order": ["inspiration"]
+  "order": [
+    "inspiration"
+  ]
 }
