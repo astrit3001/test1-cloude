@@ -137,7 +137,7 @@
         <div class="lc-sr__chips" role="tablist" aria-label="Rubriken">
           <button type="button" class="lc-sr__chip is-active" data-filter="all" role="tab" aria-selected="true">Alle</button>
           {%- if raeume -%}
-            {%- assign rl = 'bad:Bad|kueche:Küche|essen:Essen|wohnen:Wohnen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade' | split: '|' -%}
+            {%- assign rl = 'bad:Bad|kueche:Küche|essen:Essen|wohnen:Wohnen|treppen:Treppen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade' | split: '|' -%}
             {%- for x in rl -%}{%- assign xx = x | split: ':' -%}<button type="button" class="lc-sr__chip" data-filter="{{ xx[0] }}" role="tab" aria-selected="false">{{ xx[1] }}</button>{%- endfor -%}
           {%- endif -%}
           {%- for lb in label_list -%}{%- if raeume -%}{%- break -%}{%- endif -%}
@@ -150,7 +150,7 @@
     <ol class="lc-sr__list" data-list aria-label="{{ s.title | default: 'Räume' | escape }}">
       {%- for block in section.blocks -%}
         {%- assign grp = block.settings.label | default: 'Räume' | strip | handleize -%}
-        {%- if block.type == 'look' and block.settings.image != blank -%}
+        {%- if block.type == 'look' and block.settings.image != blank or block.type == 'look' and block.settings.image_url != blank -%}{%- assign iu = block.settings.image_url | split: '?' | first -%}
           {%- liquid
             assign n = n | plus: 1
             assign tp = block.settings.tile
@@ -210,10 +210,10 @@
           <li>
             <button type="button" class="lc-sr__item" data-item data-key="look-{{ block.id }}"
               data-id="{% if tp != blank %}{{ tp.id }}{% endif %}" data-group="{{ grp }}" data-projekt="{{ block.settings.projekt }}" data-plan-label="{{ block.settings.plan_label | escape }}"
-              data-title="{{ ltitle | escape }}" data-vendor="{{ block.settings.kicker | escape }}" data-url="{% if tp != blank %}{{ tp.url }}{% endif %}" data-word="{{ block.settings.word | default: 'Look' | escape }}"
+              data-title="{{ ltitle | escape }}" data-vendor="{{ block.settings.kicker | escape }}" data-url="{% if tp != blank %}{{ tp.url }}{% else %}{{ block.settings.link }}{% endif %}" data-text="{{ block.settings.text | escape }}" data-word="{{ block.settings.word | default: 'Look' | escape }}"
               data-price="{% if tp != blank %}{{ tp.price_min | money | escape }}{% endif %}" data-varies="{% if tp != blank %}{{ tp.price_varies }}{% endif %}" data-formats="{{ formats | escape }}" data-colors="{% if tp != blank %}{{ tp.variants.size }}{% else %}0{% endif %}"
-              data-img="{{ img | image_url: width: 900 }}" data-hi="{{ img | image_url: width: 2200 }}" data-tex="{{ tex }}" data-spots="{{ spots | escape }}" {{ block.shopify_attributes }}>
-              {{ img | image_url: width: 600 | image_tag: loading: 'lazy', alt: ltitle, sizes: '(max-width: 749px) 70vw, 320px', widths: '400, 600' }}
+              data-img="{% if img != blank %}{{ img | image_url: width: 900 }}{% else %}{{ iu }}?width=900{% endif %}" data-hi="{% if img != blank %}{{ img | image_url: width: 2200 }}{% else %}{{ iu }}?width=2200{% endif %}" data-tex="{{ tex }}" data-spots="{{ spots | escape }}" {{ block.shopify_attributes }}>
+              {%- if img != blank -%}{{ img | image_url: width: 600 | image_tag: loading: 'lazy', alt: ltitle, sizes: '(max-width: 749px) 70vw, 320px', widths: '400, 600' }}{%- else -%}<img src="{{ iu }}?width=600" loading="lazy" alt="{{ ltitle | escape }}">{%- endif -%}
               <span>{{ ltitle }}</span>
             </button>
           </li>
@@ -314,6 +314,11 @@
             <a class="lc-sr__btn lc-sr__btn--main" data-z-plan href="#">Im Badplaner ausprobieren</a>
             <a class="lc-sr__btn" data-z-url href="#">Fliese ansehen</a>
             {%- if wa != blank -%}<a class="lc-sr__btn lc-sr__btn--wa" data-z-wa href="#" target="_blank" rel="noopener">WhatsApp-Beratung</a>{%- endif -%}
+          </div>
+          <div class="lc-sr__choice" data-z-choice hidden>
+            <p class="lc-sr__choiceh">Was möchten Sie mit dieser Fliese planen?</p>
+            <a class="lc-sr__btn lc-sr__btn--main" data-z-ku href="/pages/konfigurator-waschtisch-arbeitsplatte">Küchenzeile / Arbeitsplatte</a>
+            <a class="lc-sr__btn" data-z-boden href="#">Küchenboden</a>
           </div>
         </div>
         <div class="lc-sr__slabwrap">
@@ -424,7 +429,9 @@
           const sp = document.createElement('span'); sp.textContent = p[1];
           b.append(im, sp); li.appendChild(b); frag.appendChild(li);
         });
+        const keep = [...list.querySelectorAll('[data-key^="look-"]')].map((b) => b.closest('li'));
         list.textContent = '';
+        keep.forEach((li) => frag.appendChild(li));
         list.appendChild(frag);
       }
       init() {
@@ -787,6 +794,7 @@
         this.$('[data-zprev]').addEventListener('click', () => this.zstep(-1));
         this.$('[data-znext]').addEventListener('click', () => this.zstep(1));
         this.$('[data-z-plan]').addEventListener('click', (e) => this.plan(e));
+        this.$('[data-z-boden]').addEventListener('click', (e) => this.toPlanner(e, this.items[this.zi].d, 'wohnen'));
         const slab = this.$('[data-slab]');
         zm.addEventListener('pointermove', (e) => {
           if (this.reduce || e.pointerType !== 'mouse') return;
@@ -836,11 +844,13 @@
         zu.hidden = !d.url; if (d.url) zu.href = d.url;
         this.extra(d);
         const pb = this.$('[data-z-plan]'), lab = this.planLabel(d);
-        this.ask = lab === 'Projekt anfragen' && !!this.dataset.wa;
+        this.ask = (lab === 'Projekt anfragen' || (d.group || '') === 'treppen') && !!this.dataset.wa;
         pb.textContent = lab;
         pb.href = this.ask ? this.askUrl(d) : this.planUrl(d);
         if (this.ask) { pb.target = '_blank'; pb.rel = 'noopener'; } else { pb.removeAttribute('target'); pb.removeAttribute('rel'); }
         pb.classList.toggle('lc-sr__btn--main', !d.flag);
+        this.kitchen = !this.ask && (d.group || '').indexOf('ku') === 0;
+        this.$('[data-z-choice]').hidden = true;
         this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
         this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
         this.spots(it);
@@ -871,7 +881,8 @@
       extra(d) {
         const x = this.$('[data-z-extra]'); x.textContent = '';
         const add = (t, h, main) => { const a = document.createElement('a'); a.className = 'lc-sr__btn' + (main ? ' lc-sr__btn--main' : ''); a.href = h; a.textContent = t; x.appendChild(a); };
-        if (d.flag === 'wt') { add('Waschtisch konfigurieren', '/pages/konfigurator-waschtisch-arbeitsplatte', 1); add('Badmöbel nach Maß', '/pages/ilbagno-bespoke'); }
+        if (d.text) { const p = document.createElement('p'); p.className = 'lc-sr__zxp'; p.textContent = d.text; x.appendChild(p); }
+        if (d.flag === 'wt') { add('Waschtisch konfigurieren', '/pages/konfigurator-waschtisch-arbeitsplatte', 1); add('Waschtisch nach Maß mit Unterschrank', '/pages/konfigurator-waschtisch-arbeitsplatte?lck_prod=us#lck-root'); add('Fertige Badmöbel in Standardgrößen', '/pages/ilbagno-bespoke'); }
         if (d.flag === 'ti') {
           if (this.dataset.tisch) { const p = document.createElement('p'); p.className = 'lc-sr__zxp'; p.textContent = this.dataset.tisch; x.appendChild(p); }
           add('Eigenen Tisch konfigurieren', '/pages/keramiktisch-konfigurator', 1);
@@ -1035,7 +1046,7 @@
         const g = (d.group || '').toLowerCase();
         const by = [['bad', 'Im Badplaner ausprobieren'], ['spa', 'Im Badplaner ausprobieren'], ['wellness', 'Im Badplaner ausprobieren'],
           ['ku', 'Küche damit planen'], ['ess', 'Essbereich damit planen'], ['wohn', 'Wohnraum damit planen'], ['kamin', 'Kaminwand damit planen'],
-          ['schlaf', 'Schlafzimmer damit planen'], ['flur', 'Flur damit planen'], ['eingang', 'Flur damit planen'], ['trepp', 'Treppe damit planen'],
+          ['schlaf', 'Schlafzimmer damit planen'], ['flur', 'Flur damit planen'], ['eingang', 'Flur damit planen'], ['trepp', 'Treppe auf Gehrung anfragen'],
           ['pool', 'Pool damit planen'], ['terr', 'Terrasse damit planen'], ['garten', 'Terrasse damit planen'], ['outdoor', 'Terrasse damit planen'],
           ['fassad', 'Projekt anfragen'], ['gastro', 'Projekt anfragen'], ['hotel', 'Projekt anfragen'], ['shop', 'Projekt anfragen']];
         const hit = by.find(([k]) => g.indexOf(k) === 0);
@@ -1049,19 +1060,39 @@
         const t = 'Guten Tag, ich habe eine Projektanfrage' + (art ? ' (' + art + ')' : '') + ' und interessiere mich für ' + d.title + (d.url && d.url.charAt(0) === '/' ? ' (' + location.origin + d.url + ')' : '') + '.';
         return 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent(t);
       }
-      planUrl(d) {
-        const p = this.dataset.planner;
-        return p + (p.indexOf('?') > -1 ? '&' : '?') + 'lc_fliese=' + d.id + '#konfigurator-' + (d.projekt || 'bad');
+      prodHandle(d) { return d.handle || ((d.url || '').match(/\/products\/([^/?#]+)/) || [])[1] || ''; }
+      planUrl(d, projekt) {
+        const p = this.dataset.planner, h = this.prodHandle(d);
+        return p + (p.indexOf('?') > -1 ? '&' : '?') + 'lc_fliese=' + (d.id || '') + (h ? '&lc_handle=' + encodeURIComponent(h) : '') + '#konfigurator-' + (projekt || d.projekt || 'bad');
+      }
+      // Küche: erst fragen, ob Küchenzeile (Arbeitsplatte) oder Boden geplant werden soll
+      kitchenChoice(d) {
+        const ch = this.$('[data-z-choice]');
+        if (!ch) return false;
+        // Name ohne Zusätze (| Lagerware, – Wandfliesen) und ohne doppelte Marke
+        const v = String(d.vendor || '').trim(), parts = String(d.title || '').split(' | ')[0].split(/ [–-] /).map((x) => x.trim());
+        const t = parts.length > 1 && parts[0].toLowerCase() === v.toLowerCase() ? parts[0] + ' ' + parts[1] : parts[0];
+        const keys = [v.split(' ')[0], (v.match(/\(([^)]+)\)/) || [])[1]].filter(Boolean).map((x) => x.toLowerCase());
+        const name = (v && !keys.some((x) => t.toLowerCase().indexOf(x) > -1) ? v + ' ' : '') + t;
+        this.$('[data-z-ku]').href = '/pages/konfigurator-waschtisch-arbeitsplatte?lck_prod=ku&lck_fliese=' + encodeURIComponent(name) + '#lck-root';
+        this.$('[data-z-boden]').href = this.planUrl(d, 'wohnen');
+        ch.hidden = false;
+        this.$('[data-z-ku]').focus();
+        return true;
       }
       plan(e) {
         if (this.ask) return; // WhatsApp-Anfrage → normaler Link
-        const cfg = document.querySelector('lc-configurator');
-        if (!cfg) return; // andere Seite → normaler Link
-        e.preventDefault();
         const d = this.items[this.zi].d;
+        if (this.kitchen && this.kitchenChoice(d)) { e.preventDefault(); return; }
+        this.toPlanner(e, d, d.projekt || 'bad');
+      }
+      toPlanner(e, d, projekt) {
+        const cfg = document.querySelector('lc-configurator');
+        if (!cfg) return; // andere Seite → normaler Link (planUrl)
+        e.preventDefault();
         this.close(true);
         this.zoom = 0; this.kick();
-        document.dispatchEvent(new CustomEvent('lc:plan', { detail: { id: d.id, projekt: d.projekt || 'bad' } }));
+        document.dispatchEvent(new CustomEvent('lc:plan', { detail: { id: d.id, handle: this.prodHandle(d), projekt } }));
         (document.getElementById('konfigurator') || cfg).scrollIntoView({ behavior: this.reduce ? 'auto' : 'smooth', block: 'start' });
       }
     });
@@ -1071,6 +1102,9 @@
 <style>
   .lc-sr__zx { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
   .lc-sr__zx[hidden] { display: none; }
+  .lc-sr__choice { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 14px; border: 1px solid rgba(244,239,231,.28); }
+  .lc-sr__choice[hidden] { display: none; }
+  .lc-sr__choiceh { flex-basis: 100%; margin: 0 0 2px; font-size: 15px; line-height: 1.4; color: #f4efe7; }
   .lc-sr__zxp { flex-basis: 100%; margin: 0 0 2px; font-size: 14px; line-height: 1.45; color: rgba(244,239,231,.82); }
   .lc-sr { --c: 40,36,32; position: relative; height: calc(var(--h, 92) * 1svh); min-height: 560px; max-height: 1100px; overflow: hidden; color: #f4efe7; background: #0c0b0a; isolation: isolate; }
   .lc-sr__app { position: absolute; inset: 0; display: block; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -1517,6 +1551,21 @@
           "id": "image",
           "label": "Raumbild",
           "info": "Hochformat wirkt am besten (ca. 4:5)."
+        },
+        {
+          "type": "text",
+          "id": "image_url",
+          "label": "Raumbild als Link (wenn kein Bild gewählt)"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Beschreibung im Vollbild"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link „Fliese ansehen“ (wenn keine Fliese gewählt)"
         },
         {
           "type": "text",
