@@ -866,11 +866,44 @@
           const c = b.getCenter(new T.Vector3());
           holder.position.set(-c.x, f.top != null ? f.top - b.max.y : (f.y || 0) - b.min.y, f.z - b.min.z);
           holder.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+          if (o.userData.prod && o.userData.prod.col != null) this.tintModel(holder, o.userData.prod);
           o.userData.body.forEach((m) => { m.visible = false; });
           o.userData.model = holder;
           o.add(holder);
           this.render();
         }).catch(() => { /* ohne Modell bleibt die Grundform stehen */ });
+      }
+      // Modell in der Farbe der gewählten Variante: die größte nicht-metallische Oberfläche (Keramik, Front) wird umgefärbt,
+      // Metallteile wie Ablauf oder Armatur bleiben. Materialien werden kopiert, damit das zwischengespeicherte Modell unverändert bleibt.
+      tintModel(holder, pr) {
+        const T = this.T, area = new Map();
+        // Metall nur, wenn fest als Metall angelegt (ohne eigene Metall-Textur): Ablauf, Armatur, Griffe
+        const metal = (mt) => (mt.metalness || 0) >= 0.5 && !mt.metalnessMap;
+        holder.traverse((m) => {
+          if (!m.isMesh) return;
+          const s = new T.Box3().setFromObject(m).getSize(new T.Vector3());
+          (Array.isArray(m.material) ? m.material : [m.material]).forEach((mt) => {
+            if (mt && mt.color) area.set(mt, (area.get(mt) || 0) + s.x * s.y + s.y * s.z + s.x * s.z);
+          });
+        });
+        let best = null, max = 0;
+        area.forEach((v, mt) => { if (!metal(mt) && v > max) { max = v; best = mt; } });
+        // Alles als Metall angelegt (häufiger Exportfehler): größte Fläche nehmen und als Keramik behandeln
+        const fix = !best;
+        if (fix) area.forEach((v, mt) => { if (v > max) { max = v; best = mt; } });
+        if (!best) return;
+        const tinted = best.clone();
+        tinted.color.setHex(pr.col);
+        tinted.map = null;
+        if (fix || (tinted.metalness >= 0.5 && tinted.metalnessMap)) { tinted.metalness = 0; tinted.metalnessMap = null; }
+        if (pr.gloss === 0) tinted.roughness = Math.max(tinted.roughness == null ? 0.6 : tinted.roughness, 0.6);
+        else if (pr.gloss === 1) tinted.roughness = Math.min(tinted.roughness == null ? 0.15 : tinted.roughness, 0.15);
+        tinted.needsUpdate = true;
+        holder.traverse((m) => {
+          if (!m.isMesh) return;
+          if (Array.isArray(m.material)) m.material = m.material.map((x) => (x === best ? tinted : x));
+          else if (m.material === best) m.material = tinted;
+        });
       }
       label(text) {
         const T = this.T;
