@@ -36,7 +36,7 @@
   endif
 -%}
 <section class="lc-sr" id="lc-sr-{{ section.id }}" style="--h: {{ s.height }};">
-  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
+  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-punkte="{{ 'lc-punkte.json' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
     {%- comment -%}
       „Ähnlich bei uns“: Herstellerbilder zeigen fremde Armaturen. Wir verweisen auf vergleichbare eigene Produkte,
       ohne die Bilder zu verändern. a) Liste für ganze Rubriken (z. B. alle Bad-Bilder), b) Punkte auf einzelnen Bildern.
@@ -103,11 +103,22 @@
             assign sp_price = 'ab ' | append: sp_price
           endif
           assign j_t = sp_title | json
+          assign lc_same = false
+          if sp.type == 'Fliesen'
+            assign lc_same = true
+          endif
           assign j_k = 'Ähnlich bei uns · ' | append: sp.type | json
+          if lc_same
+            assign j_k = 'Im Bild · ' | append: sp.type | json
+          endif
+          assign j_a = ',"a":1,"t":'
+          if lc_same
+            assign j_a = ',"t":'
+          endif
           assign j_p = sp_price | json
           assign j_u = sp_url | json
           assign j_i = sp_img | image_url: width: 300 | json
-          assign one = '{"x":' | append: block.settings[xk] | append: ',"y":' | append: block.settings[yk] | append: ',"a":1,"t":' | append: j_t | append: ',"k":' | append: j_k | append: ',"p":' | append: j_p | append: ',"u":' | append: j_u | append: ',"i":' | append: j_i | append: '}'
+          assign one = '{"x":' | append: block.settings[xk] | append: ',"y":' | append: block.settings[yk] | append: j_a | append: j_t | append: ',"k":' | append: j_k | append: ',"p":' | append: j_p | append: ',"u":' | append: j_u | append: ',"i":' | append: j_i | append: '}'
           if list != ''
             assign list = list | append: ','
           endif
@@ -117,7 +128,8 @@
           if pts != ''
             assign pts = pts | append: ','
           endif
-          assign pts = pts | append: fn | json | append: ':[' | append: list | append: ']'
+          assign fn_j = fn | json
+          assign pts = pts | append: fn_j | append: ':[' | append: list | append: ']'
         endif
       endfor
       assign sim_g = s.aehnlich_rubriken | default: 'bad' | downcase | remove: ' ' | json
@@ -391,10 +403,16 @@
         // Raumbilder der Partnermarken kommen gepackt als Datei (assets/lc-raeume.txt), damit die Seite leicht bleibt
         if (this.dataset.src && !this.built && 'DecompressionStream' in window) {
           this.built = true;
+          // Punkte auf Herstellerbildern (assets/lc-punkte.json): { h: [Produkt-Handles], p: { datei: [[x, y, Handle-Nr., Varianten-ID], …] } }
+          // Titel, Preis und Bild kommen live aus den Produkten, damit Preisänderungen im Shop sofort stimmen.
+          const pk = (this.dataset.punkte ? fetch(this.dataset.punkte).then((r) => (r.ok ? r.json() : {})) : Promise.resolve({}))
+            .then((pt) => Promise.all((pt.h || []).map((h) => fetch('/products/' + h + '.js').then((r) => (r.ok ? r.json() : null)).catch(() => null)))
+              .then((prods) => ({ pt, prods })))
+            .catch(() => ({ pt: {}, prods: [] }));
           fetch(this.dataset.src).then((r) => r.text()).then((t) => {
             const bin = Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0));
-            return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-          }).then((j) => { this.build(j); this.init(); }).catch(() => this.init());
+            return Promise.all([new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json(), pk]);
+          }).then(([j, pk]) => { this.addPunkte(pk.pt, pk.prods); this.build(j); this.init(); }).catch(() => this.init());
           return;
         }
         this.init();
@@ -408,6 +426,23 @@
         }
         return this._sim;
       }
+      addPunkte(pt, prods) {
+        // Einzelprodukte (z. B. „Ilbagno Horizon – Thermostat-Duschsäule“) → Karte mit Oberfläche, Preis und Link auf genau diese Variante
+        const sim = this.simData(), P = (pt && pt.p) || {};
+        const eur = (c) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+        const img = (u) => (u ? (u.startsWith('//') ? 'https:' + u : u) + (u.includes('?') ? '&' : '?') + 'width=300' : '');
+        Object.keys(P).forEach((fn) => {
+          if (sim.p[fn]) return;
+          const l = P[fn].map(([x, y, hi, id]) => {
+            const pr = prods[hi]; if (!pr) return null;
+            const v = (pr.variants || []).find((w) => w.id === id); if (!v) return null;
+            const [ser, art] = String(pr.title).split(' – ');
+            return { x, y, a: 1, t: (art || pr.title) + ' · ' + v.title, k: art ? ser : 'Armaturen', p: eur(v.price),
+              u: '/products/' + pr.handle + '?variant=' + v.id, i: img((v.featured_image && v.featured_image.src) || pr.featured_image) };
+          }).filter(Boolean);
+          if (l.length) sim.p[fn] = l;
+        });
+      }
       build(j) {
         const list = this.querySelector('[data-list]'), F = '/cdn/shop/files/', frag = document.createDocumentFragment();
         const P = this.simData().p;
@@ -418,6 +453,8 @@
         const r = j.r.slice();
         for (let i = r.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [r[i], r[k]] = [r[k], r[i]]; }
         r.forEach(([fn, pi, gc, f]) => {
+          // Rubrik einzelner Bilder korrigieren (Dateiname-Teil → Rubrik-Kürzel), z. B. Restaurant ist Gewerbe, nicht Küche
+          const RX = { LILYSUITE_RISTORANTE_DEK: 'g' }; for (const k in RX) if (fn.indexOf(k) > -1) gc = RX[k];
           const p = j.p[pi], g = G[gc]; if (!p || !g) return;
           const li = document.createElement('li'), b = document.createElement('button');
           b.type = 'button'; b.className = 'lc-sr__item'; b.setAttribute('data-item', '');

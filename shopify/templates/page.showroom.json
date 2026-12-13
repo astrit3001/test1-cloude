@@ -187,6 +187,30 @@
             "projekt": "wohnen",
             "plan_label": ""
           }
+        },
+        "lc_pkt_lily_rist": {
+          "type": "punkte",
+          "settings": {
+            "datei": "generated_Marca_Corona_LILYSUITE_RISTORANTE_DEK.jpg.1400x1400_q85.jpg",
+            "p1": "marca-corona-lilysuite",
+            "o1": "",
+            "x1": 24,
+            "y1": 36,
+            "p2": "marca-corona-lilysuite",
+            "o2": "White",
+            "x2": 71,
+            "y2": 36
+          }
+        },
+        "lc_pkt_lily_corr": {
+          "type": "punkte",
+          "settings": {
+            "datei": "generated_Marca_Corona_LILYSUITE_CORRIODIO_ROSA.jpg.1400x1400_q85.jpg",
+            "p1": "marca-corona-lilysuite",
+            "o1": "",
+            "x1": 62,
+            "y1": 62
+          }
         }
       },
       "block_order": [
@@ -204,7 +228,9 @@
         "treppe_6",
         "treppe_7",
         "treppe_8",
-        "treppe_9"
+        "treppe_9",
+        "lc_pkt_lily_rist",
+        "lc_pkt_lily_corr"
       ],
       "settings": {
         "kicker": "Showroom",
@@ -216,9 +242,12 @@
         "whatsapp": "4917662596394",
         "ausschluss": "16220161147212",
         "aehnlich": [
-          "ilbagno-horizon-armaturen",
-          "ilbagno-lines-armaturen",
-          "ilbagno-arch-armaturen"
+          "ilbagno-horizon-waschtisch-einhebelmischer",
+          "ilbagno-horizon-thermostat-duschsaeule",
+          "ilbagno-horizon-thermostat-unterputz-duschset-wandarm",
+          "ilbagno-horizon-freistehende-wannenarmatur",
+          "ilbagno-lines-waschtisch-einhebelmischer",
+          "ilbagno-arch-waschtisch-unterputzmischer"
         ],
         "aehnlich_titel": "Ähnlich bei uns",
         "aehnlich_rubriken": "bad"
