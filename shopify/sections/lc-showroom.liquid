@@ -36,13 +36,14 @@
   endif
 -%}
 <section class="lc-sr" id="lc-sr-{{ section.id }}" style="--h: {{ s.height }};">
-  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
+  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-punkte="{{ 'lc-punkte.json' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
     {%- comment -%}
       „Ähnlich bei uns“: Herstellerbilder zeigen fremde Armaturen. Wir verweisen auf vergleichbare eigene Produkte,
       ohne die Bilder zu verändern. a) Liste für ganze Rubriken (z. B. alle Bad-Bilder), b) Punkte auf einzelnen Bildern.
     {%- endcomment -%}
     {%- liquid
       assign sim = ''
+      assign simv = ''
       for sp in s.aehnlich
         assign sp_title = sp.title | split: ' – Preis' | first | split: ' - Preis' | first
         assign sp_price = sp.price_min | money
@@ -59,6 +60,19 @@
           assign sim = sim | append: ','
         endif
         assign sim = sim | append: one
+        assign j_n = sp_title | json
+        for sv2 in sp.variants
+          assign j_t = sv2.title | replace: ' / ', ' · ' | json
+          assign j_p = sv2.price | money | json
+          assign j_u = sp.url | append: '?variant=' | append: sv2.id | json
+          assign sv2_img = sv2.image | default: sp.featured_image
+          assign j_i = sv2_img | image_url: width: 300 | json
+          assign one = '"' | append: sv2.id | append: '":[' | append: j_t | append: ',' | append: j_p | append: ',' | append: j_u | append: ',' | append: j_i | append: ',' | append: j_n | append: ']'
+          if simv != blank
+            assign simv = simv | append: ','
+          endif
+          assign simv = simv | append: one
+        endfor
       endfor
       assign pts = ''
       for block in section.blocks
@@ -123,7 +137,7 @@
       assign sim_g = s.aehnlich_rubriken | default: 'bad' | downcase | remove: ' ' | json
       assign sim_h = s.aehnlich_titel | default: 'Ähnlich bei uns' | json
     -%}
-    <script type="application/json" data-lc-sim>{"h":{{ sim_h }},"g":{{ sim_g }},"l":[{{ sim }}],"p":{ {{- pts -}} }}</script>
+    <script type="application/json" data-lc-sim>{"h":{{ sim_h }},"g":{{ sim_g }},"l":[{{ sim }}],"v":{ {{- simv -}} },"p":{ {{- pts -}} }}</script>
     <div class="lc-sr__bg" aria-hidden="true"></div>
     <div class="lc-sr__word" aria-hidden="true"><span data-word></span></div>
     <canvas class="lc-sr__gl" data-gl aria-hidden="true"></canvas>
@@ -391,10 +405,12 @@
         // Raumbilder der Partnermarken kommen gepackt als Datei (assets/lc-raeume.txt), damit die Seite leicht bleibt
         if (this.dataset.src && !this.built && 'DecompressionStream' in window) {
           this.built = true;
+          // Punkte auf Herstellerbildern (assets/lc-punkte.json): { datei: [[x, y, Varianten-ID], …] }
+          const pk = this.dataset.punkte ? fetch(this.dataset.punkte).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
           fetch(this.dataset.src).then((r) => r.text()).then((t) => {
             const bin = Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0));
-            return new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-          }).then((j) => { this.build(j); this.init(); }).catch(() => this.init());
+            return Promise.all([new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json(), pk]);
+          }).then(([j, pt]) => { this.addPunkte(pt); this.build(j); this.init(); }).catch(() => this.init());
           return;
         }
         this.init();
@@ -404,9 +420,21 @@
         if (!this._sim) {
           let o = {};
           try { o = JSON.parse((this.querySelector('[data-lc-sim]') || {}).textContent || '{}'); } catch (e) { o = {}; }
-          this._sim = { h: o.h || 'Ähnlich bei uns', g: String(o.g || '').split(',').filter(Boolean), l: o.l || [], p: o.p || {} };
+          this._sim = { h: o.h || 'Ähnlich bei uns', g: String(o.g || '').split(',').filter(Boolean), l: o.l || [], v: o.v || {}, p: o.p || {} };
         }
         return this._sim;
+      }
+      addPunkte(pt) {
+        // Varianten-IDs → Karten der eigenen Produkte; im Editor gesetzte Punkte haben Vorrang
+        const sim = this.simData();
+        Object.keys(pt || {}).forEach((fn) => {
+          if (sim.p[fn]) return;
+          const l = (pt[fn] || []).map(([x, y, id]) => {
+            const v = sim.v[id]; if (!v) return null;
+            return { x, y, a: 1, t: v[0], k: v[4], p: v[1], u: v[2], i: v[3] };
+          }).filter(Boolean);
+          if (l.length) sim.p[fn] = l;
+        });
       }
       build(j) {
         const list = this.querySelector('[data-list]'), F = '/cdn/shop/files/', frag = document.createDocumentFragment();
