@@ -1992,18 +1992,47 @@
           if (r) { r.checked = true; this.onProject(); this.go(0, true); this.update(); }
         };
         if (location.hash.indexOf('#konfigurator-') === 0) setTimeout(() => pick(location.hash.slice(14)), 400);
-        // Aus der Inspirationsseite: ?lc_fliese=<Produkt-ID> wählt die Fliese als Bodenfliese vor (Wand übernimmt sie)
-        const pre = new URLSearchParams(location.search).get('lc_fliese');
-        if (pre) setTimeout(() => {
-          const p = this.tiles.find((x) => String(x.id) === pre);
-          if (!p) return;
-          const v = p.vs.find((vv) => vv.ok) || p.vs[0];
-          this.sel.boden = { p, vid: v.id };
-          this.slot = 'wand';
-          this.renderTiles();
-          this.update();
-        }, 600);
+        // Aus Inspiration/Showroom: ?lc_fliese=<Produkt-ID>&lc_handle=<Handle> wählt die Fliese als Bodenfliese vor (Wand übernimmt sie)
+        const qs = new URLSearchParams(location.search);
+        if (qs.get('lc_fliese') || qs.get('lc_handle')) setTimeout(() => this.preTile(qs.get('lc_fliese'), qs.get('lc_handle')), 600);
+        // Showroom auf derselben Seite: Projekt wählen und Fliese übernehmen
+        document.addEventListener('lc:plan', (e) => {
+          const d = e.detail || {};
+          if (d.projekt) pick(d.projekt);
+          this.preTile(d.id, d.handle);
+        });
         window.addEventListener('hashchange', () => { if (location.hash.indexOf('#konfigurator-') === 0) pick(location.hash.slice(14)); });
+      }
+      // Fliese vorwählen; fehlt sie in den Planer-Kollektionen, wird sie aus dem Shop nachgeladen
+      async preTile(id, handle) {
+        const ab = (u) => (u && u.indexOf('//') === 0 ? 'https:' + u : u);
+        const wd = (u, w) => (u ? u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : null);
+        let p = id ? this.tiles.find((x) => String(x.id) === String(id)) : null;
+        if (!p && handle) {
+          try {
+            const r = await fetch('/products/' + encodeURIComponent(handle) + '.js');
+            if (!r.ok) return;
+            const j = await r.json();
+            p = this.tiles.find((x) => String(x.id) === String(j.id));
+            if (!p) {
+              const ims = (j.images || []).map(ab);
+              const tx = ims.find((u) => /farbe/i.test(u)) || ims[1] || null;
+              const perM2 = /m²|m2\b|qm\b/i.test(j.title);
+              p = { id: j.id, c: 'Aus dem Showroom', t: j.title, v: j.vendor, u: '/products/' + j.handle, img: wd(ims[0], 400), tx: wd(tx, 1024), mt: [],
+                vs: (j.variants || []).slice(0, 30).map((v) => ({ id: v.id, t: v.title, p: v.price, ok: v.available, mt: [],
+                  a: perM2 || !!(v.unit_price_measurement && v.unit_price_measurement.measured_type === 'area'),
+                  tx: v.featured_image ? wd(ab(v.featured_image.src), 1024) : undefined })) };
+              if (!p.vs.length) return;
+              this.tiles.push(p);
+            }
+          } catch (e) { return; }
+        }
+        if (!p) return;
+        const v = p.vs.find((vv) => vv.ok) || p.vs[0];
+        this.sel.boden = { p, vid: v.id };
+        this.slot = this.isBath() ? 'wand' : 'boden';
+        this.renderTiles();
+        this.update();
       }
       readJSON(q) { try { return JSON.parse(this.$(q).textContent); } catch (e) { return []; } }
       parseOptions(txt) {

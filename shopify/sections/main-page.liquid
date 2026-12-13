@@ -1,0 +1,124 @@
+
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div class="section page-width-content color-{{ section.settings.color_scheme }}">
+  <div
+    class="
+      spacing-style
+      layout-panel-flex
+      layout-panel-flex--column
+      section-content-wrapper
+      mobile-column
+    "
+    style="
+      {% render 'layout-panel-style', settings: section.settings %}
+      {% render 'spacing-style', settings: section.settings %}
+    "
+  >
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{%- if page.handle == 'konfigurator-waschtisch-arbeitsplatte' -%}
+  {%- comment -%} Aus dem Showroom: ?lck_prod=ku&lck_fliese=<Name> wählt Küchenarbeitsplatte + Wunschfliese aus dem LunaCeram-Sortiment vor {%- endcomment -%}
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search), pr = q.get('lck_prod'), fl = q.get('lck_fliese');
+      if (!pr && !fl) return;
+      var n = 0, t = setInterval(function () {
+        var box = document.getElementById('lck-prod');
+        var tab = box && pr && box.querySelector('[data-k="' + pr + '"]');
+        if (!box || (pr && !tab && n < 40)) { if (++n > 80) clearInterval(t); return; }
+        clearInterval(t);
+
+        if (tab && !tab.classList.contains('on')) tab.click();
+        if (fl) {
+          var own = document.querySelector('#lck-mats .mat[data-m="993"]') || document.querySelector('#lck-mats .mat[data-m="953"]');
+          if (own) own.click();
+          setTimeout(function () {
+            var s = document.getElementById('lck-owns'), x = document.getElementById('lck-ownt');
+            if (s) { s.value = 'lc'; s.dispatchEvent(new Event('change', { bubbles: true })); }
+            if (x) { x.value = fl; x.dispatchEvent(new Event('input', { bubbles: true })); }
+          }, 150);
+        }
+        setTimeout(function () { box.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }, 300);
+      }, 250);
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.page",
+  "class": "section-wrapper",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    },
+    {
+      "type": "_divider"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "content_direction",
+      "label": "t:settings.direction",
+      "options": [
+        {
+          "value": "column",
+          "label": "t:options.vertical"
+        }
+      ],
+      "default": "column",
+      "visible_if": "{{ section.settings.gap < 0 }}"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}
