@@ -758,7 +758,14 @@
         "drift": true,
         "planner_url": "/",
         "whatsapp": "4917662596394",
-        "ausschluss": "16220161147212"
+        "ausschluss": "16220161147212",
+        "aehnlich": [
+          "ilbagno-horizon-armaturen",
+          "ilbagno-lines-armaturen",
+          "ilbagno-arch-armaturen"
+        ],
+        "aehnlich_titel": "Ähnlich bei uns",
+        "aehnlich_rubriken": "bad"
       }
     }
   },

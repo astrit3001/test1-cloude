@@ -19,6 +19,9 @@
   assign labels = '|'
   assign label_n = 0
   for block in section.blocks
+    if block.type == 'punkte'
+      continue
+    endif
     assign lb = block.settings.label | default: 'Räume' | strip
     assign lk = '|' | append: lb | append: '|'
     unless labels contains lk
@@ -34,6 +37,93 @@
 -%}
 <section class="lc-sr" id="lc-sr-{{ section.id }}" style="--h: {{ s.height }};">
   <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
+    {%- comment -%}
+      „Ähnlich bei uns“: Herstellerbilder zeigen fremde Armaturen. Wir verweisen auf vergleichbare eigene Produkte,
+      ohne die Bilder zu verändern. a) Liste für ganze Rubriken (z. B. alle Bad-Bilder), b) Punkte auf einzelnen Bildern.
+    {%- endcomment -%}
+    {%- liquid
+      assign sim = ''
+      for sp in s.aehnlich
+        assign sp_title = sp.title | split: ' – Preis' | first | split: ' - Preis' | first
+        assign sp_price = sp.price_min | money
+        if sp.price_varies
+          assign sp_price = 'ab ' | append: sp_price
+        endif
+        assign j_t = sp_title | json
+        assign j_k = sp.type | json
+        assign j_p = sp_price | json
+        assign j_u = sp.url | json
+        assign j_i = sp.featured_image | image_url: width: 300 | json
+        assign one = '{"t":' | append: j_t | append: ',"k":' | append: j_k | append: ',"p":' | append: j_p | append: ',"u":' | append: j_u | append: ',"i":' | append: j_i | append: '}'
+        if sim != ''
+          assign sim = sim | append: ','
+        endif
+        assign sim = sim | append: one
+      endfor
+      assign pts = ''
+      for block in section.blocks
+        if block.type != 'punkte' or block.settings.datei == blank
+          continue
+        endif
+        assign fn = block.settings.datei | strip | split: '?' | first | split: '/' | last
+        assign list = ''
+        for i in (1..4)
+          assign pk = 'p' | append: i
+          assign sp = block.settings[pk]
+          if sp == blank
+            continue
+          endif
+          assign ok = 'o' | append: i
+          assign xk = 'x' | append: i
+          assign yk = 'y' | append: i
+          assign ob = block.settings[ok] | strip
+          assign obd = ob | downcase
+          assign sv = nil
+          if ob != blank
+            for v in sp.variants
+              assign vt = v.title | downcase
+              if vt contains obd
+                assign sv = v
+                break
+              endif
+            endfor
+          endif
+          assign sp_title = sp.title | split: ' – Preis' | first | split: ' - Preis' | first
+          assign sp_url = sp.url
+          assign sp_img = sp.featured_image
+          if sv
+            assign sp_title = sp_title | append: ' · ' | append: ob
+            assign sp_url = sp.url | append: '?variant=' | append: sv.id
+            if sv.image
+              assign sp_img = sv.image
+            endif
+          endif
+          assign sp_price = sp.price_min | money
+          if sp.price_varies
+            assign sp_price = 'ab ' | append: sp_price
+          endif
+          assign j_t = sp_title | json
+          assign j_k = 'Ähnlich bei uns · ' | append: sp.type | json
+          assign j_p = sp_price | json
+          assign j_u = sp_url | json
+          assign j_i = sp_img | image_url: width: 300 | json
+          assign one = '{"x":' | append: block.settings[xk] | append: ',"y":' | append: block.settings[yk] | append: ',"a":1,"t":' | append: j_t | append: ',"k":' | append: j_k | append: ',"p":' | append: j_p | append: ',"u":' | append: j_u | append: ',"i":' | append: j_i | append: '}'
+          if list != ''
+            assign list = list | append: ','
+          endif
+          assign list = list | append: one
+        endfor
+        if list != ''
+          if pts != ''
+            assign pts = pts | append: ','
+          endif
+          assign pts = pts | append: fn | json | append: ':[' | append: list | append: ']'
+        endif
+      endfor
+      assign sim_g = s.aehnlich_rubriken | default: 'bad' | downcase | remove: ' ' | json
+      assign sim_h = s.aehnlich_titel | default: 'Ähnlich bei uns' | json
+    -%}
+    <script type="application/json" data-lc-sim>{"h":{{ sim_h }},"g":{{ sim_g }},"l":[{{ sim }}],"p":{ {{- pts -}} }}</script>
     <div class="lc-sr__bg" aria-hidden="true"></div>
     <div class="lc-sr__word" aria-hidden="true"><span data-word></span></div>
     <canvas class="lc-sr__gl" data-gl aria-hidden="true"></canvas>
@@ -304,8 +394,18 @@
         }
         this.init();
       }
+      simData() {
+        // „Ähnlich bei uns“: h = Überschrift, g = Rubriken, l = Produkte, p = Punkte je Bilddatei
+        if (!this._sim) {
+          let o = {};
+          try { o = JSON.parse((this.querySelector('[data-lc-sim]') || {}).textContent || '{}'); } catch (e) { o = {}; }
+          this._sim = { h: o.h || 'Ähnlich bei uns', g: String(o.g || '').split(',').filter(Boolean), l: o.l || [], p: o.p || {} };
+        }
+        return this._sim;
+      }
       build(j) {
         const list = this.querySelector('[data-list]'), F = '/cdn/shop/files/', frag = document.createDocumentFragment();
+        const P = this.simData().p;
         const G = { b: 'bad', k: 'kueche', e: 'essen', w: 'wohnen', s: 'schlafen', o: 'outdoor', g: 'gewerbe' };
         const W = { bad: 'Bad', kueche: 'Küche', essen: 'Essen', wohnen: 'Wohnen', schlafen: 'Schlafen', outdoor: 'Outdoor', gewerbe: 'Gewerbe' };
         const pj = { bad: 'bad', outdoor: 'terrasse' };
@@ -319,6 +419,7 @@
           Object.assign(b.dataset, { id: '', key: fn, group: g, projekt: pj[g] || 'wohnen', planLabel: g === 'gewerbe' ? 'Projekt anfragen' : '',
             title: p[1], vendor: j.v[p[2]] || '', url: '/products/' + p[0], handle: p[0], word: W[g], price: '', varies: '', formats: '',
             colors: '', img: F + fn + '?width=900', hi: F + fn + '?width=2200', tex: '', flag: f || '' });
+          if (P[fn]) b.dataset.spots = JSON.stringify(P[fn]);
           const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + fn + '?width=600';
           const sp = document.createElement('span'); sp.textContent = p[1];
           b.append(im, sp); li.appendChild(b); frag.appendChild(li);
@@ -743,6 +844,7 @@
         this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
         this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
         this.spots(it);
+        if (window.Shopify && window.Shopify.designMode && d.key && !d.id) this.$('[data-z-vendor]').textContent = d.vendor + ' · Bilddatei: ' + d.key;
         const wa = this.$('[data-z-wa]');
         if (wa) wa.style.display = this.ask ? 'none' : '';
         if (wa) wa.href = 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent('Guten Tag, ich interessiere mich für ' + d.title + ' (' + location.origin + d.url + ').');
@@ -801,7 +903,25 @@
       spots(it) {
         const layer = this.$('[data-spots-layer]'), box = this.$('[data-z-look]'), ul = this.$('[data-z-looklist]');
         layer.textContent = ''; ul.textContent = ''; this.spotOpen(-1);
-        box.hidden = !it.spots.length;
+        const sim = this.simData();
+        // Bad-Bilder der Hersteller ohne eigene Punkte: nur die Liste „Ähnlich bei uns“, keine Punkte im Bild
+        const list = !it.spots.length && sim.l.length && it.groups.some((g) => sim.g.includes(g));
+        box.hidden = !it.spots.length && !list;
+        box.classList.toggle('is-sim', !!list);
+        this.$('.lc-sr__lookh').textContent = list || it.spots.some((p) => p.a) ? sim.h : 'Im Raum';
+        if (list) {
+          sim.l.forEach((p) => {
+            const li = document.createElement('li'), a = document.createElement('a'); a.href = p.u || '#';
+            a.innerHTML = '<img alt="" loading="lazy"><span class="t"><em></em><strong></strong></span><span class="p"></span>';
+            a.querySelector('img').src = p.i || '';
+            a.querySelector('em').textContent = p.k || '';
+            a.querySelector('strong').textContent = p.t;
+            a.querySelector('.p').textContent = p.p || '';
+            li.appendChild(a); ul.appendChild(li);
+          });
+          this.curSpots = [];
+          return;
+        }
         this.curSpots = it.spots;
         it.spots.forEach((p, k) => {
           const b = document.createElement('button');
@@ -857,7 +977,7 @@
         card.querySelector('em').textContent = p.k || '';
         card.querySelector('strong').textContent = p.t;
         card.querySelector('span').textContent = p.p || '';
-        const a = card.querySelector('a'); a.href = p.u || '#';
+        const a = card.querySelector('a'); a.href = p.u || '#'; a.textContent = p.a ? 'Ähnliches Produkt ansehen' : 'Produkt ansehen';
         card.hidden = false;
         const W = layer.clientWidth, H = layer.clientHeight, cw = card.offsetWidth, chh = card.offsetHeight;
         const x = parseFloat(b.style.left), y = parseFloat(b.style.top);
@@ -1135,6 +1255,8 @@
   .lc-sr__look strong { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lc-sr__look .p { font-size: 13px; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .lc-sr__slabwrap[hidden] { display: none; }
+  .lc-sr__look.is-sim a { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .lc-sr__look.is-sim ul { max-height: 190px; overflow-y: auto; scrollbar-width: thin; }
   @media (max-width: 849px) {
     .lc-sr__look ul { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 6px; }
     .lc-sr__look li { flex: none; }
@@ -1142,6 +1264,11 @@
     .lc-sr__look .t, .lc-sr__look .p { display: none; }
     .lc-sr__look img { width: 36px; height: 36px; }
     .lc-sr__card { width: min(290px, calc(100% - 24px)); }
+    .lc-sr__look.is-sim ul { max-height: none; overflow-y: visible; }
+    .lc-sr__look.is-sim a { grid-template-columns: 36px minmax(0, 150px); padding: 4px 10px 4px 4px; background: rgba(255,255,255,.08); }
+    .lc-sr__look.is-sim .t { display: flex; }
+    .lc-sr__look.is-sim em { display: none; }
+    .lc-sr__look.is-sim strong { font-size: 13px; }
   }
 
   /* Looks: Raumbild in eigenem Feld, damit die Punkte nie unter dem Text liegen */
@@ -1234,9 +1361,60 @@
       "id": "whatsapp",
       "label": "WhatsApp-Nummer (international)",
       "default": "4917662596394"
+    },
+    {
+      "type": "header",
+      "content": "Ähnlich bei uns"
+    },
+    {
+      "type": "paragraph",
+      "content": "Herstellerbilder zeigen oft fremde Armaturen. Hier gewählte eigene Produkte erscheinen beim geöffneten Bild als Liste – ohne das Bild zu verändern."
+    },
+    {
+      "type": "product_list",
+      "id": "aehnlich",
+      "label": "Eigene Produkte (z. B. Armaturen)",
+      "limit": 6
+    },
+    {
+      "type": "text",
+      "id": "aehnlich_titel",
+      "label": "Überschrift der Liste",
+      "default": "Ähnlich bei uns"
+    },
+    {
+      "type": "text",
+      "id": "aehnlich_rubriken",
+      "label": "Bei welchen Rubriken zeigen",
+      "default": "bad",
+      "info": "Mit Komma getrennt: bad, kueche, wohnen, essen, schlafen, outdoor, gewerbe"
     }
   ],
   "blocks": [
+    {
+      "type": "punkte",
+      "name": "Punkte auf Hersteller-Raumbild",
+      "settings": [
+        { "type": "paragraph", "content": "Setzt Punkte „Ähnlich bei uns“ auf ein Raumbild der Partnermarken (APE, Cifre …). Im Theme-Editor steht beim geöffneten Bild oben der Name der Bilddatei – diesen hier eintragen." },
+        { "type": "text", "id": "datei", "label": "Bilddatei", "info": "Dateiname oder Bild-Adresse, z. B. VVFN4503BI64078_ZEPHYRA_LUNARIS_AMB_2_….jpg" },
+        { "type": "product", "id": "p1", "label": "Produkt 1" },
+        { "type": "text", "id": "o1", "label": "Oberfläche 1 (optional)", "info": "z. B. Kupfer gebürstet, Gun metal, Schwarz matt – dann führt der Link direkt zu dieser Ausführung." },
+        { "type": "range", "id": "x1", "label": "Punkt 1 – links ↔ rechts", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "y1", "label": "Punkt 1 – oben ↕ unten", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "product", "id": "p2", "label": "Produkt 2" },
+        { "type": "text", "id": "o2", "label": "Oberfläche 2 (optional)", "info": "z. B. Kupfer gebürstet, Gun metal, Schwarz matt – dann führt der Link direkt zu dieser Ausführung." },
+        { "type": "range", "id": "x2", "label": "Punkt 2 – links ↔ rechts", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "y2", "label": "Punkt 2 – oben ↕ unten", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "product", "id": "p3", "label": "Produkt 3" },
+        { "type": "text", "id": "o3", "label": "Oberfläche 3 (optional)", "info": "z. B. Kupfer gebürstet, Gun metal, Schwarz matt – dann führt der Link direkt zu dieser Ausführung." },
+        { "type": "range", "id": "x3", "label": "Punkt 3 – links ↔ rechts", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "y3", "label": "Punkt 3 – oben ↕ unten", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "product", "id": "p4", "label": "Produkt 4" },
+        { "type": "text", "id": "o4", "label": "Oberfläche 4 (optional)", "info": "z. B. Kupfer gebürstet, Gun metal, Schwarz matt – dann führt der Link direkt zu dieser Ausführung." },
+        { "type": "range", "id": "x4", "label": "Punkt 4 – links ↔ rechts", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "y4", "label": "Punkt 4 – oben ↕ unten", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 }
+      ]
+    },
     {
       "type": "raeume",
       "name": "Raumbilder Partnermarken",
