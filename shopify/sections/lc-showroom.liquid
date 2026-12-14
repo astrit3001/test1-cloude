@@ -429,6 +429,7 @@
       addPunkte(pt, prods) {
         // Einzelprodukte (z. B. „Ilbagno Horizon – Thermostat-Duschsäule“) → Karte mit Oberfläche, Preis und Link auf genau diese Variante
         const sim = this.simData(), P = (pt && pt.p) || {};
+        this.wtp = (pt && pt.w) || {};
         const eur = (c) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
         const img = (u) => (u ? (u.startsWith('//') ? 'https:' + u : u) + (u.includes('?') ? '&' : '?') + 'width=300' : '');
         Object.keys(P).forEach((fn) => {
@@ -459,7 +460,12 @@
           Object.assign(b.dataset, { id: '', key: fn, group: g, projekt: pj[g] || 'wohnen', planLabel: g === 'gewerbe' ? 'Projekt anfragen' : '',
             title: p[1], vendor: j.v[p[2]] || '', url: '/products/' + p[0], handle: p[0], word: W[g], price: '', varies: '', formats: '',
             colors: '', img: F + fn + '?width=900', hi: F + fn + '?width=2200', tex: '', flag: f || '' });
-          if (P[fn]) b.dataset.spots = JSON.stringify(P[fn]);
+          const wp = f === 'wt' && this.wtp && this.wtp[fn];
+          // Waschtisch im Bild → eigener Punkt, führt in den Waschtisch-Konfigurator mit dieser Fliese
+          const sl = (P[fn] || []).concat(wp ? [{ x: wp[0], y: wp[1], t: 'Waschtisch in dieser Fliese', k: 'Waschtisch nach Maß', p: 'Maße & Preis im Konfigurator',
+            u: '/pages/konfigurator-waschtisch-arbeitsplatte?lck_fliese=' + encodeURIComponent(this.tileName({ title: p[1], vendor: j.v[p[2]] || '' })) + '#lck-root',
+            i: F + fn + '?width=500', op: wp[0] + '% ' + wp[1] + '%', l: 'Waschtisch konfigurieren' }] : []);
+          if (sl.length) b.dataset.spots = JSON.stringify(sl);
           const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + fn + '?width=600';
           const sp = document.createElement('span'); sp.textContent = p[1];
           b.append(im, sp); li.appendChild(b); frag.appendChild(li);
@@ -889,6 +895,7 @@
         if (this.ask) { pb.target = '_blank'; pb.rel = 'noopener'; } else { pb.removeAttribute('target'); pb.removeAttribute('rel'); }
         pb.classList.toggle('lc-sr__btn--main', !d.flag);
         this.kitchen = !this.ask && (d.group || '').indexOf('ku') === 0;
+        if (this.kitchen) pb.href = this.planUrl(d, 'wohnen').replace('#', '&lc_ap=1#'); // Küche: direkt in den Planer, Schritt Arbeitsplatte vorgewählt
         this.$('[data-z-choice]').hidden = true;
         this.$('.lc-sr__slabwrap').hidden = !d.tex || it.spots.length > 0;
         this.$('[data-zoom]').classList.toggle('is-look', it.spots.length > 0);
@@ -921,7 +928,7 @@
         const x = this.$('[data-z-extra]'); x.textContent = '';
         const add = (t, h, main) => { const a = document.createElement('a'); a.className = 'lc-sr__btn' + (main ? ' lc-sr__btn--main' : ''); a.href = h; a.textContent = t; x.appendChild(a); };
         if (d.text) { const p = document.createElement('p'); p.className = 'lc-sr__zxp'; p.textContent = d.text; x.appendChild(p); }
-        if (d.flag === 'wt') { add('Waschtisch konfigurieren', '/pages/konfigurator-waschtisch-arbeitsplatte', 1); add('Waschtisch nach Maß mit Unterschrank', '/pages/konfigurator-waschtisch-arbeitsplatte?lck_prod=us#lck-root'); add('Fertige Badmöbel in Standardgrößen', '/pages/ilbagno-bespoke'); }
+        if (d.flag === 'wt') { add('Waschtisch konfigurieren', '/pages/konfigurator-waschtisch-arbeitsplatte?lck_fliese=' + encodeURIComponent(this.tileName(d)) + '#lck-root', 1); add('Waschtisch nach Maß mit Unterschrank', '/pages/konfigurator-waschtisch-arbeitsplatte?lck_prod=us#lck-root'); add('Fertige Badmöbel in Standardgrößen', '/pages/ilbagno-bespoke'); }
         if (d.flag === 'ti') {
           if (this.dataset.tisch) { const p = document.createElement('p'); p.className = 'lc-sr__zxp'; p.textContent = this.dataset.tisch; x.appendChild(p); }
           add('Eigenen Tisch konfigurieren', '/pages/keramiktisch-konfigurator', 1);
@@ -963,7 +970,7 @@
           sim.l.forEach((p) => {
             const li = document.createElement('li'), a = document.createElement('a'); a.href = p.u || '#';
             a.innerHTML = '<img alt="" loading="lazy"><span class="t"><em></em><strong></strong></span><span class="p"></span>';
-            a.querySelector('img').src = p.i || '';
+            const im = a.querySelector('img'); im.src = p.i || ''; im.style.objectPosition = p.op || '';
             a.querySelector('em').textContent = p.k || '';
             a.querySelector('strong').textContent = p.t;
             a.querySelector('.p').textContent = p.p || '';
@@ -984,7 +991,7 @@
           const li = document.createElement('li');
           const a = document.createElement('a'); a.href = p.u || '#';
           a.innerHTML = '<span class="n">' + (k + 1) + '</span><img alt="" loading="lazy"><span class="t"><em></em><strong></strong></span><span class="p"></span>';
-          a.querySelector('img').src = p.i || '';
+          const im = a.querySelector('img'); im.src = p.i || ''; im.style.objectPosition = p.op || '';
           a.querySelector('em').textContent = p.k || '';
           a.querySelector('strong').textContent = p.t;
           a.querySelector('.p').textContent = p.p || '';
@@ -1023,11 +1030,11 @@
         if (!card) return;
         if (k < 0 || !this.curSpots[k]) { card.hidden = true; return; }
         const p = this.curSpots[k], b = layer.children[k];
-        card.querySelector('img').src = p.i || '';
+        card.querySelector('img').src = p.i || ''; card.querySelector('img').style.objectPosition = p.op || '';
         card.querySelector('em').textContent = p.k || '';
         card.querySelector('strong').textContent = p.t;
         card.querySelector('span').textContent = p.p || '';
-        const a = card.querySelector('a'); a.href = p.u || '#'; a.textContent = p.a ? 'Ähnliches Produkt ansehen' : 'Produkt ansehen';
+        const a = card.querySelector('a'); a.href = p.u || '#'; a.textContent = p.l || (p.a ? 'Ähnliches Produkt ansehen' : 'Produkt ansehen');
         card.hidden = false;
         const W = layer.clientWidth, H = layer.clientHeight, cw = card.offsetWidth, chh = card.offsetHeight;
         const x = parseFloat(b.style.left), y = parseFloat(b.style.top);
@@ -1104,6 +1111,13 @@
         const p = this.dataset.planner, h = this.prodHandle(d);
         return p + (p.indexOf('?') > -1 ? '&' : '?') + 'lc_fliese=' + (d.id || '') + (h ? '&lc_handle=' + encodeURIComponent(h) : '') + '#konfigurator-' + (projekt || d.projekt || 'bad');
       }
+      // Fliesenname ohne Zusätze (| Lagerware, – Wandfliesen) und ohne doppelte Marke
+      tileName(d) {
+        const v = String(d.vendor || '').trim(), parts = String(d.title || '').split(' | ')[0].split(/ [–-] /).map((x) => x.trim());
+        const t = parts.length > 1 && parts[0].toLowerCase() === v.toLowerCase() ? parts[0] + ' ' + parts[1] : parts[0];
+        const keys = [v.split(' ')[0], (v.match(/\(([^)]+)\)/) || [])[1]].filter(Boolean).map((x) => x.toLowerCase());
+        return (v && !keys.some((x) => t.toLowerCase().indexOf(x) > -1) ? v + ' ' : '') + t;
+      }
       // Küche: erst fragen, ob Küchenzeile (Arbeitsplatte) oder Boden geplant werden soll
       kitchenChoice(d) {
         const ch = this.$('[data-z-choice]');
@@ -1122,16 +1136,16 @@
       plan(e) {
         if (this.ask) return; // WhatsApp-Anfrage → normaler Link
         const d = this.items[this.zi].d;
-        if (this.kitchen && this.kitchenChoice(d)) { e.preventDefault(); return; }
+        if (this.kitchen) { this.toPlanner(e, d, 'wohnen', true); return; }
         this.toPlanner(e, d, d.projekt || 'bad');
       }
-      toPlanner(e, d, projekt) {
+      toPlanner(e, d, projekt, ap) {
         const cfg = document.querySelector('lc-configurator');
         if (!cfg) return; // andere Seite → normaler Link (planUrl)
         e.preventDefault();
         this.close(true);
         this.zoom = 0; this.kick();
-        document.dispatchEvent(new CustomEvent('lc:plan', { detail: { id: d.id, handle: this.prodHandle(d), projekt } }));
+        document.dispatchEvent(new CustomEvent('lc:plan', { detail: { id: d.id, handle: this.prodHandle(d), projekt, ap: !!ap } }));
         (document.getElementById('konfigurator') || cfg).scrollIntoView({ behavior: this.reduce ? 'auto' : 'smooth', block: 'start' });
       }
     });
@@ -1316,6 +1330,14 @@
   .lc-sr__card strong { font-size: 14px; line-height: 1.25; font-weight: 600; }
   .lc-sr__card span { font-size: 14px; font-variant-numeric: tabular-nums; }
   .lc-sr__cardlink { margin-top: auto; font-size: 13px; font-weight: 600; color: #141210; text-decoration: underline; text-underline-offset: 3px; }
+  /* Detailansicht: Schaltflächen vor der Liste, Spalte scrollt statt abgeschnitten zu werden */
+  .lc-sr__info > .lc-sr__look, .lc-sr__info > .lc-sr__zx { order: 2; }
+  .lc-sr__info > .lc-sr__choice { order: 3; }
+  .lc-sr__zoom.is-look .lc-sr__zt { font-size: clamp(26px, 2.8vw, 44px); }
+  @media (min-width: 850px) {
+    .lc-sr__zoom .lc-sr__panel { grid-template-rows: minmax(0, 1fr); }
+    .lc-sr__zoom .lc-sr__info { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; padding: 4px 8px 4px 4px; margin: -4px -8px -4px -4px; }
+  }
   .lc-sr__look[hidden] { display: none; }
   .lc-sr__lookh { margin: 8px 0 6px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.65); }
   .lc-sr__look ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-width: 440px; }

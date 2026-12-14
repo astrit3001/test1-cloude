@@ -7,7 +7,7 @@
     {%- if s.title != blank -%}<div class="lc-heading"><h2>{{ s.title }}</h2></div>{%- endif -%}
     {%- if s.intro != blank -%}<p class="lc-cfg__intro">{{ s.intro }}</p>{%- endif -%}
 
-    <lc-configurator class="lc-cfg" data-wa="{{ wa }}" data-lay-min="{{ s.lay_min }}" data-lay-max="{{ s.lay_max }}" data-xxl-min="{{ s.xxl_min }}" data-xxl-max="{{ s.xxl_max }}" data-lay-bath="{{ s.lay_bath | default: 200 }}" data-bath-from="{{ s.bath_from }}" data-spread="{{ s.spread | default: 15 }}" data-pattern-extra="{{ s.pattern_extra | default: 45 }}">
+    <lc-configurator class="lc-cfg" data-wa="{{ wa }}" data-lck="https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lck-konfigurator-v58.js?v=1796731172" data-lay-min="{{ s.lay_min }}" data-lay-max="{{ s.lay_max }}" data-xxl-min="{{ s.xxl_min }}" data-xxl-max="{{ s.xxl_max }}" data-lay-bath="{{ s.lay_bath | default: 200 }}" data-bath-from="{{ s.bath_from }}" data-spread="{{ s.spread | default: 15 }}" data-pattern-extra="{{ s.pattern_extra | default: 45 }}">
       <script type="text/plain" data-options>{{ s.options }}
 {{ s.options_extra }}</script>
       {%- comment -%} Jede Fliese in einem eigenen Block: ein fehlerhaftes Produkt legt nicht die ganze Auswahl lahm {%- endcomment -%}
@@ -119,7 +119,7 @@
           </label>
           <label class="lc-cfg__project">
             <input type="radio" name="lc-projekt" value="wohnen">
-            <span>{%- if s.img_wohnen != blank -%}{{ s.img_wohnen | image_url: width: 600 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}<strong>Küche & Wohnbereich</strong><small>Bodenfliesen, Großformate</small></span>
+            <span>{%- if s.img_wohnen != blank -%}{{ s.img_wohnen | image_url: width: 600 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}<strong>Küche & Wohnbereich</strong><small>Bodenfliesen, Großformate & Küchenarbeitsplatte nach Maß</small></span>
           </label>
           <label class="lc-cfg__project">
             <input type="radio" name="lc-projekt" value="terrasse">
@@ -176,6 +176,19 @@
         <p class="lc-cfg__sync" data-sync hidden></p>
         <div class="lc-cfg__chips" data-san-filter></div>
         <div class="lc-cfg__grid-products" data-san-grid></div>
+      </div>
+
+      <div class="lc-cfg__step" data-step="arbeitsplatte">
+        <h3>Küchenarbeitsplatte aus Keramik</h3>
+        <p class="lc-cfg__sub">Optional: Arbeitsplatte nach Maß aus Feinsteinzeug, gefertigt von uns. Den Preis sehen Sie sofort, er fließt in Ihre Übersicht ein.</p>
+        <div class="lc-cfg__options lc-cfg__options--two">
+          <label class="lc-cfg__opt lc-cfg__opt--big"><input type="radio" name="lc-ap" value="" checked><span><strong>Keine Arbeitsplatte</strong><small>Nur Fliesen für Boden &amp; Wand</small></span></label>
+          <label class="lc-cfg__opt lc-cfg__opt--big"><input type="radio" name="lc-ap" value="ja"><span><strong>Arbeitsplatte planen</strong><small>Wandzeile, L-Form, U-Form oder Kochinsel – Maße, Ausschnitte und Dekor wählen</small></span></label>
+        </div>
+        <div class="lc-cfg__ap" data-ap-box hidden>
+          <div class="lc-cfg__apsrc" data-ap-src></div>
+          <div id="lck-root" data-ap-root><p class="lc-cfg__sub">Arbeitsplatten-Konfigurator wird geladen …</p></div>
+        </div>
       </div>
 
       <div class="lc-cfg__step" data-step="leistung">
@@ -253,7 +266,7 @@
     const r100 = (v) => Math.round(v / 100) * 100;
     const SAN_CATS = ['Waschtische', 'Badewannen', 'Duschwannen', 'WC', 'Badmöbel', 'Armaturen', 'Spiegel', 'Waschtischplatten', 'Heizkörper', 'Zubehör'];
     const SAN_TYPE = { Waschbecken: 'Waschtische', Aufsatzwaschbecken: 'Waschtische', Standwaschbecken: 'Waschtische', 'Sanitär': 'Waschtische', Badewanne: 'Badewannen', Badewannen: 'Badewannen', 'WC-Komplettset': 'WC', 'Badmöbel': 'Badmöbel', 'Badmöbel-Set': 'Badmöbel', Armaturen: 'Armaturen', Spiegel: 'Spiegel', Waschtischplatten: 'Waschtischplatten', 'Zubehör': 'Zubehör', Waschtische: 'Waschtische', Waschtisch: 'Waschtische', Waschtischkonsolen: 'Waschtische', Waschtischkonsole: 'Waschtische', Duschwannen: 'Duschwannen', Duschwanne: 'Duschwannen', Heizpaneele: 'Heizkörper', 'Heizkörper': 'Heizkörper', 'Badzubehör': 'Zubehör' };
-    const LABELS = { projekt: 'Projekt', masse: 'Maße', ausstattung: 'Ausstattung', fliesen: 'Fliesen', sanitaer: 'Sanitär', leistung: 'Leistung', anfrage: 'Übersicht' };
+    const LABELS = { projekt: 'Projekt', masse: 'Maße', ausstattung: 'Ausstattung', fliesen: 'Fliesen', sanitaer: 'Sanitär', arbeitsplatte: 'Arbeitsplatte', leistung: 'Leistung', anfrage: 'Übersicht' };
     const UNIT = { pauschal: '', m2_boden: '/m² Boden', m2_wand: '/m² Wand', m2_fliesen: '/m² Fliesenfläche', m2_rest: '/m² Wand ohne Fliesen', m2_decke: '/m² Decke' };
     const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
     // Nur geladen, wenn ein Sanitärprodukt ein 3D-Modell hat
@@ -2004,6 +2017,7 @@
         }
         this.addEventListener('change', (e) => {
           if (e.target.name === 'lc-projekt') this.onProject();
+          if (e.target.name === 'lc-ap' || e.target.name === 'lc-ap-src') this.renderAp();
           if (e.target.dataset.opt !== undefined) this.onOption(e.target);
           this.update();
         });
@@ -2028,11 +2042,13 @@
         // Aus Inspiration/Showroom: ?lc_fliese=<Produkt-ID>&lc_handle=<Handle> wählt die Fliese als Bodenfliese vor (Wand übernimmt sie)
         const qs = new URLSearchParams(location.search);
         if (qs.get('lc_fliese') || qs.get('lc_handle')) setTimeout(() => this.preTile(qs.get('lc_fliese'), qs.get('lc_handle')), 600);
+        if (qs.get('lc_ap')) setTimeout(() => this.apPre(), 700);
         // Showroom auf derselben Seite: Projekt wählen und Fliese übernehmen
         document.addEventListener('lc:plan', (e) => {
           const d = e.detail || {};
           if (d.projekt) pick(d.projekt);
           this.preTile(d.id, d.handle);
+          if (d.ap) this.apPre();
         });
         window.addEventListener('hashchange', () => { if (location.hash.indexOf('#konfigurator-') === 0) pick(location.hash.slice(14)); });
       }
@@ -2123,6 +2139,7 @@
       onProject() {
         const bath = this.isBath();
         this.flow = this.project() === 'komplettbad' ? ['projekt', 'masse', 'ausstattung', 'fliesen', 'sanitaer', 'leistung', 'anfrage'] : ['projekt', 'masse', 'fliesen', 'leistung', 'anfrage'];
+        if (this.project() === 'wohnen') this.flow.splice(this.flow.indexOf('leistung'), 0, 'arbeitsplatte');
         this.maxIdx = Math.min(this.maxIdx, this.flow.length - 1);
         this.$('[data-bath-only]').hidden = !bath;
         this.$('[data-area-only]').hidden = bath;
@@ -2243,9 +2260,88 @@
         const svSum = sv.reduce((s, x) => s + x.sum, 0);
         let base = mat + svSum;
         const floored = false;
-        const min = r100(base);
-        const max = r100(base * (1 + this.cfg.spread / 100));
-        return { mat, sv, svSum, base, min, max, floored };
+        const ap = this.apSum();
+        const min = r100(base) + ap;
+        const max = r100(base * (1 + this.cfg.spread / 100)) + ap;
+        return { mat, sv, svSum, base: base + ap, ap, min, max, floored };
+      }
+      // ---------- Küchenarbeitsplatte (bestehender Arbeitsplatten-Konfigurator, eingebettet) ----------
+      apPre() { const r = this.$('input[name="lc-ap"][value="ja"]'); if (r) r.checked = true; }
+      apOn() { return this.project() === 'wohnen' && (this.$('input[name="lc-ap"]:checked') || {}).value === 'ja'; }
+      apInfo() {
+        if (!this.apOn() || !window.LCK_CALC) return null;
+        try { const r = window.LCK_CALC(); return r && r.lines ? r : null; } catch (e) { return null; }
+      }
+      apSum() { const r = this.apInfo(); return r && !(r.err && r.err.length) && r.total > 0 ? Math.round(r.total) : 0; }
+      renderAp() {
+        const on = this.apOn();
+        this.$('[data-ap-box]').hidden = !on;
+        if (!on) { this.update(); return; }
+        const b = this.sel.boden, src = this.$('[data-ap-src]');
+        if (b) {
+          const cur = (this.$('input[name="lc-ap-src"]:checked') || {}).value || 'boden';
+          src.innerHTML = '<strong>Dekor der Arbeitsplatte</strong>' +
+            '<label><input type="radio" name="lc-ap-src" value="boden"' + (cur === 'boden' ? ' checked' : '') + '> Wie Ihre Bodenfliese: <b>' + esc(clean(b.p.t)) + '</b> · ' + esc(this.variant(b).t) + '</label>' +
+            '<label><input type="radio" name="lc-ap-src" value="lck"' + (cur === 'lck' ? ' checked' : '') + '> Anderes Dekor aus dem Arbeitsplatten-Sortiment (unten wählen)</label>';
+        } else src.innerHTML = '';
+        this.loadAp().then(() => { this.apApply(); this.update(); });
+      }
+      loadAp() {
+        if (this.apLoad) return this.apLoad;
+        this.apLoad = new Promise((res) => {
+          if (window.LCK_CALC || !this.dataset.lck) return res();
+          const s = document.createElement('script');
+          s.src = this.dataset.lck; s.onload = res; s.onerror = res;
+          document.body.appendChild(s);
+        }).then(() => new Promise((res) => {
+          let n = 0;
+          const t = setInterval(() => {
+            const tab = document.querySelector('#lck-prod [data-k="ku"]');
+            if (tab || ++n > 80) { clearInterval(t); if (tab && !tab.classList.contains('on')) tab.click(); res(); }
+          }, 150);
+        }));
+        return this.apLoad;
+      }
+      apApply() {
+        const b = this.sel.boden;
+        const src = b ? ((this.$('input[name="lc-ap-src"]:checked') || {}).value || 'boden') : 'lck';
+        const key = src === 'boden' ? 'b' + b.p.id + '-' + b.vid : 'lck';
+        if (this.apKey === key) return;
+        const was = this.apKey;
+        this.apKey = key;
+        if (src === 'boden') {
+          const own = document.querySelector('#lck-mats .mat[data-m="993"]') || document.querySelector('#lck-mats .mat[data-m="953"]');
+          if (own) own.click();
+          setTimeout(() => {
+            const s = document.getElementById('lck-owns'), x = document.getElementById('lck-ownt');
+            if (s) { s.value = 'lc'; s.dispatchEvent(new Event('change', { bubbles: true })); }
+            if (x) { x.value = clean(b.p.t) + ' · ' + this.variant(b).t; x.dispatchEvent(new Event('input', { bubbles: true })); }
+            // Fliesenbild an die 3D-Vorschau der Arbeitsplatte übergeben (sonst bleibt „Ihre Wunschfliese“ weiß)
+            const v = this.variant(b), tx = (v && v.tx) || b.p.tx || b.p.img;
+            const fm = (String((v && v.t) || '') + ' ' + b.p.t).match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*cm/i);
+            if (window.LCK_S && tx) {
+              window.LCK_S.tex = { u: (tx.indexOf('//') === 0 ? 'https:' + tx : tx).replace(/([?&])width=\d+&?/, '$1').replace(/[?&]$/, ''), mm: fm ? Math.round(Math.max(parseFloat(fm[1].replace(',', '.')), parseFloat(fm[2].replace(',', '.'))) * 10) : 1200 };
+              if (window.LCK_UPD) window.LCK_UPD();
+            }
+            this.update();
+          }, 150);
+        } else if (was && was !== 'lck') {
+          const m = document.querySelector('#lck-mats .mat:not([data-m="993"]):not([data-m="953"])');
+          if (m) m.click();
+        }
+      }
+      apHtml(r) {
+        if (!r) return '';
+        const ok = !(r.err && r.err.length) && r.total > 0;
+        return '<h4>Küchenarbeitsplatte nach Maß</h4><table class="lc-cfg__table lc-cfg__table--sv"><tbody>' +
+          r.lines.map((l) => '<tr><td>' + esc(l[0]) + '</td><td>' + (l[1] != null ? EUR2.format(l[1]) : '–') + '</td></tr>').join('') +
+          '</tbody><tfoot><tr><td>Arbeitsplatte (inkl. MwSt., zzgl. Transport)</td><td>' + (ok ? EUR2.format(r.total) : 'bitte Angaben prüfen') + '</td></tr></tfoot></table>' +
+          '<p class="lc-cfg__sub">' + r.desc.map(esc).join(' · ') + '</p>';
+      }
+      apText(r) {
+        if (!r) return '';
+        return 'Küchenarbeitsplatte:\n' + r.desc.map((t) => '- ' + t).join('\n') + '\n' + r.lines.map((l) => '- ' + l[0] + (l[1] != null ? ': ' + EUR2.format(l[1]) : '')).join('\n') +
+          '\n- Preis laut Konfigurator: ' + (r.total > 0 ? EUR2.format(r.total) : 'offen') + ' inkl. MwSt., zzgl. Transport\n';
       }
       renderProgress() {
         this.$('[data-progress]').innerHTML = this.flow.map((k, i) => {
@@ -2423,6 +2519,7 @@
         if (k === 'leistung') this.renderOptions('L');
         if (k === 'fliesen') this.renderTiles();
         if (k === 'sanitaer') this.renderSanitary();
+        if (k === 'arbeitsplatte') this.renderAp();
         if (k === 'anfrage') this.summary();
         this.renderProgress();
         this.update();
@@ -2582,6 +2679,8 @@
         } else {
           html += '<p class="lc-cfg__sub">Noch keine Produkte gewählt – wir beraten Sie gern.</p>';
         }
+        const apr = this.apInfo();
+        html += this.apHtml(apr);
         if (est.sv.length) {
           html += '<h4>Ausstattung, Installation & Verlegung (Schätzung)</h4><table class="lc-cfg__table lc-cfg__table--sv"><tbody>' +
             est.sv.map((s) => '<tr><td>' + esc(s.label) + '<br><small>' + esc(s.detail) + '</small></td><td>ca. ' + EUR.format(Math.round(s.sum)) + '</td></tr>').join('') +
@@ -2602,6 +2701,7 @@
           '\nLeistung: ' + leistung + '\n' +
           (lines.length ? 'Material:\n' + lines.map((l) => '- ' + l.label + ': ' + l.title + (l.vt ? ' (' + l.vt + ')' : '') + (l.area ? ', ' + l.qty + ' m²' : (l.qty ? ', ' + l.qty + ' Stk' : '')) + (l.sum ? ' = ' + EUR2.format(l.sum / 100) : '')).join('\n') + '\n' : '') +
           (evt.length ? 'Eventualpositionen (Preis folgt im Angebot):\n' + evt.map((l) => '- ' + l.label + ': ' + l.title + (l.vt ? ' (' + l.vt + ')' : '') + ', ' + l.qty + (l.area ? ' m²' : ' Stk')).join('\n') + '\n' : '') +
+          this.apText(apr) +
           (svText ? 'Ausstattung & Leistungen:\n' + svText + '\n' : '') +
           (this.room3d && this.isBath() && this.room3d.wallText() ? 'Wandfliesen: ' + this.room3d.wallText() + '\n' : '') +
           (layout.length ? 'Aufteilung laut 3D-Vorschau:\n' + layout.map((t) => '- ' + t).join('\n') + '\n' : '') +
@@ -2631,6 +2731,15 @@
 {% endjavascript %}
 
 {% stylesheet %}
+  .lc-cfg__ap { margin-top: 18px; }
+  .lc-cfg__apsrc { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 14px 16px; border: 1px solid #e4dccf; border-radius: 4px; background: #faf7f2; font-size: 14px; }
+  .lc-cfg__apsrc:empty { display: none; }
+  .lc-cfg__apsrc strong { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8a6a3a; }
+  .lc-cfg__apsrc label { display: block; cursor: pointer; line-height: 1.45; }
+  .lc-cfg__apsrc input { margin: 0 8px 0 0; vertical-align: -1px; }
+  .lc-cfg #lck { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+  .lc-cfg #lck-prod button:not([data-k="ku"]) { display: none !important; }
+  .lc-cfg #lck > .mod, .lc-cfg #lck .bar, .lc-cfg #lck-f, .lc-cfg #lck-bb, .lc-cfg #lck-gal, .lc-cfg #lck > .usp, .lc-cfg #lck > p, .lc-cfg #lck > .hint { display: none !important; }
   .lc-cfg__intro { text-align: center; max-width: 720px; margin: -10px auto 24px; color: #6f675c; font-size: 15px; line-height: 1.6; }
   .lc-cfg { display: block; background: #fff; border: 1px solid #e4dccf; border-top: 2px solid #b8955a; border-radius: 4px; padding: 28px clamp(14px, 3.5vw, 40px) 22px; max-width: 1160px; margin: 0 auto; }
   .lc-cfg__progress { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 24px; }
