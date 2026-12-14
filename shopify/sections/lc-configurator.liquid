@@ -2409,6 +2409,8 @@
             : this.project() === 'terrasse' ? 'Vereinfachte Darstellung Ihrer Außenfläche im echten Plattenformat – die Form ist aus Ihrer m²-Angabe angenommen. Form und Aufteilung stimmen wir nach Ihrer Anfrage mit Ihnen ab.' + tail
             : 'Vereinfachte Darstellung Ihrer Fläche im echten Fliesenformat – die Raumform ist aus Ihrer m²-Angabe angenommen. Grundriss und Aufteilung stimmen wir nach Ihrer Anfrage mit Ihnen ab.' + tail;
         }
+        // Küche & Terrasse: nur Fläche, keine Sanitärobjekte – Bad-Werkzeuge ausblenden
+        this.room3d.box.classList.toggle("is-area", !this.isBath());
         if (show) this.room3d.set(this.scene3d());
       }
       labels(prefix) {
@@ -2935,6 +2937,7 @@
   .lc-cfg__live small { font-weight: 400; color: #8a6a3a; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; }
   .lc-cfg__table--sv td:last-child { white-space: nowrap; }
   .lc-cfg__3d { margin: 0 0 22px; border: 1px solid #e4dccf; background: #f3efe8; }
+  .lc-cfg__3d.is-area [data-3d-cards], .lc-cfg__3d.is-area [data-3d-zones], .lc-cfg__3d.is-area [data-3d-move], .lc-cfg__3d.is-area [data-3d-auto], .lc-cfg__3d.is-area [data-3d-extra], .lc-cfg__3d.is-area [data-3d-walls], .lc-cfg__3d.is-area [data-3d-snap] { display: none !important; }
   .lc-cfg__3d[hidden] { display: none; }
   .lc-cfg__3d-stage { position: relative; height: clamp(280px, 42vw, 440px); touch-action: pan-y; cursor: grab; }
   .lc-cfg__3d-stage:active { cursor: grabbing; }
