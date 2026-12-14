@@ -355,7 +355,7 @@
           this.box.classList.toggle('is-2d', this.mode === '2d');
           if (this.persp) this.camera = this.mode === '2d' ? this.ortho : this.persp;
           this.hint.hidden = false;
-          this.hint.textContent = this.mode === '2d' ? 'Grundriss von oben · Objekte ziehen zum Verschieben' : 'Ziehen zum Drehen';
+          this.hint.textContent = this.mode === '2d' ? (this.size && this.size.plain ? 'Grundriss von oben' : 'Grundriss von oben · Objekte ziehen zum Verschieben') : 'Ziehen zum Drehen';
           this.render();
         });
         this.extra = { door: true, window: false };
@@ -699,9 +699,11 @@
           g.add(gr);
         }
         this.wallTex = this.texture(s.wall || s.floor);
+        // Küche & Terrasse: keine Objekte zum Verschieben – kurzer Hinweis
+        if (s.plain) this.hint.textContent = this.mode === '2d' ? 'Grundriss von oben' : 'Ziehen zum Drehen';
         this.items = [];
         let backUsed = 0;
-        const items = (s.items || []).concat(s.h ? ['door', 'window'].filter((k) => this.extra[k]).map((key) => ({ key })) : []);
+        const items = (s.items || []).concat(s.h && !s.plain ? ['door', 'window'].filter((k) => this.extra[k]).map((key) => ({ key })) : []);
         items.sort((a, b) => (b.key === 'shower') - (a.key === 'shower')).forEach((it) => {
           const o = this.makeItem(it, s);
           if (!o) return;
@@ -1471,7 +1473,7 @@
         if (this.onLayout) this.onLayout();
       }
       // ---------- Wandfliesen: Modus je Wand, Duschbereich immer raumhoch ----------
-      modeOf(wall) { return this.wallMode[wall] || this.size.wallMode || 'full'; }
+      modeOf(wall) { return this.size.plain ? 'none' : this.wallMode[wall] || this.size.wallMode || 'full'; }
       // Weltachse (x bzw. z) -> Abstand ab linker Ecke vom Raum aus gesehen
       axisToH(wall, a) { const len = this.wallLen(wall); return wall === 'back' || wall === 'right' ? a : len - a; }
       // Duschbereiche je Wand als [von, bis] ab linker Ecke: eigene Wand und – bei Duschen in der Ecke – die Nachbarwand
@@ -1636,7 +1638,7 @@
       // ---------- Planungs-Check ----------
       checks() {
         const out = [], s = this.size;
-        if (!s || !this.joints || !this.room) return out;
+        if (!s || s.plain || !this.joints || !this.room) return out;
         this.room.updateMatrixWorld(true);
         const mm = (v) => Math.round(v * 1000);
         if (s.h) ['back', 'right', 'front', 'left'].forEach((w) => {
@@ -2445,7 +2447,7 @@
         const a = this.areas().floor;
         const terr = this.project() === 'terrasse';
         const l = Math.sqrt(a * (terr ? 1.6 : 1.4));
-        return { l, b: a / l, h: terr ? 0 : 2.6, wallH: 0, floor, wall: null, items: [], ground: terr };
+        return { l, b: a / l, h: terr ? 0 : 2.6, wallH: 0, floor, wall: null, items: [], ground: terr, plain: true };
       }
       // Sanitärobjekte für die 3D-Ansicht aus Ausstattung und gewählten Produkten.
       // Solange die Ausstattung noch nicht gewählt wurde (oder bei "Bad neu fliesen"), zeigen wir ein Standardbad.
@@ -2772,7 +2774,7 @@
   .lc-cfg h4 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin: 22px 0 10px; color: #8a6a3a; font-family: inherit; font-weight: 600; }
   .lc-cfg__sub { color: #6f675c; font-size: 14px; margin: -8px 0 14px; }
   .lc-cfg__projects { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 12px; }
-  @media (max-width: 989px) { .lc-cfg__projects { grid-template-columns: 1fr 1fr; } .lc-cfg__project--hero { grid-column: 1 / -1; } }
+  @media (max-width: 989px) { .lc-cfg__projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lc-cfg__project--hero { grid-column: 1 / -1; } }
   .lc-cfg__project { position: relative; cursor: pointer; }
   .lc-cfg__project input { position: absolute; opacity: 0; pointer-events: none; }
   .lc-cfg__project > span { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 220px; padding: 16px; border-radius: 4px; overflow: hidden; color: #fff; background: #222; border: 2px solid transparent; transition: border-color .2s; }
