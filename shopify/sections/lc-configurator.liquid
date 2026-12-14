@@ -253,6 +253,27 @@
     </lc-configurator>
   </div>
 </section>
+<script>
+  /* Schwebende Knöpfe (Musik, WhatsApp) über die Weiter/Zurück-Leiste des Planers anheben, solange diese unten am Bildschirm steht */
+  (function () {
+    var root = document.documentElement, tick = false;
+    function check() {
+      tick = false;
+      var nav = document.querySelector('lc-configurator .lc-cfg__nav'), on = false;
+      if (nav && nav.offsetParent) {
+        var r = nav.getBoundingClientRect(), vh = window.innerHeight;
+        on = r.top < vh && r.bottom > vh - 140;
+        if (on) root.style.setProperty('--lc-cfg-lift', Math.round(r.height + 8) + 'px');
+      }
+      root.classList.toggle('lc-cfg-nav-up', on);
+    }
+    function req() { if (!tick) { tick = true; requestAnimationFrame(check); } }
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    document.addEventListener('click', function () { setTimeout(req, 50); }, true);
+    req();
+  })();
+</script>
 
 {% javascript %}
   if (!customElements.get('lc-configurator')) {
