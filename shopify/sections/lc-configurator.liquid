@@ -187,6 +187,7 @@
         </div>
         <div class="lc-cfg__ap" data-ap-box hidden>
           <div class="lc-cfg__apsrc" data-ap-src></div>
+          <p class="lc-cfg__apwarn" data-ap-warn hidden></p>
           <div id="lck-root" data-ap-root><p class="lc-cfg__sub">Arbeitsplatten-Konfigurator wird geladen …</p></div>
         </div>
       </div>
@@ -466,7 +467,7 @@
           this.ray.params.Line.threshold = 0.02;
           this.bindPointer(r.domElement);
           new ResizeObserver(() => this.render()).observe(this.stage);
-          this.hint.textContent = 'Ziehen zum Drehen · Objekte mit der Maus verschieben';
+          this.hint.textContent = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'Ziehen zum Drehen · Objekte antippen und ziehen zum Verschieben' : 'Ziehen zum Drehen · Objekte mit der Maus verschieben';
         }).catch(() => {
           this.hint.textContent = '3D-Vorschau ist in diesem Browser leider nicht verfügbar.';
           throw new Error('3d');
@@ -2057,6 +2058,7 @@
           this.update();
         });
         this.addEventListener('input', () => this.update());
+        this.$('[data-ap-root]').addEventListener('click', () => setTimeout(() => this.apWarn(), 60));
         this.next.addEventListener('click', () => this.go(this.idx + 1));
         this.back.addEventListener('click', () => this.go(this.idx - 1));
         this.$('[data-progress]').addEventListener('click', (e) => {
@@ -2365,6 +2367,40 @@
           if (m) m.click();
         }
       }
+      // Arbeitsplatte aus der Bodenfliese: Hinweis, wenn die Platte größer ist als die Fliese und deshalb Fugen bekommt.
+      // Fugen je Richtung = Stücke - 1; die Fliese wird so gedreht, dass es möglichst wenige Fugen gibt.
+      apWarn() {
+        const el = this.$('[data-ap-warn]');
+        if (!el) return;
+        const b = this.sel.boden;
+        const src = b ? ((this.$('input[name="lc-ap-src"]:checked') || {}).value || 'boden') : 'lck';
+        let msg = '';
+        if (this.apOn() && b && src === 'boden' && window.LCK_S) {
+          const v = this.variant(b), re = /(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/i;
+          const m = String(v.t).match(re) || String(b.p.t).match(re);
+          const n = (id) => { const x = parseFloat(((document.getElementById(id) || {}).value || '').replace(',', '.')); return isNaN(x) ? 0 : x; };
+          const A = n('lck-ka'), B = n('lck-kb'), T = n('lck-kt'), f = window.LCK_S.form;
+          if (m && A > 0 && T > 0) {
+            const a = parseFloat(m[1].replace(',', '.')) * 10, c = parseFloat(m[2].replace(',', '.')) * 10;
+            const pcs = [A];
+            if ((f === 'l' || f === 'u') && B > T) pcs.push(B - T);
+            if (f === 'u' && B > T) pcs.push(B - T);
+            const cnt = (lo, sh) => [pcs.reduce((x, L) => x + Math.ceil(L / lo - 0.001) - 1, 0), pcs.length * (Math.ceil(T / sh - 0.001) - 1)];
+            const p1 = cnt(Math.max(a, c), Math.min(a, c)), p2 = cnt(Math.min(a, c), Math.max(a, c));
+            const [nL, nT] = p1[0] + p1[1] <= p2[0] + p2[1] ? p1 : p2;
+            if (nL > 0 || nT > 0) {
+              const cm = (x) => NUM.format(Math.round(x) / 10);
+              const fu = (k) => k + (k === 1 ? ' Fuge' : ' Fugen');
+              msg = '<strong>Hinweis zu Fugen:</strong> Ihre Fliese misst ' + cm(Math.min(a, c)) + ' × ' + cm(Math.max(a, c)) + ' cm, die Arbeitsplatte ist größer (' +
+                pcs.map((L) => cm(L) + ' × ' + cm(T)).join(' + ') + ' cm). Sie wird daher aus mehreren Fliesenstücken gefertigt – mit ca. ' +
+                [nL ? fu(nL) + ' quer zur Platte' : '', nT ? fu(nT) + ' längs' : ''].filter(Boolean).join(' und ') + '. ' +
+                'Fugenlos geht es nur mit einem Format, das mindestens so groß ist wie jedes Plattenstück, oder mit einem Dekor aus dem Arbeitsplatten-Sortiment unten.';
+            }
+          }
+        }
+        el.innerHTML = msg;
+        el.hidden = !msg;
+      }
       apHtml(r) {
         if (!r) return '';
         const ok = !(r.err && r.err.length) && r.total > 0;
@@ -2430,6 +2466,7 @@
         else this.next.textContent = 'Weiter';
         this.renderSlots();
         this.sync3d();
+        this.apWarn();
       }
       sync3d() {
         if (!this.room3d) return;
@@ -2802,6 +2839,7 @@
   .lc-cfg__ap { margin-top: 18px; }
   .lc-cfg__apsrc { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 14px 16px; border: 1px solid #e4dccf; border-radius: 4px; background: #faf7f2; font-size: 14px; }
   .lc-cfg__apsrc:empty { display: none; }
+  .lc-cfg__apwarn { margin: 0 0 14px; padding: 12px 16px; border-left: 3px solid #b8862b; border-radius: 4px; background: #fbf3e4; font-size: 14px; line-height: 1.5; color: #3d3427; }
   .lc-cfg__apsrc strong { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8a6a3a; }
   .lc-cfg__apsrc label { display: block; cursor: pointer; line-height: 1.45; }
   .lc-cfg__apsrc input { margin: 0 8px 0 0; vertical-align: -1px; }
