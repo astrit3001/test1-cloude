@@ -96,7 +96,7 @@
             <button type="button" class="lc-cfg__3d-mode" data-3d-print>Pläne drucken</button>
           </div>
           <ul class="lc-cfg__3d-check" data-3d-check></ul>
-          <p class="lc-cfg__3d-note">Dusche, WC, Waschtisch & Co. lassen sich frei im Raum verschieben (nahe der Wand rasten sie ein) – Maße und Aufteilung werden mit Ihrer Anfrage übermittelt. Vereinfachte Darstellung nach Ihren Maßen und im echten Fliesenformat, Sanitärobjekte symbolisch. Farbe und Struktur können je nach Bildschirm abweichen – Muster sehen Sie in unserer Ausstellung.</p>
+          <p class="lc-cfg__3d-note" data-3d-note>Dusche, WC, Waschtisch & Co. lassen sich frei im Raum verschieben (nahe der Wand rasten sie ein) – Maße und Aufteilung werden mit Ihrer Anfrage übermittelt. Vereinfachte Darstellung nach Ihren Maßen und im echten Fliesenformat, Sanitärobjekte symbolisch. Farbe und Struktur können je nach Bildschirm abweichen – Muster sehen Sie in unserer Ausstellung.</p>
         </div>
       {%- endif -%}
 
@@ -2400,6 +2400,15 @@
         if (!this.room3d) return;
         const show = !!this.project() && this.flow[this.idx] !== 'projekt' && this.areas().floor > 0;
         this.room3d.box.hidden = !show;
+        // Hinweistext unter dem Raumplaner passend zum Projekt (Bad: Sanitärobjekte, sonst Fläche)
+        const nt = this.$('[data-3d-note]');
+        if (nt) {
+          if (!nt.dataset.bath) nt.dataset.bath = nt.textContent;
+          const tail = ' Farbe und Struktur können je nach Bildschirm abweichen – Muster sehen Sie in unserer Ausstellung.';
+          nt.textContent = this.isBath() ? nt.dataset.bath
+            : this.project() === 'terrasse' ? 'Vereinfachte Darstellung Ihrer Außenfläche im echten Plattenformat – die Form ist aus Ihrer m²-Angabe angenommen. Form und Aufteilung stimmen wir nach Ihrer Anfrage mit Ihnen ab.' + tail
+            : 'Vereinfachte Darstellung Ihrer Fläche im echten Fliesenformat – die Raumform ist aus Ihrer m²-Angabe angenommen. Grundriss und Aufteilung stimmen wir nach Ihrer Anfrage mit Ihnen ab.' + tail;
+        }
         if (show) this.room3d.set(this.scene3d());
       }
       labels(prefix) {
