@@ -496,6 +496,10 @@
         this.classList.add(this.gl ? 'is-gl' : 'is-flat');
         this.setFilter('all');
         this.bind();
+        // Direktlink auf eine Rubrik: /pages/showroom?rubrik=treppen (oder #treppen)
+        const rq = String(new URLSearchParams(location.search).get('rubrik') || location.hash.slice(1) || '').toLowerCase().replace(/[^a-z-]/g, '');
+        const rc = rq && rq !== 'all' && this.querySelector('[data-filter="' + rq + '"]');
+        if (rc) { rc.click(); setTimeout(() => this.sec.scrollIntoView({ block: 'start' }), 350); }
         this.ro = new ResizeObserver(() => { this.measure(); this.kick(); if (!this.$('[data-zoom]').hidden) this.place(); });
         this.ro.observe(this);
         this.io = new IntersectionObserver(([e]) => {
