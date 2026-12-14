@@ -572,7 +572,7 @@
       // Ohne Motive: jede Platte ein anderer Ausschnitt des Fliesenbilds, zufällig gespiegelt, leicht variiert.
       // Raster = Fliese + 2-mm-Fuge, daher stimmen Fugenbild, Maße und Pläne weiterhin exakt.
       texture(t) {
-        const id = t ? t.url + '|' + (t.motifs || []).join(',') + '|' + t.w + '|' + t.h + (t.outdoor ? '|o' : '') : 'none';
+        const id = t ? t.url + '|' + (t.motifs || []).join(',') + '|' + t.w + '|' + t.h + (t.outdoor ? '|o' : '') + (t.flat ? '|f' + t.rgb : '') : 'none';
         if (this.tex[id]) return this.tex[id];
         const T = this.T;
         const tw = t ? Math.max(t.w, t.h) : 60, th = t ? Math.min(t.w, t.h) : 60;
@@ -616,6 +616,15 @@
               ctx.scale(rot ? -1 : 1, rot ? -1 : 1);
               ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, W, H);
               ctx.restore();
+            }
+          } else if (t && t.flat) {
+            // Einfarbig in der Farbe laut Farbname der Variante, je Platte leicht variiert (kein Foto nötig)
+            const c = t.rgb;
+            lum = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255;
+            for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+              const f = 1 + (rnd() - 0.5) * 0.06;
+              ctx.fillStyle = 'rgb(' + Math.min(255, Math.round(c[0] * f)) + ',' + Math.min(255, Math.round(c[1] * f)) + ',' + Math.min(255, Math.round(c[2] * f)) + ')';
+              ctx.fillRect(i * W, j * H, W, H);
             }
           } else if (img) {
             // Mittlere Helligkeit des Fliesenbilds: helle Fliese -> dunklere Fuge und umgekehrt
@@ -1374,7 +1383,7 @@
           });
         };
         draw(null);
-        const urls = t.motifs && t.motifs.length ? t.motifs : t.url ? [t.url] : [];
+        const urls = t.motifs && t.motifs.length ? t.motifs : t.url && !t.flat ? [t.url] : [];
         if (urls.length) {
           Promise.all(urls.map((u) => new Promise((ok, fail) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = fail; im.src = u.indexOf('//') === 0 ? 'https:' + u : u; })))
             .then((imgs) => { draw(imgs); tex.needsUpdate = true; this.render(); }, () => {});
@@ -2448,6 +2457,23 @@
         const v = this.variant(sel);
         const m = String(v.t).match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/) || String(sel.p.t).match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/);
         const w = m ? parseFloat(m[1].replace(',', '.')) : 60, h = m ? parseFloat(m[2].replace(',', '.')) : 60;
+        // Produkte nur mit Raumfotos (Tag planer-ohne-textur): einfarbige Fläche statt Foto.
+        // Farbe ungefähr nach dem Farbnamen der Variante (erster Treffer zählt); unbekannt -> neutrales Hellgrau-Beige.
+        if (sel.p.nt) {
+          const name = String(v.t).split(' / ')[0].toLowerCase();
+          const map = [
+            [/dark diamond|antracite|carbone|ebanite|basalto|nero|\bdark\b|ombra/, [66, 63, 60]],
+            [/marsala|rosso/, [122, 58, 50]], [/terracotta|cotto/, [176, 104, 74]], [/sughero|whisky|castano|bruno/, [128, 90, 62]],
+            [/argilla|clay|chamotte/, [182, 146, 116]], [/earth/, [124, 100, 80]], [/taupe|fume/, [142, 128, 114]],
+            [/miele|dorato|malto|bamboo/, [186, 150, 104]], [/cappuccino|marna|baia/, [176, 154, 126]],
+            [/selva|bosco|verde|green|lichene|fronde|menta/, [118, 128, 100]], [/acquario|oceano|cielo|blu|laguna|oltremare|sorgente/, [124, 150, 168]],
+            [/grey|grigio|silver|cenere|malta|fossil|mica|libra|greige|gemma/, [170, 167, 161]],
+            [/beige|sabbia|sand|arena|deserto|creta/, [208, 194, 170]], [/avorio|ivory|crema|bisque|limy|flora/, [228, 219, 200]],
+            [/calacatta|bianco|white|pure|talco|calce|caolino|luce|light|spuma|travertino|taj-mahal|nube/, [236, 233, 226]]
+          ];
+          const hit = map.find((e) => e[0].test(name));
+          return { url: '', motifs: [], w, h, flat: true, rgb: hit ? hit[1] : [205, 200, 192], gloss: /poliert|glänzend|lappato/i.test(v.t + ' ' + sel.p.t) };
+        }
         const url = [v.tx, sel.p.tx, sel.p.img].find((x) => typeof x === 'string' && x) || '';
         const ok = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []);
         const motifs = ok(v.mt).length ? ok(v.mt) : ok(sel.p.mt);

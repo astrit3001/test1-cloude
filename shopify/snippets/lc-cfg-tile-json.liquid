@@ -2,6 +2,8 @@
   Eine Fliese als JSON für den Projekt-Konfigurator.
   "mt" = echte Plattenmotive aus dem Metafeld custom.textur_3d (Liste von Bildern, an der Variante oder am Produkt).
          Die 3D-Vorschau verteilt sie zufällig auf die Platten.
+  "nt" = Produkt-Tag "planer-ohne-textur": nur Raumfotos vorhanden – die 3D-Vorschau zeigt eine einfarbige Fläche
+         statt des Fotos, Farbe ungefähr nach dem Farbnamen der Variante (siehe tile3d in lc-configurator).
   "tx" = Ersatzbild, wenn keine Motive gepflegt sind:
          1. Variantenbild (außer Raumfoto)
          2. erstes Produktbild mit "farbe" im Dateinamen
@@ -24,7 +26,7 @@
     assign tx = p.images[1] | image_url: width: 1024
   endif
 -%}
-{"id":{{ p.id }},"c":{{ c | json }},"t":{{ p.title | json }},"v":{{ p.vendor | json }},"u":{{ p.url | json }},"img":{{ p.featured_image | image_url: width: 400 | json }},"tx":{% if tx != '' %}{{ tx | json }}{% else %}null{% endif %},"mt":{{ mt | split: '|' | json }},"vs":[
+{"id":{{ p.id }},"c":{{ c | json }},"t":{{ p.title | json }},"v":{{ p.vendor | json }},"u":{{ p.url | json }},"img":{{ p.featured_image | image_url: width: 400 | json }},"tx":{% if tx != '' %}{{ tx | json }}{% else %}null{% endif %},"mt":{{ mt | split: '|' | json }}{% if p.tags contains 'planer-ohne-textur' %},"nt":true{% endif %},"vs":[
   {%- for v in p.variants limit: 30 -%}
     {%- liquid
       assign vmt = ''
