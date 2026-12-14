@@ -638,7 +638,9 @@
               ctx.fillRect(i * W, j * H, W, H);
             }
           }
-          ctx.fillStyle = outd ? (lum > 0.35 ? 'rgba(105,99,91,.9)' : 'rgba(160,156,150,.9)') : lum > 0.62 ? 'rgba(150,143,133,.85)' : lum > 0.35 ? 'rgba(222,218,210,.9)' : 'rgba(120,116,110,.9)';
+          // Innen: Fuge immer ca. 30 % heller bzw. dunkler als die Fliese, damit das Fugenbild bei jeder Helligkeit sichtbar bleibt
+          const gv = Math.round(255 * Math.max(0, Math.min(1, lum > 0.5 ? Math.min(0.57, lum - 0.3) : lum + 0.3)));
+          ctx.fillStyle = outd ? (lum > 0.35 ? 'rgba(105,99,91,.9)' : 'rgba(160,156,150,.9)') : 'rgba(' + Math.min(255, gv + 4) + ',' + gv + ',' + Math.max(0, gv - 6) + ',.9)';
           for (let i = 0; i < cols; i++) ctx.fillRect(i * W, 0, grout, cv.height);
           for (let j = 0; j < rows; j++) ctx.fillRect(0, j * H, cv.width, grout);
         };
