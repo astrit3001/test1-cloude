@@ -253,6 +253,76 @@
             "projekt": "wohnen",
             "plan_label": ""
           }
+        },
+        "treppe_13": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-energieker-massive.jpg",
+            "text": "Herstelleraufnahme von Energieker: Wand in Massive Oxidatio 120 × 280 cm, Treppe in grauer Massive-Optik, Boden in Massive Snow 120 × 120 cm. Wir fertigen Stufen auch aus Ihrer eigenen Fliese: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene.",
+            "link": "/products/lc-energieker-massive-formteile",
+            "kicker": "Energieker · Raumbild",
+            "title": "Geflieste Treppe – Massive",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "treppe_14": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-energieker-navona.jpg",
+            "text": "Herstelleraufnahme von Energieker: Boden in Navona Soft Candido 120 × 120 cm, Theke in Navona Vein Niveo, dunkle freitragende Stufen. Wir fertigen Stufen auch aus Ihrer eigenen Fliese: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene.",
+            "link": "/products/lc-energieker-navona-soft-formteile",
+            "kicker": "Energieker · Raumbild",
+            "title": "Freitragende Stufen – Navona",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "treppe_15": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-energieker-keiro.jpg",
+            "text": "Herstelleraufnahme von Energieker: Keiro Shell 120 × 280 cm an Wand und Boden, zwei Stufen zum Podest. Wir fertigen Stufen auch aus Ihrer eigenen Fliese: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene.",
+            "link": "/products/energieker-keiro-feinsteinzeugfliesen",
+            "kicker": "Energieker · Raumbild",
+            "title": "Stufen zum Podest – Keiro",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "treppe_16": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-vitacer-carriere.jpg",
+            "text": "Herstelleraufnahme von Vitacer: Terrasse und Außentreppe in Carriere. Für außen fertigen wir Stufen aus 20-mm-Terrassenplatten: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt – das Plattenbild läuft ohne Metallschiene über die Kante.",
+            "link": "/products/vitacer-solid20-carriere-terrassenplatte-20-mm-preis-pro-m",
+            "kicker": "Vitacer · Raumbild",
+            "title": "Außentreppe – Carriere",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "treppe_17": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-vitacer-sonder.jpg",
+            "text": "Herstelleraufnahme von Vitacer: Terrasse mit Stufen in Sonder. Für außen fertigen wir Stufen aus 20-mm-Terrassenplatten: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt – das Plattenbild läuft ohne Metallschiene über die Kante.",
+            "link": "/products/vitacer-solid20-sonder-terrassenplatte-20-mm-preis-pro-m",
+            "kicker": "Vitacer · Raumbild",
+            "title": "Terrassenstufen – Sonder",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
         }
       },
       "block_order": [
@@ -274,6 +344,11 @@
         "treppe_10",
         "treppe_11",
         "treppe_12",
+        "treppe_13",
+        "treppe_14",
+        "treppe_15",
+        "treppe_16",
+        "treppe_17",
         "lc_pkt_lily_rist",
         "lc_pkt_lily_corr"
       ],
