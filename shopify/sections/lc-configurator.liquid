@@ -572,7 +572,7 @@
       // Ohne Motive: jede Platte ein anderer Ausschnitt des Fliesenbilds, zufällig gespiegelt, leicht variiert.
       // Raster = Fliese + 2-mm-Fuge, daher stimmen Fugenbild, Maße und Pläne weiterhin exakt.
       texture(t) {
-        const id = t ? t.url + '|' + (t.motifs || []).join(',') + '|' + t.w + '|' + t.h : 'none';
+        const id = t ? t.url + '|' + (t.motifs || []).join(',') + '|' + t.w + '|' + t.h + (t.outdoor ? '|o' : '') : 'none';
         if (this.tex[id]) return this.tex[id];
         const T = this.T;
         const tw = t ? Math.max(t.w, t.h) : 60, th = t ? Math.min(t.w, t.h) : 60;
@@ -583,7 +583,8 @@
         const cv = document.createElement('canvas');
         cv.width = W * cols; cv.height = H * rows;
         const ctx = cv.getContext('2d');
-        const grout = Math.max(1.5, GROUT * px);
+        // Terrasse: breitere, kontrastreiche Fuge (Außenplatten werden mit ca. 5 mm Fuge verlegt)
+        const outd = !!(t && t.outdoor), grout = outd ? Math.max(3, 0.5 * px) : Math.max(1.5, GROUT * px);
         const draw = (img, motifs) => {
           // fester Zufall je Fliese, damit die Wand bei jedem Neuaufbau gleich aussieht
           let seed = 7;
@@ -637,7 +638,7 @@
               ctx.fillRect(i * W, j * H, W, H);
             }
           }
-          ctx.fillStyle = lum > 0.62 ? 'rgba(150,143,133,.85)' : lum > 0.35 ? 'rgba(222,218,210,.9)' : 'rgba(120,116,110,.9)';
+          ctx.fillStyle = outd ? (lum > 0.35 ? 'rgba(105,99,91,.9)' : 'rgba(160,156,150,.9)') : lum > 0.62 ? 'rgba(150,143,133,.85)' : lum > 0.35 ? 'rgba(222,218,210,.9)' : 'rgba(120,116,110,.9)';
           for (let i = 0; i < cols; i++) ctx.fillRect(i * W, 0, grout, cv.height);
           for (let j = 0; j < rows; j++) ctx.fillRect(0, j * H, cv.width, grout);
         };
@@ -708,13 +709,13 @@
         });
         if (s.h) g.add(this.walls2d);
         const paint = new T.MeshStandardMaterial({ color: 0xf2efea, roughness: 0.95 });
-        const ft = this.texture(s.floor);
+        const ft = this.texture(s.ground && s.floor ? Object.assign({}, s.floor, { outdoor: true }) : s.floor);
         const floor = this.tiledPlane(s.l, s.b, ft, tileStart(s.l, ft.pw), tileStart(s.b, ft.ph));
         floor.rotation.x = -Math.PI / 2;
         floor.position.set(s.l / 2, 0, s.b / 2);
         g.add(floor);
         if (s.ground) {
-          const gr = new T.Mesh(new T.PlaneGeometry(s.l * 4, s.b * 4), new T.MeshStandardMaterial({ color: 0x9aa97f, roughness: 1 }));
+          const gr = new T.Mesh(new T.PlaneGeometry(s.l + 2.4, s.b + 2.4), new T.MeshStandardMaterial({ color: 0x9aa97f, roughness: 1 }));
           gr.rotation.x = -Math.PI / 2;
           gr.position.set(s.l / 2, -0.02, s.b / 2);
           g.add(gr);
