@@ -211,6 +211,48 @@
             "x1": 62,
             "y1": 62
           }
+        },
+        "treppe_10": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-navarti-ura-hook.jpg",
+            "text": "Herstelleraufnahme von Navarti: Wand in Ura Beige 120 × 280 cm, Boden und Podeststufen in Hook Almond 120 × 120 cm. Wir fertigen Stufen auch aus Ihrer eigenen Fliese: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene.",
+            "link": "/products/lc-navarti-hook-formteile",
+            "kicker": "Navarti · Raumbild",
+            "title": "Podeststufen – Ura & Hook",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "treppe_11": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-navarti-nature-gris.jpg",
+            "text": "Herstelleraufnahme von Navarti: Boden in Nature Gris, Stufen im Bild in Holzoptik. Wir fertigen Stufen auch aus Ihrer eigenen Fliese: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene.",
+            "link": "/products/lc-navarti-nature-formteile",
+            "kicker": "Navarti · Raumbild",
+            "title": "Treppe im Wohnraum – Nature Gris",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
+        },
+        "treppe_12": {
+          "type": "look",
+          "settings": {
+            "label": "Treppen",
+            "image_url": "https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lc-treppe-navarti-mylos.jpg",
+            "text": "Herstelleraufnahme von Navarti: Wand in Mylos 120 × 280 cm, freitragende Stufen in Holzoptik. Wir fertigen Stufen auch aus Ihrer eigenen Fliese: Tritt- und Setzstufe werden auf Gehrung (45°) geschnitten und verklebt. So läuft das Fliesenbild sauber über die Kante – ohne sichtbare Schnittkante und ohne Metallschiene.",
+            "link": "/products/lc-navarti-mylos-formteile",
+            "kicker": "Navarti · Raumbild",
+            "title": "Freitragende Treppe – Mylos",
+            "word": "Treppe",
+            "projekt": "wohnen",
+            "plan_label": ""
+          }
         }
       },
       "block_order": [
@@ -229,6 +271,9 @@
         "treppe_7",
         "treppe_8",
         "treppe_9",
+        "treppe_10",
+        "treppe_11",
+        "treppe_12",
         "lc_pkt_lily_rist",
         "lc_pkt_lily_corr"
       ],
