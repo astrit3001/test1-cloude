@@ -26,7 +26,7 @@
     assign tx = p.images[1] | image_url: width: 1024
   endif
 -%}
-{"id":{{ p.id }},"c":{{ c | json }},"t":{{ p.title | json }},"v":{{ p.vendor | json }},"u":{{ p.url | json }},"img":{{ p.featured_image | image_url: width: 400 | json }},"tx":{% if tx != '' %}{{ tx | json }}{% else %}null{% endif %},"mt":{{ mt | split: '|' | json }}{% if p.tags contains 'planer-ohne-textur' %},"nt":true{% endif %},"vs":[
+{"id":{{ p.id }},"c":{{ c | json }},"t":{{ p.title | json }},"v":{{ p.vendor | json }},"u":{{ p.url | json }},"img":{% if p.featured_image %}{{ p.featured_image | image_url: width: 400 | json }}{% else %}null{% endif %},"tx":{% if tx != '' %}{{ tx | json }}{% else %}null{% endif %},"mt":{{ mt | split: '|' | json }}{% if p.tags contains 'planer-ohne-textur' %},"nt":true{% endif %},"vs":[
   {%- for v in p.variants limit: 30 -%}
     {%- liquid
       assign vmt = ''

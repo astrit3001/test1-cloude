@@ -2452,27 +2452,32 @@
         const g = this.opts.find((x) => x.name.indexOf(prefix) === 0);
         return g ? (this.choice[g.name] || []).map((id) => (g.items.find((i) => i.id === id) || {}).label || '') : [];
       }
+      // Ungefähre Fliesenfarbe aus dem Farbnamen der Variante (erster Treffer zählt); unbekannt -> neutrales Hellgrau-Beige
+      flatRgb(name) {
+        const map = [
+          [/dark diamond|antracite|carbone|ebanite|basalto|nero|\bdark\b|ombra/, [66, 63, 60]],
+          [/marsala|rosso/, [122, 58, 50]], [/terracotta|cotto/, [176, 104, 74]], [/sughero|whisky|castano|bruno/, [128, 90, 62]],
+          [/argilla|clay|chamotte/, [182, 146, 116]], [/earth/, [124, 100, 80]], [/taupe|fume/, [142, 128, 114]],
+          [/miele|dorato|malto|bamboo/, [186, 150, 104]], [/cappuccino|marna|baia/, [176, 154, 126]],
+          [/selva|bosco|verde|green|lichene|fronde|menta/, [118, 128, 100]], [/acquario|oceano|cielo|blu|laguna|oltremare|sorgente/, [124, 150, 168]],
+          [/grey|grigio|silver|cenere|malta|fossil|mica|libra|greige|gemma/, [170, 167, 161]],
+          [/beige|sabbia|sand|arena|deserto|creta/, [208, 194, 170]], [/avorio|ivory|crema|bisque|limy|flora/, [228, 219, 200]],
+          [/calacatta|bianco|white|pure|talco|calce|caolino|luce|light|spuma|travertino|taj-mahal|nube/, [236, 233, 226]]
+        ];
+        const hit = map.find((e) => e[0].test(String(name).split(' / ')[0].toLowerCase()));
+        return hit ? hit[1] : [205, 200, 192];
+      }
       tile3d(sel) {
         if (!sel) return null;
         const v = this.variant(sel);
         const m = String(v.t).match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/) || String(sel.p.t).match(/(\d+(?:[.,]\d+)?)\s*[×x]\s*(\d+(?:[.,]\d+)?)/);
         const w = m ? parseFloat(m[1].replace(',', '.')) : 60, h = m ? parseFloat(m[2].replace(',', '.')) : 60;
-        // Produkte nur mit Raumfotos (Tag planer-ohne-textur): einfarbige Fläche statt Foto.
+        // Produkte nur mit Raumfotos (Tag planer-ohne-textur) oder ganz ohne Bild: einfarbige Fläche statt Foto.
         // Farbe ungefähr nach dem Farbnamen der Variante (erster Treffer zählt); unbekannt -> neutrales Hellgrau-Beige.
-        if (sel.p.nt) {
+        const has = (x) => (typeof x === 'string' && x) || (Array.isArray(x) && x.some((y) => typeof y === 'string' && y));
+        if (sel.p.nt || ![v.tx, sel.p.tx, sel.p.img, v.mt, sel.p.mt].some(has)) {
           const name = String(v.t).split(' / ')[0].toLowerCase();
-          const map = [
-            [/dark diamond|antracite|carbone|ebanite|basalto|nero|\bdark\b|ombra/, [66, 63, 60]],
-            [/marsala|rosso/, [122, 58, 50]], [/terracotta|cotto/, [176, 104, 74]], [/sughero|whisky|castano|bruno/, [128, 90, 62]],
-            [/argilla|clay|chamotte/, [182, 146, 116]], [/earth/, [124, 100, 80]], [/taupe|fume/, [142, 128, 114]],
-            [/miele|dorato|malto|bamboo/, [186, 150, 104]], [/cappuccino|marna|baia/, [176, 154, 126]],
-            [/selva|bosco|verde|green|lichene|fronde|menta/, [118, 128, 100]], [/acquario|oceano|cielo|blu|laguna|oltremare|sorgente/, [124, 150, 168]],
-            [/grey|grigio|silver|cenere|malta|fossil|mica|libra|greige|gemma/, [170, 167, 161]],
-            [/beige|sabbia|sand|arena|deserto|creta/, [208, 194, 170]], [/avorio|ivory|crema|bisque|limy|flora/, [228, 219, 200]],
-            [/calacatta|bianco|white|pure|talco|calce|caolino|luce|light|spuma|travertino|taj-mahal|nube/, [236, 233, 226]]
-          ];
-          const hit = map.find((e) => e[0].test(name));
-          return { url: '', motifs: [], w, h, flat: true, rgb: hit ? hit[1] : [205, 200, 192], gloss: /poliert|glänzend|lappato/i.test(v.t + ' ' + sel.p.t) };
+          return { url: '', motifs: [], w, h, flat: true, rgb: this.flatRgb(name), gloss: /poliert|glänzend|lappato/i.test(v.t + ' ' + sel.p.t) };
         }
         const url = [v.tx, sel.p.tx, sel.p.img].find((x) => typeof x === 'string' && x) || '';
         const ok = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []);
@@ -2601,7 +2606,7 @@
           }
           const v = this.variant(sel);
           const opts = sel.p.vs.map((vv) => '<option value="' + vv.id + '"' + (vv.id === v.id ? ' selected' : '') + '>' + esc(vv.t) + ' – ' + EUR2.format(vv.p / 100) + (vv.a ? '/m²' : '/Stk') + '</option>').join('');
-          return '<div class="lc-cfg__slot is-filled' + active + '" data-slot="' + sl + '"><img src="' + sel.p.img + '" alt=""><div><em>' + name[sl] + '</em><strong>' + esc(clean(sel.p.t)) + '</strong>' +
+          return '<div class="lc-cfg__slot is-filled' + active + '" data-slot="' + sl + '">' + (sel.p.img ? '<img src="' + sel.p.img + '" alt="">' : '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:rgb(' + this.flatRgb(v.t) + ')">') + '<div><em>' + name[sl] + '</em><strong>' + esc(clean(sel.p.t)) + '</strong>' +
             (sel.p.vs.length > 1 ? '<select data-variant="' + sl + '">' + opts + '</select>' : '<span>' + EUR2.format(v.p / 100) + (v.a ? '/m²' : '/Stk') + '</span>') +
             '</div><button type="button" class="lc-cfg__x" data-clear="' + sl + '" aria-label="Entfernen">×</button></div>';
         }).join('');
@@ -2640,7 +2645,7 @@
           const min = Math.min.apply(null, p.vs.map((v) => v.p));
           const area = p.vs.some((v) => v.a);
           return '<button type="button" class="lc-cfg__prod' + (chosen.indexOf(p.id) > -1 ? ' is-selected' : '') + '" data-tile="' + p.id + '">' +
-            '<span class="lc-cfg__prod-img">' + (p.img ? '<img loading="lazy" src="' + p.img + '" alt="">' : '') + '</span>' +
+            '<span class="lc-cfg__prod-img"' + (!p.img && p.vs[0] ? ' style="background:rgb(' + this.flatRgb(p.vs[0].t) + ')"' : '') + '>' + (p.img ? '<img loading="lazy" src="' + p.img + '" alt="">' : '') + '</span>' +
             '<span class="lc-cfg__prod-v">' + esc(p.v) + '</span><span class="lc-cfg__prod-t">' + esc(clean(p.t)) + '</span>' +
             '<span class="lc-cfg__prod-p">' + (p.vs.length > 1 ? 'ab ' : '') + EUR2.format(min / 100) + (area ? '/m²' : '/Stk') + '</span></button>';
         }).join('') || '<p class="lc-cfg__sub">Keine Produkte in dieser Kategorie.' + (!this.tiles.length && this.tileErrors.length ? ' (Fliesendaten fehlerhaft: ' + esc(this.tileErrors[0]) + ')' : '') + '</p>';
