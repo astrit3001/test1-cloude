@@ -153,15 +153,18 @@
         {%- if s.title != blank -%}<h2 class="lc-sr__title">{{ s.title }}</h2>{%- endif -%}
       </div>
       {%- if label_n > 1 -%}
+        <div class="lc-sr__filters">
         <div class="lc-sr__chips" role="tablist" aria-label="Rubriken">
           <button type="button" class="lc-sr__chip is-active" data-filter="all" role="tab" aria-selected="true">Alle</button>
           {%- if raeume -%}
-            {%- assign rl = 'bad:Bad|kueche:Küche|essen:Essen|wohnen:Wohnen|treppen:Treppen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade|grosskeramik:Großkeramik nach Maß' | split: '|' -%}
+            {%- assign rl = 'bad:Bad|sanitaer:Sanitär|kueche:Küche|essen:Essen|wohnen:Wohnen|treppen:Treppen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade|grosskeramik:Großkeramik nach Maß' | split: '|' -%}
             {%- for x in rl -%}{%- assign xx = x | split: ':' -%}<button type="button" class="lc-sr__chip" data-filter="{{ xx[0] }}" role="tab" aria-selected="false">{{ xx[1] }}</button>{%- endfor -%}
           {%- endif -%}
           {%- for lb in label_list -%}{%- if raeume -%}{%- break -%}{%- endif -%}
             <button type="button" class="lc-sr__chip" data-filter="{{ lb | handleize }}" role="tab" aria-selected="false">{{ lb }}</button>
           {%- endfor -%}
+        </div>
+        {%- if raeume -%}<div class="lc-sr__chips lc-sr__chips--marke" role="tablist" aria-label="Marken" data-marken><button type="button" class="lc-sr__chip is-active" data-marke="all" role="tab" aria-selected="true">Alle Marken</button></div>{%- endif -%}
         </div>
       {%- endif -%}
     </header>
@@ -476,7 +479,11 @@
             u: '/pages/konfigurator-waschtisch-arbeitsplatte?lck_fliese=' + encodeURIComponent(this.tileName({ title: p[1], vendor: j.v[p[2]] || '' })) + '#lck-root',
             i: F + fn + '?width=500', op: wp[0] + '% ' + wp[1] + '%', l: 'Waschtisch konfigurieren' }] : []);
           if (sl.length) b.dataset.spots = JSON.stringify(sl);
-          if (xxl.has(p[0]) && !xxlOut.has(fn)) b.dataset.also = 'grosskeramik';
+          const al = [];
+          if (xxl.has(p[0]) && !xxlOut.has(fn)) al.push('grosskeramik');
+          // Rubrik „Sanitär“: Bilder mit Waschtisch oder Dusche im Bild oder mit Sanitär-Produktpunkten
+          if (f === 'wt' || f === 'du' || (P[fn] && P[fn].length)) al.push('sanitaer');
+          if (al.length) b.dataset.also = al.join(',');
           const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + fn + '?width=600';
           const sp = document.createElement('span'); sp.textContent = p[1];
           b.append(im, sp); li.appendChild(b); frag.appendChild(li);
@@ -502,7 +509,7 @@
           if (map.has(k)) { map.get(k).groups.push(d.group, ...also); return; }
           let spots = [];
           try { spots = JSON.parse(d.spots || '[]'); } catch (e) { spots = []; }
-          map.set(k, { spots, d, btn: b, groups: [d.group].concat(also), tex: null, ok: 0, fade: 0, img: null, col: [0.16, 0.15, 0.14] });
+          map.set(k, { spots, d, btn: b, groups: [d.group].concat(also), brand: this.brandKey(d.vendor), brandL: this.brandName(d.vendor), tex: null, ok: 0, fade: 0, img: null, col: [0.16, 0.15, 0.14] });
         });
         this.map = map;
         this.all = [...map.values()];
@@ -512,13 +519,19 @@
         this.drift = this.dataset.drift === 'true' && !this.reduce;
         try { this.initGL(); } catch (e) { this.gl = null; }
         this.classList.add(this.gl ? 'is-gl' : 'is-flat');
-        this.querySelectorAll('[data-filter]').forEach((b) => { const g = b.dataset.filter; if (g !== 'all' && !this.all.some((it) => it.groups.includes(g))) b.hidden = true; });
+        this.marke = 'all';
+        this.buildMarken();
+        this.syncChips();
         this.setFilter('all');
         this.bind();
         // Direktlink auf eine Rubrik: /pages/showroom?rubrik=treppen (oder #treppen)
         const rq = String(new URLSearchParams(location.search).get('rubrik') || location.hash.slice(1) || '').toLowerCase().replace(/[^a-z-]/g, '');
         const rc = rq && rq !== 'all' && this.querySelector('[data-filter="' + rq + '"]');
         if (rc) { rc.click(); setTimeout(() => this.sec.scrollIntoView({ block: 'start' }), 350); }
+        // Direktlink auf eine Marke: /pages/showroom?marke=navarti (kombinierbar mit ?rubrik=bad)
+        const mq = String(new URLSearchParams(location.search).get('marke') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+        const mc = mq && mq !== 'all' && this.querySelector('[data-marke="' + mq + '"]');
+        if (mc) { mc.click(); if (!rc) setTimeout(() => this.sec.scrollIntoView({ block: 'start' }), 350); }
         this.ro = new ResizeObserver(() => { this.measure(); this.kick(); if (!this.$('[data-zoom]').hidden) this.place(); });
         this.ro.observe(this);
         this.io = new IntersectionObserver(([e]) => {
@@ -540,10 +553,49 @@
         const b = g && this.querySelector('[data-filter="' + g + '"]');
         return b ? ' · ' + b.textContent.trim() : '';
       }
+      // ---------- Marken-Filter (kombinierbar mit den Rubriken) ----------
+      brandName(v) {
+        const s = String(v || '').split(' · ')[0].trim();
+        const M = { 'APE Grupo': 'APE', 'Carmen (APE Grupo)': 'APE', 'American Tile Spain (ATS)': 'ATS', 'Cifre Cerámica': 'Cifre' };
+        return M[s] || s;
+      }
+      brandKey(v) {
+        return this.brandName(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      }
+      buildMarken() {
+        const row = this.$('[data-marken]'); if (!row) return;
+        const seen = new Map();
+        this.all.forEach((it) => { if (it.brand && !seen.has(it.brand)) seen.set(it.brand, it.brandL); });
+        [...seen].sort((a, b) => a[1].localeCompare(b[1], 'de')).forEach(([k, l]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'lc-sr__chip'; b.dataset.marke = k; b.textContent = l;
+          b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+          row.appendChild(b);
+        });
+        if (seen.size < 2) row.hidden = true;
+      }
+      // Nur Knöpfe zeigen, die zusammen mit der anderen Auswahl Bilder haben
+      syncChips() {
+        const mk = this.marke || 'all', f = this.flt || 'all';
+        this.querySelectorAll('[data-filter]').forEach((b) => { const g = b.dataset.filter; b.hidden = g !== 'all' && !this.all.some((it) => it.groups.includes(g) && (mk === 'all' || it.brand === mk)); });
+        this.querySelectorAll('[data-marke]').forEach((b) => { const k = b.dataset.marke; b.hidden = k !== 'all' && !this.all.some((it) => it.brand === k && (f === 'all' || it.groups.includes(f))); });
+      }
+      setMarke(k) {
+        this.marke = k || 'all';
+        this.querySelectorAll('[data-marke]').forEach((x) => { const on = x.dataset.marke === this.marke; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on); });
+        let f = this.flt || 'all';
+        if (f !== 'all' && !this.all.some((it) => it.groups.includes(f) && (this.marke === 'all' || it.brand === this.marke))) {
+          f = 'all';
+          this.querySelectorAll('[data-filter]').forEach((x) => { const on = x.dataset.filter === 'all'; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on); });
+        }
+        this.setFilter(f);
+        this.syncChips();
+      }
       setFilter(f) {
         this.flt = f;
-        this.items = this.all.filter((it) => f === 'all' || it.groups.includes(f));
-        const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => (b.dataset.key || b.dataset.id) === (it.d.key || it.d.id) && (b.dataset.group === f || b.dataset.also === f)))));
+        const mk = this.marke || 'all';
+        this.items = this.all.filter((it) => (f === 'all' || it.groups.includes(f)) && (mk === 'all' || it.brand === mk));
+        const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => (b.dataset.key || b.dataset.id) === (it.d.key || it.d.id) && (b.dataset.group === f || String(b.dataset.also || '').split(',').includes(f))))));
         this.btns.forEach((b) => { b.parentElement.hidden = !show.has(b); });
         this.n = this.items.length;
         this.flt = f;
@@ -764,6 +816,11 @@
         this.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => {
           this.querySelectorAll('[data-filter]').forEach((x) => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-selected', x === b); });
           this.setFilter(b.dataset.filter);
+          this.syncChips();
+          const cw = b.parentElement; cw.scrollTo({ left: b.offsetLeft - (cw.clientWidth - b.offsetWidth) / 2, behavior: this.reduce ? 'auto' : 'smooth' });
+        }));
+        this.querySelectorAll('[data-marke]').forEach((b) => b.addEventListener('click', () => {
+          this.setMarke(b.dataset.marke);
           const cw = b.parentElement; cw.scrollTo({ left: b.offsetLeft - (cw.clientWidth - b.offsetWidth) / 2, behavior: this.reduce ? 'auto' : 'smooth' });
         }));
         this.btns.forEach((b) => b.addEventListener('click', () => {
@@ -1274,11 +1331,18 @@
   .lc-sr__chip { flex: none; white-space: nowrap; font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: rgba(244,239,231,.78); cursor: pointer; transition: background .25s, color .25s; }
   .lc-sr__chip:hover { color: #fff; }
   .lc-sr__chip.is-active { background: #f4efe7; color: #141210; }
+  .lc-sr__filters { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; max-width: min(64vw, 1000px); pointer-events: auto; }
+  .lc-sr__filters > .lc-sr__chips { max-width: 100%; }
+  .lc-sr__chips--marke { padding: 4px; }
+  .lc-sr__chips--marke .lc-sr__chip { font-size: 13px; min-height: 34px; padding: 0 14px; }
+  .lc-sr__chip[hidden] { display: none; }
   .lc-sr__chip:focus-visible, .lc-sr__nav:focus-visible, .lc-sr__btn:focus-visible, .lc-sr__close:focus-visible { outline: 2px solid #f4efe7; outline-offset: 3px; }
   .lc-sr__app:focus-visible { outline: 2px solid rgba(244,239,231,.5); outline-offset: -4px; }
   @media (max-width: 749px) {
     .lc-sr__top { flex-direction: column; gap: 14px; }
     .lc-sr__chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+    .lc-sr__filters { align-items: stretch; max-width: 100%; width: 100%; }
+    .lc-sr__chips--marke .lc-sr__chip { min-height: 34px; padding: 0 12px; }
     .lc-sr__chip { flex: none; min-height: 38px; padding: 0 13px; }
   }
 
@@ -1508,6 +1572,33 @@
   }
   @media (max-width: 360px) {
     .lc-sr__zoom .lc-sr__znav span[data-z-i] small { display: none; }
+  }
+  /* Handy: staerkere Abdunklung hinter dem Text; auf niedrigen Bildschirmen kompakter, damit die Buttons ohne Scrollen sichtbar sind */
+  @media (max-width: 849px) {
+    .lc-sr .lc-sr__zoom:not(.is-look) .lc-sr__shade { background: linear-gradient(0deg, rgba(10,9,8,.95) 0%, rgba(10,9,8,.85) 45%, rgba(10,9,8,.55) 70%, rgba(10,9,8,.3) 100%); }
+    .lc-sr .lc-sr__zoom .lc-sr__zt, .lc-sr .lc-sr__zoom .lc-sr__zv, .lc-sr .lc-sr__zoom .lc-sr__zp, .lc-sr .lc-sr__zoom .lc-sr__slabcap { text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+  }
+  @media (max-width: 849px) and (max-height: 760px) {
+    .lc-sr .lc-sr__zoom .lc-sr__slabwrap { margin-top: 18px; gap: 8px 12px; align-items: center; }
+    .lc-sr .lc-sr__zoom .lc-sr__slab { zoom: .42; }
+    .lc-sr .lc-sr__zoom .lc-sr__slabcap { font-size: 10px; letter-spacing: .08em; }
+    .lc-sr .lc-sr__zoom .lc-smx__tag { font-size: 11px; padding: 4px 10px; }
+    .lc-sr .lc-sr__zoom .lc-sr__zv { display: none; }
+    .lc-sr .lc-sr__zoom .lc-sr__slabwrap::after { display: none; }
+    .lc-sr .lc-sr__zoom .lc-sr__info { gap: 7px; }
+    .lc-sr .lc-sr__zoom .lc-sr__zt { font-size: 26px; line-height: 1.08; }
+    .lc-sr .lc-sr__zoom .lc-sr__zp { font-size: 17px; }
+    .lc-sr .lc-sr__zoom .lc-sr__zf span { font-size: 12px; padding: 4px 9px; }
+    .lc-sr .lc-sr__zoom .lc-sr__za { margin-top: 4px; gap: 6px; }
+    .lc-sr .lc-sr__zoom .lc-sr__btn { min-height: 42px; padding: 0 14px; font-size: 13.5px; }
+    .lc-sr .lc-sr__zoom .lc-sr__za .lc-sr__btn:not(.lc-sr__btn--main) { flex: 1 1 0; white-space: nowrap; padding: 0 8px; font-size: 13px; }
+    .lc-sr .lc-sr__zoom .lc-sr__znav { padding: 10px 20px 12px; }
+    .lc-sr .lc-sr__zoom .lc-sr__zback, .lc-sr .lc-sr__zoom .lc-sr__nav { height: 42px; }
+    .lc-sr .lc-sr__zoom .lc-sr__nav { width: 42px; }
+    .lc-sr .lc-sr__zoom.is-look .lc-sr__hi, .lc-sr .lc-sr__zoom.is-look .lc-sr__spots { bottom: 57%; }
+    .lc-sr .lc-sr__zoom.is-look .lc-sr__panel { top: 43%; padding-top: 10px; }
+    .lc-sr .lc-sr__zoom.is-look .lc-sr__shade { background: linear-gradient(0deg, rgba(10,9,8,.97) 0%, rgba(10,9,8,.95) 57%, rgba(10,9,8,0) 58%); }
+    .lc-sr .lc-sr__zoom.is-look .lc-sr__zt { font-size: 22px; }
   }
 </style>
 
