@@ -117,5 +117,35 @@
     {% endif %}
   {% render 'lc-music' %}
   {% render 'lc-sr-muster' %}
+    <script>
+      (() => {
+        const mq = window.matchMedia('(max-width: 749px)');
+        const root = document.documentElement;
+        let anchor = window.scrollY, ticking = false;
+        const update = () => {
+          ticking = false;
+          const y = window.scrollY;
+          const row = document.querySelector('.header__row--mobile');
+          if (!mq.matches || !row) { root.classList.remove('lc-navhide'); anchor = y; return; }
+          root.style.setProperty('--lc-mrow', row.offsetHeight + 'px');
+          if (y < 120) { root.classList.remove('lc-navhide'); anchor = y; return; }
+          if (y > anchor + 8) { root.classList.add('lc-navhide'); anchor = y; }
+          else if (y < anchor - 8) { root.classList.remove('lc-navhide'); anchor = y; }
+        };
+        window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      })();
+    </script>
+    <script>
+      (() => {
+        const els = document.querySelectorAll('lc-configurator');
+        if (!els.length || !('IntersectionObserver' in window)) return;
+        const on = new Set();
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); });
+          document.documentElement.classList.toggle('lc-cfg-on', on.size > 0);
+        }, { rootMargin: '-15% 0px -15% 0px' });
+        els.forEach((el) => io.observe(el));
+      })();
+    </script>
   </body>
 </html>

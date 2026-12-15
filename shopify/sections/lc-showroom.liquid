@@ -31,12 +31,19 @@
   endfor
   assign label_list = labels | remove_first: '|' | split: '|'
   assign raeume = section.blocks | where: 'type', 'raeume' | first
+  assign xxl_handles = ''
   if raeume
     assign label_n = 2
   endif
 -%}
 <section class="lc-sr" id="lc-sr-{{ section.id }}" style="--h: {{ s.height }};">
-  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-punkte="{{ 'lc-punkte.json' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}"{% endif %}>
+  {%- comment -%} Rubrik „Großkeramik nach Maß“: Raumbilder aller Produkte der Kollektion XXL-Großformat {%- endcomment -%}
+  {%- if raeume and collections['fliesen-grossformat'] -%}
+    {%- paginate collections['fliesen-grossformat'].products by 250 -%}
+      {%- assign xxl_handles = collections['fliesen-grossformat'].products | map: 'handle' | join: ',' -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+  <lc-showroom class="lc-sr__app" data-wa="{{ wa }}" data-planner="{{ s.planner_url | default: '/' }}" data-curve="{{ s.curve }}" data-drift="{{ s.drift }}"{% if raeume %} data-src="{{ 'lc-raeume.txt' | asset_url }}" data-punkte="{{ 'lc-punkte.json' | asset_url }}" data-tisch="{{ raeume.settings.tisch_preis | escape }}" data-xxl="{{ xxl_handles | escape }}"{% endif %}>
     {%- comment -%}
       „Ähnlich bei uns“: Herstellerbilder zeigen fremde Armaturen. Wir verweisen auf vergleichbare eigene Produkte,
       ohne die Bilder zu verändern. a) Liste für ganze Rubriken (z. B. alle Bad-Bilder), b) Punkte auf einzelnen Bildern.
@@ -149,7 +156,7 @@
         <div class="lc-sr__chips" role="tablist" aria-label="Rubriken">
           <button type="button" class="lc-sr__chip is-active" data-filter="all" role="tab" aria-selected="true">Alle</button>
           {%- if raeume -%}
-            {%- assign rl = 'bad:Bad|kueche:Küche|essen:Essen|wohnen:Wohnen|treppen:Treppen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade' | split: '|' -%}
+            {%- assign rl = 'bad:Bad|kueche:Küche|essen:Essen|wohnen:Wohnen|treppen:Treppen|schlafen:Schlafen|outdoor:Terrasse & Pool|gewerbe:Gewerbe & Fassade|grosskeramik:Großkeramik nach Maß' | split: '|' -%}
             {%- for x in rl -%}{%- assign xx = x | split: ':' -%}<button type="button" class="lc-sr__chip" data-filter="{{ xx[0] }}" role="tab" aria-selected="false">{{ xx[1] }}</button>{%- endfor -%}
           {%- endif -%}
           {%- for lb in label_list -%}{%- if raeume -%}{%- break -%}{%- endif -%}
@@ -299,7 +306,7 @@
 
     <footer class="lc-sr__bottom">
       <div class="lc-sr__cap" aria-live="polite">
-        <span class="lc-sr__idx"><b data-i>01</b><i data-n>/ {{ n }}</i></span>
+        <span class="lc-sr__idx"><b data-i>01</b><i data-n></i></span>
         <span class="lc-sr__name"><em data-vendor></em><strong data-title></strong></span>
       </div>
       <div class="lc-sr__prog" aria-hidden="true"><i data-prog></i></div>
@@ -450,6 +457,9 @@
         const G = { b: 'bad', k: 'kueche', e: 'essen', w: 'wohnen', s: 'schlafen', o: 'outdoor', g: 'gewerbe' };
         const W = { bad: 'Bad', kueche: 'Küche', essen: 'Essen', wohnen: 'Wohnen', schlafen: 'Schlafen', outdoor: 'Outdoor', gewerbe: 'Gewerbe' };
         const pj = { bad: 'bad', outdoor: 'terrasse' };
+        const xxl = new Set(String(this.dataset.xxl || '').split(',').filter(Boolean));
+        // Bilder, die kein Großformat zeigen (Sechseck, Gartenplatten, Pool) – nicht in der Rubrik „Großkeramik nach Maß“
+        const xxlOut = new Set(['generated_MarcaCorona-Arkigeo-Luce-Outdoor.jpg.1400x1400_q85.jpg', 'generated_MarcaCorona-Scultorea-Kitchen-Mix_Warm.jpg.1400x1400_q85.jpg', 'generated_MarcaCorona-Arkigeo-Arena20mm-Outdoor-Villa-01.jpg.1400x1400_q85.jpg', 'generated_Akistyle_Swimmingpool_Limy_2cmShade_Cold_2cm.jpg.1400x1400_q85.jpg', 'generated_MarcaCorona-Arkigeo-Arena-Living-Villa-02.jpg.1400x1400_q85.jpg']);
         // gemischt, damit nicht viele Bilder derselben Serie hintereinander kommen
         const r = j.r.slice();
         for (let i = r.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [r[i], r[k]] = [r[k], r[i]]; }
@@ -466,6 +476,7 @@
             u: '/pages/konfigurator-waschtisch-arbeitsplatte?lck_fliese=' + encodeURIComponent(this.tileName({ title: p[1], vendor: j.v[p[2]] || '' })) + '#lck-root',
             i: F + fn + '?width=500', op: wp[0] + '% ' + wp[1] + '%', l: 'Waschtisch konfigurieren' }] : []);
           if (sl.length) b.dataset.spots = JSON.stringify(sl);
+          if (xxl.has(p[0]) && !xxlOut.has(fn)) b.dataset.also = 'grosskeramik';
           const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + fn + '?width=600';
           const sp = document.createElement('span'); sp.textContent = p[1];
           b.append(im, sp); li.appendChild(b); frag.appendChild(li);
@@ -487,10 +498,11 @@
         this.btns.forEach((b) => {
           const d = b.dataset;
           const k = d.key || d.id;
-          if (map.has(k)) { map.get(k).groups.push(d.group); return; }
+          const also = d.also ? d.also.split(',') : [];
+          if (map.has(k)) { map.get(k).groups.push(d.group, ...also); return; }
           let spots = [];
           try { spots = JSON.parse(d.spots || '[]'); } catch (e) { spots = []; }
-          map.set(k, { spots, d, btn: b, groups: [d.group], tex: null, ok: 0, fade: 0, img: null, col: [0.16, 0.15, 0.14] });
+          map.set(k, { spots, d, btn: b, groups: [d.group].concat(also), tex: null, ok: 0, fade: 0, img: null, col: [0.16, 0.15, 0.14] });
         });
         this.map = map;
         this.all = [...map.values()];
@@ -500,6 +512,7 @@
         this.drift = this.dataset.drift === 'true' && !this.reduce;
         try { this.initGL(); } catch (e) { this.gl = null; }
         this.classList.add(this.gl ? 'is-gl' : 'is-flat');
+        this.querySelectorAll('[data-filter]').forEach((b) => { const g = b.dataset.filter; if (g !== 'all' && !this.all.some((it) => it.groups.includes(g))) b.hidden = true; });
         this.setFilter('all');
         this.bind();
         // Direktlink auf eine Rubrik: /pages/showroom?rubrik=treppen (oder #treppen)
@@ -519,15 +532,21 @@
         if (this.ro) this.ro.disconnect();
         if (this.io) this.io.disconnect();
         if (this.onKey) document.removeEventListener('keydown', this.onKey);
-        document.documentElement.style.overflow = '';
+        document.documentElement.style.overflow = ''; document.documentElement.classList.remove('lc-sr-zoom');
       }
       // ---------- Daten & Filter ----------
+      roomLabel(it) {
+        const g = this.flt && this.flt !== 'all' ? this.flt : (it && it.groups && it.groups[0]);
+        const b = g && this.querySelector('[data-filter="' + g + '"]');
+        return b ? ' · ' + b.textContent.trim() : '';
+      }
       setFilter(f) {
+        this.flt = f;
         this.items = this.all.filter((it) => f === 'all' || it.groups.includes(f));
-        const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => (b.dataset.key || b.dataset.id) === (it.d.key || it.d.id) && b.dataset.group === f))));
+        const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => (b.dataset.key || b.dataset.id) === (it.d.key || it.d.id) && (b.dataset.group === f || b.dataset.also === f)))));
         this.btns.forEach((b) => { b.parentElement.hidden = !show.has(b); });
         this.n = this.items.length;
-        this.$('[data-n]').textContent = '/ ' + String(this.n).padStart(2, '0');
+        this.flt = f;
         this.measure();
         this.pos = this.target = 0; this.lastAct = -1;
         if (this.gl && !this.reduce) { this.pos = -this.S * 3; this.intro = 0; }
@@ -727,7 +746,7 @@
         const changed = a !== this.lastAct;
         this.lastAct = a;
         const it = this.items[a], d = it.d;
-        this.$('[data-i]').textContent = String(a + 1).padStart(2, '0');
+        this.$('[data-i]').textContent = String(a + 1).padStart(2, '0'); this.$('[data-n]').textContent = this.roomLabel(it);
         this.$('[data-title]').textContent = d.title;
         this.$('[data-vendor]').textContent = d.vendor;
         if (changed) { const cap = this.$('.lc-sr__name'); cap.classList.remove('is-in'); void cap.offsetWidth; cap.classList.add('is-in'); }
@@ -852,12 +871,26 @@
         });
         zm.addEventListener('pointerleave', () => slab.classList.remove('is-held'));
         zm.addEventListener('click', (e) => { if (!e.target.closest('.lc-sr__spot, .lc-sr__card, .lc-sr__look')) this.spotOpen(-1); });
-        let sx = null;
-        zm.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+        // Handy: Bild mit dem Finger verschieben; erst am Bildrand wechselt ein Wischen das Bild
+        let sx = null, sy = 0, px0 = 0, py0 = 0, panned = false, onImg = false;
+        const inImg = (t) => { const r = this.$('[data-spots-layer]').getBoundingClientRect(); return t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom; };
+        zm.addEventListener('touchstart', (e) => {
+          const t = e.touches[0]; sx = t.clientX; sy = t.clientY; panned = false;
+          onImg = window.innerWidth < 850 && e.touches.length === 1 && inImg(t) && !e.target.closest('.lc-sr__card');
+          const p = this.pan || { x: 0, y: 0 }; px0 = p.x; py0 = p.y;
+        }, { passive: true });
+        zm.addEventListener('touchmove', (e) => {
+          if (sx === null || !onImg || e.touches.length !== 1) return;
+          const t = e.touches[0], p = this.pan || (this.pan = { x: 0, y: 0 });
+          p.x = px0 + t.clientX - sx; p.y = py0 + t.clientY - sy;
+          this.place();
+          if (Math.abs(p.x - px0) > 6 || Math.abs(p.y - py0) > 6) panned = true;
+          if (panned && e.cancelable) e.preventDefault();
+        }, { passive: false });
         zm.addEventListener('touchend', (e) => {
           if (sx === null) return;
           const dx = e.changedTouches[0].clientX - sx;
-          if (Math.abs(dx) > 60 && !e.target.closest('a, button')) this.zstep(dx < 0 ? 1 : -1);
+          if (!panned && Math.abs(dx) > 60 && !e.target.closest('a, button')) this.zstep(dx < 0 ? 1 : -1);
           sx = null;
         }, { passive: true });
       }
@@ -889,9 +922,12 @@
         zu.hidden = !d.url; if (d.url) zu.href = d.url;
         this.extra(d);
         const pb = this.$('[data-z-plan]'), lab = this.planLabel(d);
-        this.ask = (lab === 'Projekt anfragen' || (d.group || '') === 'treppen') && !!this.dataset.wa;
-        pb.textContent = lab;
+        const gk = this.flt === 'grosskeramik';
+        this.ask = (lab === 'Projekt anfragen' || (d.group || '') === 'treppen' || gk) && !!this.dataset.wa;
+        pb.textContent = gk ? 'Großkeramik nach Maß anfragen' : lab;
         pb.href = this.ask ? this.askUrl(d) : this.planUrl(d);
+        pb.dataset.h = '';
+        if (this.ask && this.flt === 'grosskeramik') this.fmtLoad(d, pb);
         if (this.ask) { pb.target = '_blank'; pb.rel = 'noopener'; } else { pb.removeAttribute('target'); pb.removeAttribute('rel'); }
         pb.classList.toggle('lc-sr__btn--main', !d.flag);
         this.kitchen = !this.ask && (d.group || '').indexOf('ku') === 0;
@@ -904,7 +940,7 @@
         const wa = this.$('[data-z-wa]');
         if (wa) wa.style.display = this.ask ? 'none' : '';
         if (wa) wa.href = 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent('Guten Tag, ich interessiere mich für ' + d.title + ' (' + location.origin + d.url + ').');
-        this.$('[data-z-i]').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(this.n).padStart(2, '0');
+        { const zi = this.$('[data-z-i]'), rl = this.roomLabel(this.items[i]); zi.textContent = String(i + 1).padStart(2, '0'); if (rl) { const s = document.createElement('small'); s.textContent = rl; zi.appendChild(s); } }
         // Musterfliese im echten Seitenverhältnis (erste Formatangabe, z. B. 60x120)
         const slab = this.$('[data-slab]');
         const m = (f[0] || '').match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
@@ -959,7 +995,7 @@
       // ---------- Shop the Look ----------
       spots(it) {
         const layer = this.$('[data-spots-layer]'), box = this.$('[data-z-look]'), ul = this.$('[data-z-looklist]');
-        layer.textContent = ''; ul.textContent = ''; this.spotOpen(-1);
+        layer.textContent = ''; ul.textContent = ''; this.spotOpen(-1); this.pan = { x: 0, y: 0 };
         const sim = this.simData();
         // Bad-Bilder der Hersteller ohne eigene Punkte: nur die Liste „Ähnlich bei uns“, keine Punkte im Bild
         const list = !it.spots.length && sim.l.length && it.groups.some((g) => sim.g.includes(g));
@@ -985,7 +1021,7 @@
           b.type = 'button'; b.className = 'lc-sr__spot'; b.style.setProperty('--d', (0.25 + k * 0.09).toFixed(2) + 's');
           b.setAttribute('aria-label', (p.k ? p.k + ': ' : '') + p.t);
           b.innerHTML = '<i></i><b>' + (k + 1) + '</b>';
-          b.addEventListener('click', (e) => { e.stopPropagation(); this.spotOpen(this.spotI === k ? -1 : k); });
+          b.addEventListener('click', (e) => { e.stopPropagation(); this.spotOpen(this.spotI === k && !this.fine ? -1 : k); });
           b.addEventListener('mouseenter', () => { if (this.fine) this.spotOpen(k); });
           layer.appendChild(b);
           const li = document.createElement('li');
@@ -1003,22 +1039,36 @@
         card.className = 'lc-sr__card'; card.hidden = true;
         card.innerHTML = '<img alt=""><div><em></em><strong></strong><span></span><a class="lc-sr__cardlink" href="#">Produkt ansehen</a></div>';
         layer.appendChild(card);
+        const ph = document.createElement('div');
+        ph.className = 'lc-sr__panhint'; ph.dataset.panhint = ''; ph.hidden = true; ph.textContent = 'Bild ziehen für weitere Punkte';
+        layer.appendChild(ph);
+        this.pan = { x: 0, y: 0 };
         this.place();
       }
       place() {
-        // Punkte auf das Bild legen (object-fit: cover beachten)
+        // Punkte auf das Bild legen (object-fit: cover beachten); Handy: Bild verschiebbar (this.pan)
         const layer = this.$('[data-spots-layer]');
         const img = this.$('[data-hi-a].is-on, [data-hi-b].is-on') || this.$('[data-hi-a]');
-        if (!this.curSpots || !layer.children.length) return;
         const W = layer.clientWidth, H = layer.clientHeight;
         const iw = img.naturalWidth || 4, ih = img.naturalHeight || 5;
-        const sc = Math.max(W / iw, H / ih), ox = (W - iw * sc) / 2, oy = (H - ih * sc) / 2;
+        const sc = Math.max(W / iw, H / ih), fw = iw * sc, fh = ih * sc;
+        const mob = window.innerWidth < 850, pan = this.pan || (this.pan = { x: 0, y: 0 });
+        const mx = mob ? Math.max(0, (fw - W) / 2) : 0, my = mob ? Math.max(0, (fh - H) / 2) : 0;
+        pan.x = Math.max(-mx, Math.min(mx, pan.x)); pan.y = Math.max(-my, Math.min(my, pan.y));
+        const op = pan.x || pan.y ? 'calc(50% + ' + pan.x.toFixed(1) + 'px) calc(50% + ' + pan.y.toFixed(1) + 'px)' : '';
+        this.querySelectorAll('[data-hi-a], [data-hi-b]').forEach((el) => { el.style.objectPosition = op; });
+        if (!this.curSpots || !layer.children.length) return;
+        const ox = (W - fw) / 2 + pan.x, oy = (H - fh) / 2 + pan.y;
+        let off = 0;
         this.curSpots.forEach((p, k) => {
           const b = layer.children[k];
-          const x = ox + (p.x / 100) * iw * sc, y = oy + (p.y / 100) * ih * sc;
-          b.style.left = x + 'px'; b.style.top = y + 'px';
-          b.hidden = x < 16 || x > W - 16 || y < 16 || y > H - 16;
+          const x = ox + (p.x / 100) * fw, y = oy + (p.y / 100) * fh;
+          b.style.left = Math.max(16, Math.min(W - 16, x)) + 'px'; b.style.top = Math.max(16, Math.min(H - 16, y)) + 'px';
+          b.hidden = x < -2 || x > W + 2 || y < -2 || y > H + 2;
+          if (b.hidden) off++;
         });
+        const ph = layer.querySelector('[data-panhint]');
+        if (ph) ph.hidden = !(off && (mx || my));
         if (this.spotI >= 0) this.spotOpen(this.spotI);
       }
       spotOpen(k) {
@@ -1036,6 +1086,21 @@
         card.querySelector('span').textContent = p.p || '';
         const a = card.querySelector('a'); a.href = p.u || '#'; a.textContent = p.l || (p.a ? 'Ähnliches Produkt ansehen' : 'Produkt ansehen');
         card.hidden = false;
+        // Handy: Karte als Leiste am oberen oder unteren Bildrand, damit sie keine anderen Punkte verdeckt
+        const bar = window.innerWidth < 850;
+        card.classList.toggle('is-bar', bar);
+        if (bar) {
+          const bh = layer.clientHeight, ch = card.offsetHeight, by = parseFloat(b.style.top);
+          const ys = [...layer.querySelectorAll('.lc-sr__spot')].map((s, j) => [parseFloat(s.style.top), j === k ? 100 : 1]);
+          const cost = (t) => ys.reduce((n, [y, w]) => n + (y > t - 22 && y < t + ch + 22 ? w : 0), 0);
+          const top = 12, bot = Math.max(12, bh - ch - 12), ct = cost(top), cb = cost(bot);
+          card.style.left = '';
+          // Kleine Handys oder kein freier Rand: Karte direkt unter dem Bild, damit kein Punkt verdeckt wird
+          const under = bh < 330 || Math.min(ct, cb) > 0;
+          card.classList.toggle('is-under', under);
+          card.style.top = (under ? bh + 8 : ct < cb ? top : cb < ct ? bot : (by > bh / 2 ? top : bot)) + 'px';
+          return;
+        }
         const W = layer.clientWidth, H = layer.clientHeight, cw = card.offsetWidth, chh = card.offsetHeight;
         const x = parseFloat(b.style.left), y = parseFloat(b.style.top);
         let L = x + 26, T = y - chh / 2;
@@ -1051,7 +1116,7 @@
         // Showroom ganz ins Bild holen, dann aufzoomen
         const r = this.sec.getBoundingClientRect();
         if (Math.abs(r.top) > 4) window.scrollTo({ top: window.scrollY + r.top, behavior: this.reduce ? 'auto' : 'smooth' });
-        document.documentElement.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('lc-sr-zoom');
         this.fill(i);
         zm.hidden = false;
         this.classList.add('is-zoom');
@@ -1073,7 +1138,7 @@
         clearTimeout(this.zt);
         zm.classList.remove('is-in');
         this.zoomTo = 0; this.touch(); this.kick();
-        const done = () => { zm.hidden = true; this.classList.remove('is-zoom'); document.documentElement.style.overflow = ''; this.focus({ preventScroll: true }); };
+        const done = () => { zm.hidden = true; this.classList.remove('is-zoom'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('lc-sr-zoom'); this.focus({ preventScroll: true }); };
         if (instant === true || this.reduce || !this.gl) done(); else setTimeout(done, 280);
       }
       zstep(dir) {
@@ -1100,10 +1165,35 @@
         const pj = { bad: 'Im Badplaner ausprobieren', komplettbad: 'Im Badplaner ausprobieren', wohnen: 'Wohnraum damit planen', terrasse: 'Terrasse damit planen' }[d.projekt];
         return pj || (d.id ? 'Im Badplaner ausprobieren' : 'Diesen Look planen');
       }
+      // Großkeramik: verfügbare Formate des Produkts nachladen (wenn sie nicht im Titel stehen) und in die Anfrage übernehmen
+      fmtLoad(d, pb) {
+        const h = this.prodHandle(d);
+        if (!h || /\d{2,3}\s*[×x]\s*\d{2,3}\s*cm/.test(d.title || '')) return;
+        this.fmt = this.fmt || {};
+        pb.dataset.h = h;
+        const upd = () => { if (pb.dataset.h === h && this.ask) pb.href = this.askUrl(d); };
+        if (this.fmt[h]) return upd();
+        this.fmt[h] = [];
+        fetch('/products/' + h + '.js').then((r) => (r.ok ? r.json() : null)).then((p) => {
+          if (!p) return;
+          const i = (p.options || []).findIndex((o) => /format|größe/i.test((o && o.name) || o));
+          if (i < 0) return;
+          const a = (s) => { const m = String(s).replace(/,/g, '.').match(/([\d.]+)\s*x\s*([\d.]+)/i); return m ? m[1] * m[2] : 0; };
+          const v = [...new Set((p.variants || []).map((x) => x.options && x.options[i]).filter(Boolean))].sort((x, y) => a(y) - a(x));
+          this.fmt[h] = v.map((x) => String(x).replace(/\s*cm\s*$/i, '').replace(/\s*[xX×]\s*/, ' × '));
+          upd();
+        }).catch(() => {});
+      }
       askUrl(d) {
-        const chip = this.querySelector('[data-filter="' + d.group + '"]');
+        const chip = this.querySelector('[data-filter="' + (this.flt === 'grosskeramik' ? 'grosskeramik' : d.group) + '"]');
         const art = chip ? chip.textContent.trim() : '';
-        const t = 'Guten Tag, ich habe eine Projektanfrage' + (art ? ' (' + art + ')' : '') + ' und interessiere mich für ' + d.title + (d.url && d.url.charAt(0) === '/' ? ' (' + location.origin + d.url + ')' : '') + '.';
+        let t = 'Guten Tag, ich habe eine Projektanfrage' + (art ? ' (' + art + ')' : '') + ' und interessiere mich für ' + d.title + (d.url && d.url.charAt(0) === '/' ? ' (' + location.origin + d.url + ')' : '') + '.';
+        // Großkeramik: Format aus dem Titel (falls vorhanden) und Felder für Maße, Einsatz und Ort zum Ausfüllen
+        if (this.flt === 'grosskeramik') {
+          const fm = String(d.title || '').match(/(\d{2,3})\s*[×x]\s*(\d{2,3})\s*cm/);
+          const av = (this.fmt && this.fmt[this.prodHandle(d)]) || [];
+          t += '\n\nFormat' + (!fm && av.length ? ' (verfügbar: ' + av.join(' / ') + ' cm)' : '') + ': ' + (fm ? fm[1] + ' × ' + fm[2] + ' cm' : '…') + '\nMaße / Fläche (z. B. 3,20 × 0,65 m oder m²): …\nEinsatz (Boden, Wand, Arbeitsplatte, Treppe, Fassade): …\nPLZ / Ort: …';
+        }
         return 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent(t);
       }
       prodHandle(d) { return d.handle || ((d.url || '').match(/\/products\/([^/?#]+)/) || [])[1] || ''; }
@@ -1197,7 +1287,7 @@
   .lc-sr__cap { display: flex; align-items: flex-end; gap: 18px; min-width: 0; }
   .lc-sr__idx { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
   .lc-sr__idx b { font-size: clamp(34px, 3.6vw, 52px); line-height: .9; font-weight: 600; letter-spacing: -.03em; }
-  .lc-sr__idx i { font-style: normal; font-size: 13px; color: rgba(244,239,231,.55); }
+  .lc-sr__idx i { font-style: normal; font-size: 13px; color: rgba(244,239,231,.55); white-space: nowrap; }
   .lc-sr__name { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-bottom: 2px; }
   .lc-sr__name em { font-style: normal; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgba(244,239,231,.6); }
   .lc-sr__name strong { font-weight: 500; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1330,9 +1420,25 @@
   .lc-sr__card strong { font-size: 14px; line-height: 1.25; font-weight: 600; }
   .lc-sr__card span { font-size: 14px; font-variant-numeric: tabular-nums; }
   .lc-sr__cardlink { margin-top: auto; font-size: 13px; font-weight: 600; color: #141210; text-decoration: underline; text-underline-offset: 3px; }
+  .lc-sr__card.is-bar { left: 12px; right: 12px; width: auto; grid-template-columns: 64px 1fr; gap: 10px; padding: 8px; }
+  .lc-sr__card.is-bar img { width: 64px; height: 64px; }
+  .lc-sr__card.is-bar .lc-sr__cardlink { margin-top: 4px; }
+  .lc-sr__card.is-under { z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .lc-sr__panhint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(12,11,10,.72); color: #f4efe7; font-size: 12px; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+  .lc-sr__panhint[hidden], .lc-sr__card:not([hidden]) ~ .lc-sr__panhint { display: none; }
+  @media (max-width: 400px) { .lc-sr__card.is-bar { grid-template-columns: 48px 1fr; gap: 8px; padding: 6px 8px; border-radius: 12px; } .lc-sr__card.is-bar img { width: 48px; height: 48px; } .lc-sr__card.is-bar strong { font-size: 13px; line-height: 1.2; } .lc-sr__card.is-bar span, .lc-sr__card.is-bar .lc-sr__cardlink { font-size: 12.5px; } .lc-sr__card.is-bar .lc-sr__cardlink { margin-top: 2px; } }
   /* Detailansicht: Schaltflächen vor der Liste, Spalte scrollt statt abgeschnitten zu werden */
-  .lc-sr__info > .lc-sr__look, .lc-sr__info > .lc-sr__zx { order: 2; }
+  .lc-sr__info > .lc-sr__zx { order: 1; }
+  .lc-sr__info > .lc-sr__look { order: 2; }
   .lc-sr__info > .lc-sr__choice { order: 3; }
+  /* Detailansicht: Kopfzeile der Seite ausblenden, sonst verdeckt sie den oberen Bildteil */
+  @media (max-width: 849px) {
+    /* Handy: offene Ansicht füllt den ganzen Bildschirm */
+    .lc-sr:has(> .lc-sr__app.is-zoom) { height: 100vh; height: 100svh; height: 100dvh; min-height: 0; max-height: none; }
+  }
+  /* schwebende Knöpfe (Musik, WhatsApp) würden Zurück/Weiter verdecken; WhatsApp gibt es in der Ansicht als eigenen Button */
+  html.lc-sr-zoom .lc-mu, html.lc-sr-zoom #md-wa-app { opacity: 0; visibility: hidden; pointer-events: none; }
+  html.lc-sr-zoom .shopify-section-group-header-group { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility 0s .25s; }
   .lc-sr__zoom.is-look .lc-sr__zt { font-size: clamp(26px, 2.8vw, 44px); }
   @media (min-width: 850px) {
     .lc-sr__zoom .lc-sr__panel { grid-template-rows: minmax(0, 1fr); }
@@ -1386,14 +1492,22 @@
     .lc-sr__zoom .lc-sr__panel { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 20px 0; }
     .lc-sr__zoom .lc-sr__info { margin-top: auto; }
     .lc-sr__zoom .lc-sr__close { display: none; }
+    .lc-sr__zoom.is-look .lc-sr__panel { top: 52%; padding-top: 14px; }
+    .lc-sr__zoom.is-look .lc-sr__info { margin-top: 0; }
     .lc-sr__zoom .lc-sr__slabwrap { position: relative; top: auto; left: auto; order: -1; align-self: flex-start; flex-direction: row; margin: 64px 0 0; }
+    .lc-sr__zoom .lc-sr__slabwrap { flex-wrap: wrap; max-width: 100%; } /* Muster-Zeile bricht um statt seitlich ueberzustehen */
+    .lc-sr__zoom .lc-sr__slabcap, .lc-sr__zoom .lc-smx__tag, .lc-sr__zoom .lc-sr__btn { white-space: normal; }
     .lc-sr__zoom .lc-sr__znav { position: sticky; bottom: 0; left: auto; right: auto; flex: none; align-self: stretch; gap: 10px; margin: 0 -20px; padding: 14px 20px 18px; background: linear-gradient(0deg, rgba(10,9,8,.96) 55%, rgba(10,9,8,0)); }
   }
   .lc-sr__zback { display: none; }
   @media (max-width: 849px) {
     .lc-sr__zoom .lc-sr__zback { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 18px 0 14px; margin-right: auto; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); background: #f4efe7; color: #14110f; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .lc-sr__zback svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-    .lc-sr__zoom .lc-sr__znav span[data-z-i] { font-size: 12px; }
+    .lc-sr__zoom .lc-sr__znav span[data-z-i] { font-size: 12px; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+    .lc-sr__zoom .lc-sr__znav span[data-z-i] small { font-size: inherit !important; font-weight: inherit; letter-spacing: inherit; }
+  }
+  @media (max-width: 360px) {
+    .lc-sr__zoom .lc-sr__znav span[data-z-i] small { display: none; }
   }
 </style>
 

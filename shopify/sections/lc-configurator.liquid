@@ -585,7 +585,30 @@
         cv.width = W * cols; cv.height = H * rows;
         const ctx = cv.getContext('2d');
         // Terrasse: breitere, kontrastreiche Fuge (Außenplatten werden mit ca. 5 mm Fuge verlegt)
-        const outd = !!(t && t.outdoor), grout = outd ? Math.max(3, 0.5 * px) : Math.max(1.5, GROUT * px);
+        const outd = !!(t && t.outdoor), grout = outd ? Math.max(3, 0.5 * px) : Math.max(2.5, GROUT * px, 0.012 * Math.min(W, H)); // innen min. 1,2 % der Plattenbreite, sonst verschwindet die Fuge in der verkleinerten 3D-Ansicht
+        // Produktfotos mit weißem Rand (Fliese auf weißem Hintergrund): Rand abschneiden, sonst entstehen weiße Balken in 3D
+        const trimWhite = (im) => {
+          try {
+            const s = 64, c = document.createElement('canvas'); c.width = s; c.height = s;
+            const x = c.getContext('2d'); x.drawImage(im, 0, 0, s, s);
+            const d = x.getImageData(0, 0, s, s).data;
+            const wh = (X, Y) => { const i = (Y * s + X) * 4; return d[i] > 236 && d[i + 1] > 236 && d[i + 2] > 236; };
+            const rowW = (Y) => { let n = 0; for (let X = 0; X < s; X++) if (wh(X, Y)) n++; return n / s > 0.9; };
+            const colW = (X) => { let n = 0; for (let Y = 0; Y < s; Y++) if (wh(X, Y)) n++; return n / s > 0.9; };
+            let y0 = 0, y1 = s - 1, x0 = 0, x1 = s - 1;
+            while (y0 < y1 && rowW(y0)) y0++;
+            while (y1 > y0 && rowW(y1)) y1--;
+            while (x0 < x1 && colW(x0)) x0++;
+            while (x1 > x0 && colW(x1)) x1--;
+            if (y0 === 0 && x0 === 0 && y1 === s - 1 && x1 === s - 1) return im;
+            if (x1 - x0 < s * 0.25 || y1 - y0 < s * 0.25) return im;
+            const m = 1.5, sx = (x0 + m) / s * im.width, sy = (y0 + m) / s * im.height;
+            const sw = (x1 - x0 + 1 - 2 * m) / s * im.width, sh = (y1 - y0 + 1 - 2 * m) / s * im.height;
+            const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(sw)); o.height = Math.max(1, Math.round(sh));
+            o.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, o.width, o.height);
+            return o;
+          } catch (e) { return im; }
+        };
         const draw = (img, motifs) => {
           // fester Zufall je Fliese, damit die Wand bei jedem Neuaufbau gleich aussieht
           let seed = 7;
@@ -628,6 +651,7 @@
               ctx.fillRect(i * W, j * H, W, H);
             }
           } else if (img) {
+            img = trimWhite(img);
             // Mittlere Helligkeit des Fliesenbilds: helle Fliese -> dunklere Fuge und umgekehrt
             ctx.drawImage(img, 0, 0, 1, 1);
             const px1 = ctx.getImageData(0, 0, 1, 1).data;
@@ -649,7 +673,7 @@
             }
           }
           // Innen: Fuge immer ca. 30 % heller bzw. dunkler als die Fliese, damit das Fugenbild bei jeder Helligkeit sichtbar bleibt
-          const gv = Math.round(255 * Math.max(0, Math.min(1, lum > 0.5 ? Math.min(0.57, lum - 0.3) : lum + 0.3)));
+          const gv = Math.round(255 * Math.max(0, Math.min(1, lum > 0.5 ? Math.min(0.52, lum - 0.35) : lum + 0.3)));
           ctx.fillStyle = outd ? (lum > 0.35 ? 'rgba(105,99,91,.9)' : 'rgba(160,156,150,.9)') : 'rgba(' + Math.min(255, gv + 4) + ',' + gv + ',' + Math.max(0, gv - 6) + ',.9)';
           for (let i = 0; i < cols; i++) ctx.fillRect(i * W, 0, grout, cv.height);
           for (let j = 0; j < rows; j++) ctx.fillRect(0, j * H, cv.width, grout);
@@ -3024,6 +3048,17 @@
   .lc-cfg__oitem input:checked + span b { color: #fff; }
   .lc-cfg__oitem input:checked + span small { color: #d4b47a; }
   .lc-cfg__oitem input:focus-visible + span { outline: 2px solid #b8955a; outline-offset: 2px; }
+  /* Handy: Seite nie breiter als der Bildschirm (Auswahlgruppen und Kostentabelle) */
+  lc-configurator .lc-cfg__ogroup { min-width: 0; }
+  @media (max-width: 749px) {
+    lc-configurator .lc-cfg__oitems { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    /* 3. Spalte nur auf Breite 0 setzen statt display:none, sonst rutscht die Summenzeile (colspan 3) in eine zusätzliche Spalte */
+    lc-configurator .lc-cfg__table th:nth-child(3), lc-configurator .lc-cfg__table td:nth-child(3) { display: table-cell; width: 0; max-width: 0; padding: 0; border-left: 0; border-right: 0; overflow: hidden; visibility: hidden; font-size: 0; white-space: nowrap; }
+  }
+  @media (max-width: 380px) {
+    /* sehr kleine Handys: Tabelle im eigenen Rahmen seitlich wischbar (Mindestschrift 18 px bleibt) */
+    lc-configurator .lc-cfg__table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  }
   .lc-cfg__oitem--none span { background: #fff; }
   .lc-cfg__estimate { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; margin-bottom: 16px; background: #f7f4ef; border: 1px solid #e4dccf; border-left: 3px solid #b8955a; }
   .lc-cfg__estimate span { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a6a3a; font-weight: 600; }
@@ -3039,7 +3074,7 @@
   .lc-cfg__3d-stage.is-move { touch-action: none; box-shadow: inset 0 0 0 2px #b8955a; }
   .lc-cfg__3d-bar button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
   .lc-cfg__3d-stage canvas { display: block; width: 100%; height: 100%; }
-  .lc-cfg__3d-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(17,17,17,.75); color: #fff; font-size: 12px; letter-spacing: .08em; padding: 6px 12px; pointer-events: none; white-space: nowrap; }
+  .lc-cfg__3d-hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); /* oben, damit die Maße am Boden frei bleiben */ background: rgba(17,17,17,.75); color: #fff; font-size: 12px; letter-spacing: .08em; padding: 6px 12px; pointer-events: none; white-space: nowrap; }
   .lc-cfg__3d-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #fff; border-top: 1px solid #e4dccf; }
   .lc-cfg__3d-title { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a6a3a; font-weight: 600; margin-right: auto; }
   .lc-cfg__3d-bar button { border: 1px solid #d8cfc0; background: #fff; padding: 6px 10px; font-size: 12px; cursor: pointer; color: #1c1b19; font-family: inherit; min-width: 34px; }
