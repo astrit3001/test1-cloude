@@ -467,7 +467,10 @@
         // gemischt, damit nicht viele Bilder derselben Serie hintereinander kommen
         const r = j.r.slice();
         for (let i = r.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [r[i], r[k]] = [r[k], r[i]]; }
-        r.forEach(([fn, pi, gc, f]) => {
+        // Bilder ohne Waschtisch oder Dusche (Friseur-Ecke, Kuecheninsel, Bar-Theke, Empfangstheke) – nicht in „Sanitär“, kein Waschtisch-Punkt
+        const sanOut = new Set(['VVFN2798BI50000_AGATE_GREY_AMB_3_AGATE_GREY_AMB_3_SZ1.jpg', 'VVFN3643BI57869_NOX_GRAPHITE_AMB_4_NOX_GRAPHITE_AMB_4_SZ1.jpg', 'NAVIGLI-PORTADA-1.jpg', 'ats-revel-raumansicht-109.jpg']);
+        r.forEach(([fn, pi, gc, f0]) => {
+          const f = sanOut.has(fn) ? '' : f0;
           const p = j.p[pi], g = G[gc]; if (!p || !g) return;
           const li = document.createElement('li'), b = document.createElement('button');
           b.type = 'button'; b.className = 'lc-sr__item'; b.setAttribute('data-item', '');
@@ -956,6 +959,7 @@
           this.moreUpd = () => { if (!pn || !more || zm.hidden) return; const on = pn.scrollHeight - pn.scrollTop - pn.clientHeight > 8; zm.classList.toggle('is-more', on); more.tabIndex = on ? 0 : -1; more.setAttribute('aria-hidden', on ? 'false' : 'true'); };
           if (pn && more) {
             pn.addEventListener('scroll', this.moreUpd, { passive: true });
+            zm.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' || e.propertyName === 'opacity') this.moreUpd(); }); // Einblend-Animation schiebt den Text kurz 18px tiefer
             more.addEventListener('click', (e) => { e.stopPropagation(); pn.scrollTo({ top: pn.scrollHeight, behavior: this.reduce ? 'auto' : 'smooth' }); });
             if (window.ResizeObserver) { const ro = new ResizeObserver(() => this.moreUpd()); ro.observe(pn); pn.querySelectorAll(':scope > .lc-sr__info, :scope > .lc-sr__slabwrap').forEach((c) => ro.observe(c)); }
           } }
