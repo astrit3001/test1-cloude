@@ -354,6 +354,7 @@
           <button type="button" class="lc-sr__nav" data-zprev aria-label="Vorheriger Raum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <span data-z-i></span>
           <button type="button" class="lc-sr__nav" data-znext aria-label="Nächster Raum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="lc-sr__more" data-zmore tabindex="-1" aria-hidden="true" aria-label="Weitere Infos und Links anzeigen"><span>Mehr</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
         </div>
       </div>
       <div class="lc-sr__spots" data-spots-layer></div>
@@ -933,7 +934,7 @@
         const inImg = (t) => { const r = this.$('[data-spots-layer]').getBoundingClientRect(); return t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom; };
         zm.addEventListener('touchstart', (e) => {
           const t = e.touches[0]; sx = t.clientX; sy = t.clientY; panned = false;
-          onImg = window.innerWidth < 850 && e.touches.length === 1 && inImg(t) && !e.target.closest('.lc-sr__card');
+          onImg = window.innerWidth < 850 && e.touches.length === 1 && inImg(t) && !e.target.closest('.lc-sr__card, .lc-sr__info, .lc-sr__znav'); // im Textbereich scrollt der Finger den Text, nicht das Bild
           const p = this.pan || { x: 0, y: 0 }; px0 = p.x; py0 = p.y;
         }, { passive: true });
         zm.addEventListener('touchmove', (e) => {
@@ -947,9 +948,17 @@
         zm.addEventListener('touchend', (e) => {
           if (sx === null) return;
           const dx = e.changedTouches[0].clientX - sx;
-          if (!panned && Math.abs(dx) > 60 && !e.target.closest('a, button')) this.zstep(dx < 0 ? 1 : -1);
+          if (!panned && Math.abs(dx) > 60 && !e.target.closest('a, button, .lc-sr__look')) this.zstep(dx < 0 ? 1 : -1);
           sx = null;
         }, { passive: true });
+        // Handy: Hinweis "Mehr", solange unten im Infobereich noch Inhalt steht
+        { const pn = zm.querySelector('.lc-sr__panel'), more = this.$('[data-zmore]');
+          this.moreUpd = () => { if (!pn || !more || zm.hidden) return; const on = pn.scrollHeight - pn.scrollTop - pn.clientHeight > 8; zm.classList.toggle('is-more', on); more.tabIndex = on ? 0 : -1; more.setAttribute('aria-hidden', on ? 'false' : 'true'); };
+          if (pn && more) {
+            pn.addEventListener('scroll', this.moreUpd, { passive: true });
+            more.addEventListener('click', (e) => { e.stopPropagation(); pn.scrollTo({ top: pn.scrollHeight, behavior: this.reduce ? 'auto' : 'smooth' }); });
+            if (window.ResizeObserver) { const ro = new ResizeObserver(() => this.moreUpd()); ro.observe(pn); pn.querySelectorAll(':scope > .lc-sr__info, :scope > .lc-sr__slabwrap').forEach((c) => ro.observe(c)); }
+          } }
       }
       hit(x) {
         // welches Bild liegt unter dem Zeiger? (vorderstes zuerst)
@@ -1015,6 +1024,7 @@
         back.onload = () => { back.classList.add('is-on'); front.classList.remove('is-on'); this.place(); };
         back.alt = d.title;
         if (front.getAttribute('src') !== d.hi) back.src = d.hi;
+        if (this.moreUpd) requestAnimationFrame(() => this.moreUpd());
       }
       // Waschtisch, Badmöbel, Tisch, Duschboard: passende Konfiguratoren; Preis live aus dem Shop
       extra(d) {
@@ -1561,6 +1571,7 @@
     .lc-sr__zoom .lc-sr__slabwrap { position: relative; top: auto; left: auto; order: -1; align-self: flex-start; flex-direction: row; margin: 64px 0 0; }
     .lc-sr__zoom .lc-sr__slabwrap { flex-wrap: wrap; max-width: 100%; } /* Muster-Zeile bricht um statt seitlich ueberzustehen */
     .lc-sr__zoom .lc-sr__slabcap, .lc-sr__zoom .lc-smx__tag, .lc-sr__zoom .lc-sr__btn { white-space: normal; }
+    .lc-sr__zoom .lc-sr__info, .lc-sr__zoom .lc-sr__info > * { min-width: 0; max-width: 100%; } /* breite Listen (Aehnlich bei uns) schieben den Text nicht ueber den Rand */
     .lc-sr__zoom .lc-sr__znav { position: sticky; bottom: 0; left: auto; right: auto; flex: none; align-self: stretch; gap: 10px; margin: 0 -20px; padding: 14px 20px 18px; background: linear-gradient(0deg, rgba(10,9,8,.96) 55%, rgba(10,9,8,0)); }
   }
   .lc-sr__zback { display: none; }
@@ -1600,6 +1611,17 @@
     .lc-sr .lc-sr__zoom.is-look .lc-sr__shade { background: linear-gradient(0deg, rgba(10,9,8,.97) 0%, rgba(10,9,8,.95) 57%, rgba(10,9,8,0) 58%); }
     .lc-sr .lc-sr__zoom.is-look .lc-sr__zt { font-size: 22px; }
   }
+  /* Handy: Hinweis "Mehr" ueber der unteren Leiste, solange unten noch Inhalt steht */
+  .lc-sr__more { display: none; }
+  @media (max-width: 849px) {
+    .lc-sr__zoom .lc-sr__more { display: inline-flex; align-items: center; gap: 6px; position: absolute; left: 50%; bottom: calc(100% - 6px); transform: translate(-50%, 6px); padding: 7px 14px; border: 1px solid rgba(244,239,231,.35); border-radius: 999px; background: rgba(20,18,16,.78); color: #f4efe7; font: inherit; font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: .06em; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .lc-sr__zoom.is-more .lc-sr__more { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+    .lc-sr__zoom .lc-sr__more svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: lcSrMore 1.6s ease-in-out infinite; }
+  }
+  @keyframes lcSrMore { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  @media (prefers-reduced-motion: reduce) { .lc-sr__zoom .lc-sr__more svg { animation: none; } }
+  /* Handy: Textblock der Detailansicht nie breiter als der Bildschirm (sonst schiebt die Liste "Aehnlich bei uns" ihn links aus dem Bild) */
+  @media (max-width: 849px) { .lc-sr .lc-sr__zoom .lc-sr__info { width: 100%; max-width: 100%; align-self: stretch; } }
 </style>
 
 {% schema %}
