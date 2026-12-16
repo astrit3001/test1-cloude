@@ -469,9 +469,11 @@
         for (let i = r.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [r[i], r[k]] = [r[k], r[i]]; }
         // Bilder ohne Waschtisch oder Dusche (Friseur-Ecke, Kuecheninsel, Bar-Theke, Empfangstheke) – nicht in „Sanitär“, kein Waschtisch-Punkt
         const sanOut = new Set(['VVFN2798BI50000_AGATE_GREY_AMB_3_AGATE_GREY_AMB_3_SZ1.jpg', 'VVFN3643BI57869_NOX_GRAPHITE_AMB_4_NOX_GRAPHITE_AMB_4_SZ1.jpg', 'NAVIGLI-PORTADA-1.jpg', 'ats-revel-raumansicht-109.jpg']);
+        // falsch einsortierte Bilder: Kuecheninsel und Bar-Theke nach Kueche, Empfangstheke und Friseur-Ecke nach Gewerbe (statt Bad)
+        const reG = { 'ats-revel-raumansicht-109.jpg': 'kueche', 'VVFN3643BI57869_NOX_GRAPHITE_AMB_4_NOX_GRAPHITE_AMB_4_SZ1.jpg': 'kueche', 'NAVIGLI-PORTADA-1.jpg': 'gewerbe', 'VVFN2798BI50000_AGATE_GREY_AMB_3_AGATE_GREY_AMB_3_SZ1.jpg': 'gewerbe' };
         r.forEach(([fn, pi, gc, f0]) => {
           const f = sanOut.has(fn) ? '' : f0;
-          const p = j.p[pi], g = G[gc]; if (!p || !g) return;
+          const p = j.p[pi], g = reG[fn] || G[gc]; if (!p || !g) return;
           const li = document.createElement('li'), b = document.createElement('button');
           b.type = 'button'; b.className = 'lc-sr__item'; b.setAttribute('data-item', '');
           Object.assign(b.dataset, { id: '', key: fn, group: g, projekt: pj[g] || 'wohnen', planLabel: g === 'gewerbe' ? 'Projekt anfragen' : '',
