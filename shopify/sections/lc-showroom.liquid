@@ -418,7 +418,7 @@
           // Punkte auf Herstellerbildern (assets/lc-punkte.json): { h: [Produkt-Handles], p: { datei: [[x, y, Handle-Nr., Varianten-ID], …] } }
           // Titel, Preis und Bild kommen live aus den Produkten, damit Preisänderungen im Shop sofort stimmen.
           const pk = (this.dataset.punkte ? fetch(this.dataset.punkte).then((r) => (r.ok ? r.json() : {})) : Promise.resolve({}))
-            .then((pt) => Promise.all((pt.h || []).map((h) => fetch('/products/' + h + '.js').then((r) => (r.ok ? r.json() : null)).catch(() => null)))
+            .then((pt) => Promise.all((pt.h || []).map((h) => (pt.d && pt.d[h]) ? null : fetch('/products/' + h + '.js').then((r) => (r.ok ? r.json() : null)).catch(() => null)))
               .then((prods) => ({ pt, prods })))
             .catch(() => ({ pt: {}, prods: [] }));
           fetch(this.dataset.src).then((r) => r.text()).then((t) => {
@@ -447,6 +447,9 @@
         Object.keys(P).forEach((fn) => {
           if (sim.p[fn]) return;
           const l = P[fn].map(([x, y, hi, id]) => {
+            // Produkte ohne Preis (Zenon, Cifre Imagine): Titel und Bild stehen direkt in lc-punkte.json (d), Preis auf Anfrage
+            const hd = pt.h && pt.h[hi], dd = hd && pt.d && pt.d[hd];
+            if (dd) { const [s2, a2] = String(dd[0]).split(' – '); return { x, y, a: 1, t: a2 || dd[0], k: a2 ? s2 : '', p: 'Preis auf Anfrage', u: '/products/' + hd, i: img(dd[1]) }; }
             const pr = prods[hi]; if (!pr) return null;
             const v = (pr.variants || []).find((w) => w.id === id); if (!v) return null;
             const [ser, art] = String(pr.title).split(' – ');
@@ -472,26 +475,35 @@
         const sanOut = new Set(['VVFN2798BI50000_AGATE_GREY_AMB_3_AGATE_GREY_AMB_3_SZ1.jpg', 'VVFN3643BI57869_NOX_GRAPHITE_AMB_4_NOX_GRAPHITE_AMB_4_SZ1.jpg', 'NAVIGLI-PORTADA-1.jpg', 'ats-revel-raumansicht-109.jpg']);
         // falsch einsortierte Bilder (Inhalt des Fotos passt nicht zur Rubrik des Herstellers) – Datei → Rubrik
         const reG = { 'ats-revel-raumansicht-109.jpg': 'kueche', 'VVFN3643BI57869_NOX_GRAPHITE_AMB_4_NOX_GRAPHITE_AMB_4_SZ1.jpg': 'kueche', 'NAVIGLI-PORTADA-1.jpg': 'gewerbe', 'VVFN2798BI50000_AGATE_GREY_AMB_3_AGATE_GREY_AMB_3_SZ1.jpg': 'gewerbe', 'VVFN487BI22874_PIEMONTE7_5X15APE_WHITE_AMB_9_PIEMONTE7_5X15APE_WHITE_AMB_9_SZ1.jpg': 'kueche', 'VVFN3071BI52626_REEF_WHITE_AMB_5_REEF_WHITE_AMB_5_SZ1.jpg': 'gewerbe', 'azuvi-jurassic-1.jpg': 'wohnen', 'upload-1792385463439.jpg': 'gewerbe', 'seranit-spectra-kueche.png': 'outdoor', 'lc-02a610fdab2a08.jpg': 'wohnen', 'ats-assoluto-raumansicht-142.jpg': 'gewerbe', 'TECHSTONE-PORTADA_85b9c361-d741-40f2-80f4-f82a333b5ca7.jpg': 'bad', 'azuvi-rovere-1.jpg': 'outdoor', 'generated_MARCA_CORONA_Contract_Logos_Greige_60x60_Esterno.jpg.1400x1400_q85.jpg': 'outdoor', 'qua-ark-black-original-hersteller-3.jpg': 'gewerbe', 'hf_20261025_150052_6fd327b4-5a69-4bd1-ad71-34dc013536cf.png': 'gewerbe', 'qua-canyon-grigio-original-hersteller-1.jpg': 'gewerbe', 'seranit-extreme-terrasse.png': 'kueche', 'VVFN2254BI43057_ARGILLAE_FUMO_AMB_11_ARGILLAE_FUMO_AMB_11_SZ1.jpg': 'bad', 'lc-sr-seranit-015.jpg': 'wohnen', 'generated_MarcaCorona-Calcecreta-Argilla-Bisque-Dining.jpg.1400x1400_q85.jpg': 'kueche', 'qua-canyon-oro-original-hersteller-1.jpg': 'bad', 'qua-luna-offwhite-original-hersteller-1.jpg': 'outdoor', 'generated_4D_SPA_Diamond_P1.jpg.1400x1400_q85.jpg': 'schlafen', 'Amb_Maison_grigio_60-1300x920.jpg': 'wohnen', 'lc-sr-villa-053.jpg': 'gewerbe', 'lc-sr-cifre-036.jpg': 'schlafen', 'amb-20-LANCE.jpg': 'gewerbe', 'la-fenice-norbistone-anwendung.jpg': 'gewerbe', 'lc-sr-cifre-008.jpg': 'bad', 'VVFN1252BI32866_CALACATTA_BORGHINI_AMB_1_CALACATTA_BORGHINI_AMB_1_SZ1.jpg': 'gewerbe', 'hf_20261025_144548_55eceef3-4a18-4265-b5fc-314c99927dbd.png': 'gewerbe', 'lc-sr-lafenice-012.jpg': 'outdoor', 'hf_20261025_143649_dd345165-1ced-4053-9410-fcf4bf467623.png': 'gewerbe', 'lc-sr-villa-034.jpg': 'gewerbe', 'la-fenice-walk-materials-anwendung.jpg': 'gewerbe', 'qua-luna-copper-original-hersteller-3.jpg': 'gewerbe', 'hf_20261025_145201_5d526bc0-ccba-43e0-9219-729b492be5b5.png': 'gewerbe', 'ats-luxe-slabs-ats-katalog.jpg': 'gewerbe', 'bien-joya-original-raumaufnahme.jpg': 'kueche', 'portadas-web-21_MARMORA.jpg': 'gewerbe' };
+        // doppelte Bilder (gleiches Foto zweimal in der Liste) – nur einmal zeigen
+        const dupOut = new Set(['lc-sr-lafenice-013.jpg', 'lc-sr-villa-003.jpg', 'NAVIGLI-PORTADA-1.jpg']);
+        // Vitacer-Katalogseiten: zugeschnittenes Foto ohne Schriftzug und Rahmen – Datei → [neue Datei, links %, oben %, Breite %, Höhe %] im Original
+        const cut = {'portadas-web-21_AMBERLY.jpg': ['lc-sr-vit-46.jpg', 9.85, 8.22, 80.29, 75.66], 'SAFFIRE-PORTADA_50c28762-d3be-4aed-a55d-6f3eb673912f.jpg': ['lc-sr-vit-54.jpg', 0.0, 10.02, 81.81, 81.98], 'CARRIERE-PORTADA-1_629fb3f8-977d-44f0-9ea6-553839681018.jpg': ['lc-sr-vit-59.jpg', 0.0, 10.02, 81.81, 81.98], 'BANNAU-PORTADA_b2ea510a-5c3a-4131-90fd-6529d19df155.jpg': ['lc-sr-vit-65.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_MARMORA.jpg': ['lc-sr-vit-67.jpg', 9.85, 8.18, 80.29, 75.73], 'CRYSTALLO-PORTADA_dbbc4731-8cc1-4e72-9aeb-bd20546093ee.jpg': ['lc-sr-vit-81.jpg', 0.0, 10.02, 81.81, 81.98], 'CHRONO-PORTADA_b596f01d-9a00-4ba7-84f3-b4ffe6b07579.jpg': ['lc-sr-vit-124.jpg', 0.0, 10.02, 81.81, 81.98], 'MARMORA-PORTADA.jpg': ['lc-sr-vit-167.jpg', 0.0, 10.02, 81.81, 81.98], 'EREN-PORTADA_3c730094-ad51-4812-9c1c-9d53903496ae.jpg': ['lc-sr-vit-176.jpg', 0.0, 10.02, 81.81, 81.98], 'VARENNA-PORTADA.jpg': ['lc-sr-vit-199.jpg', 0.0, 10.02, 81.81, 81.98], 'DOZZA-PORTADA_e7574b56-d48e-4de6-a425-5027c1c6c2c8.jpg': ['lc-sr-vit-201.jpg', 0.0, 10.02, 81.81, 81.98], 'TECHSTONE-PORTADA_85b9c361-d741-40f2-80f4-f82a333b5ca7.jpg': ['lc-sr-vit-231.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_LACOCK.jpg': ['lc-sr-vit-267.jpg', 9.85, 8.22, 80.29, 75.66], 'portadas-web-21_ADVANCE-scaled.jpg': ['lc-sr-vit-269.jpg', 9.83, 8.2, 80.35, 75.7], 'portadas-web-21_CASK.jpg': ['lc-sr-vit-292.jpg', 9.85, 8.18, 80.29, 75.73], 'ARGILE-PORTADA_68071b49-0f5e-4b90-8f55-ec6beee72f1b.jpg': ['lc-sr-vit-296.jpg', 0.0, 10.02, 81.81, 81.98], 'ARKWOOD-PORTADA.jpg': ['lc-sr-vit-355.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_CHRONO.jpg': ['lc-sr-vit-367.jpg', 9.85, 8.22, 80.29, 75.66], 'LACOCK-PORTADA.jpg': ['lc-sr-vit-388.jpg', 0.0, 10.02, 81.81, 81.98], 'HAYDEN-PORTADA_134ac195-0c2b-48ab-b4c3-fd22ec24cb22.jpg': ['lc-sr-vit-390.jpg', 0.0, 10.02, 81.81, 81.98], 'AMBERLY-PORTADA.jpg': ['lc-sr-vit-394.jpg', 0.0, 10.02, 81.81, 81.98], 'INDAH-PORTADA.jpg': ['lc-sr-vit-413.jpg', 0.0, 10.02, 81.81, 81.98], 'SELANDIA-PORTADA.jpg': ['lc-sr-vit-448.jpg', 0.0, 10.02, 81.81, 81.98], 'CASK-PORTADA-1.jpg': ['lc-sr-vit-454.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_CRYSTALLO.jpg': ['lc-sr-vit-455.jpg', 9.85, 8.22, 80.29, 75.66], 'portadas-web-21_ARKWOOD-scaled.jpg': ['lc-sr-vit-483.jpg', 9.83, 8.2, 80.35, 75.7], '2025-09-29_argile-natural.jpg': ['lc-sr-vit-493.jpg', 0.0, 0.0, 38.03, 100.0], 'BANNAU-PORTADA-1.jpg': ['lc-sr-vit-551.jpg', 0.0, 10.02, 81.81, 81.98], 'GEMSTONE-PORTADA.jpg': ['lc-sr-vit-581.jpg', 0.0, 10.02, 81.81, 81.98], 'ALTIERI-PORTADA.jpg': ['lc-sr-vit-643.jpg', 0.0, 10.02, 81.81, 81.98], 'FEELWOOD-PORTADA.jpg': ['lc-sr-vit-674.jpg', 0.0, 10.02, 81.81, 81.98], '2025-09-29_dozza.jpg': ['lc-sr-vit-686.jpg', 61.93, 0.0, 38.07, 100.0], 'ETERNAL-PORTADA_1baefb75-0740-4b70-8799-c8cab24fee27.jpg': ['lc-sr-vit-687.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_TECHSTONE-scaled.jpg': ['lc-sr-vit-692.jpg', 9.83, 8.2, 80.35, 75.7], 'portadas-web-21_saffire.jpg': ['lc-sr-vit-843.jpg', 9.85, 8.22, 80.29, 75.66], 'NAVIGLI-PORTADA.jpg': ['lc-sr-vit-941.jpg', 0.0, 10.02, 81.81, 81.98], 'KORU-PORTADA.jpg': ['lc-sr-vit-942.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_GEMSTONE.jpg': ['lc-sr-vit-950.jpg', 9.85, 8.22, 80.29, 75.66], 'portadas-web-21_LEBLANC.jpg': ['lc-sr-vit-965.jpg', 9.85, 8.22, 80.29, 75.66], 'portadas-web-21_CARRIERE.jpg': ['lc-sr-vit-974.jpg', 9.85, 8.22, 80.29, 75.66], 'KALON-PORTADA.jpg': ['lc-sr-vit-976.jpg', 0.0, 10.02, 81.81, 81.98], 'ADVANCE-PORTADA-1.jpg': ['lc-sr-vit-1033.jpg', 0.0, 10.02, 81.81, 81.98], 'portadas-web-21_SONDER.jpg': ['lc-sr-vit-1053.jpg', 9.85, 8.22, 80.29, 75.66], 'SONDER-PORTADA_8e534919-6fa4-4e0c-9092-88b44a5924ad.jpg': ['lc-sr-vit-1141.jpg', 0.0, 10.02, 81.81, 81.98], 'MISSOURI-PORTADA_efb0147f-5e73-44e9-837e-c0b69b246a68.jpg': ['lc-sr-vit-1178.jpg', 0.0, 10.02, 81.81, 81.98], 'AVORIO-PORTADA_79b0b270-07f1-4dda-bf73-d1462cfd8166.jpg': ['lc-sr-vit-1218.jpg', 0.0, 10.02, 81.81, 81.98]};
         r.forEach(([fn, pi, gc, f0]) => {
+          if (dupOut.has(fn)) return;
           const f = sanOut.has(fn) ? '' : f0;
           const p = j.p[pi], g = reG[fn] || G[gc]; if (!p || !g) return;
+          const c = cut[fn], src = c ? c[0] : fn;
+          // Punkte auf das zugeschnittene Bild umrechnen; Punkte außerhalb fallen weg
+          const mv = (x, y) => (c ? [Math.round((x - c[1]) / c[3] * 1000) / 10, Math.round((y - c[2]) / c[4] * 1000) / 10] : [x, y]);
+          const inb = (q) => q[0] >= 0 && q[0] <= 100 && q[1] >= 0 && q[1] <= 100;
           const li = document.createElement('li'), b = document.createElement('button');
           b.type = 'button'; b.className = 'lc-sr__item'; b.setAttribute('data-item', '');
           Object.assign(b.dataset, { id: '', key: fn, group: g, projekt: pj[g] || 'wohnen', planLabel: g === 'gewerbe' ? 'Projekt anfragen' : '',
             title: p[1], vendor: j.v[p[2]] || '', url: '/products/' + p[0], handle: p[0], word: W[g], price: '', varies: '', formats: '',
-            colors: '', img: F + fn + '?width=900', hi: F + fn + '?width=2200', tex: '', flag: f || '' });
-          const wp = f === 'wt' && this.wtp && this.wtp[fn];
+            colors: '', img: F + src + '?width=900', hi: F + src + '?width=2200', tex: '', flag: f || '' });
+          const wp0 = f === 'wt' && this.wtp && this.wtp[fn], wp = wp0 && mv(wp0[0], wp0[1]);
           // Waschtisch im Bild → eigener Punkt, führt in den Waschtisch-Konfigurator mit dieser Fliese
-          const sl = (P[fn] || []).concat(wp ? [{ x: wp[0], y: wp[1], t: 'Waschtisch in dieser Fliese', k: 'Waschtisch nach Maß', p: 'Maße & Preis im Konfigurator',
+          const sl = (P[fn] || []).map((s) => { const q = mv(s.x, s.y); return inb(q) ? Object.assign({}, s, { x: q[0], y: q[1] }) : null; }).filter(Boolean).concat(wp && inb(wp) ? [{ x: wp[0], y: wp[1], t: 'Waschtisch in dieser Fliese', k: 'Waschtisch nach Maß', p: 'Maße & Preis im Konfigurator',
             u: '/pages/konfigurator-waschtisch-arbeitsplatte?lck_fliese=' + encodeURIComponent(this.tileName({ title: p[1], vendor: j.v[p[2]] || '' })) + '#lck-root',
-            i: F + fn + '?width=500', op: wp[0] + '% ' + wp[1] + '%', l: 'Waschtisch konfigurieren' }] : []);
+            i: F + src + '?width=500', op: wp[0] + '% ' + wp[1] + '%', l: 'Waschtisch konfigurieren' }] : []);
           if (sl.length) b.dataset.spots = JSON.stringify(sl);
           const al = [];
           if (xxl.has(p[0]) && !xxlOut.has(fn)) al.push('grosskeramik');
           // Rubrik „Sanitär“: Bilder mit Waschtisch oder Dusche im Bild oder mit Sanitär-Produktpunkten
           if (f === 'wt' || f === 'du' || (P[fn] && P[fn].length)) al.push('sanitaer');
           if (al.length) b.dataset.also = al.join(',');
-          const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + fn + '?width=600';
+          const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p[1]; im.src = F + src + '?width=600';
           const sp = document.createElement('span'); sp.textContent = p[1];
           b.append(im, sp); li.appendChild(b); frag.appendChild(li);
         });
