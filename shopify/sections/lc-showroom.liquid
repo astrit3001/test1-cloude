@@ -626,8 +626,8 @@
         this.flt = f;
         const mk = this.marke || 'all';
         this.items = this.all.filter((it) => (f === 'all' || it.groups.includes(f)) && (mk === 'all' || it.brand === mk));
-        // Startbild immer ein Raumbild: am liebsten mit mehreren Produktpunkten, sonst irgendein Raumbild
-        { let k = this.items.findIndex((it) => it.d.room === '2'); if (k < 0) k = this.items.findIndex((it) => it.d.room === '1'); if (k > 0) this.items.unshift(this.items.splice(k, 1)[0]); }
+        // Startbild immer ein Raumbild: am liebsten mit mehreren Produktpunkten, sonst irgendein Raumbild, sonst (Treppen) zufällig eins ohne APE-Stufen-Produktfoto
+        { let k = this.items.findIndex((it) => it.d.room === '2'); if (k < 0) k = this.items.findIndex((it) => it.d.room === '1'); if (k < 0) { const c = []; this.items.forEach((it, i) => { if (!/PELDANO/i.test(it.d.img || '')) c.push(i); }); if (c.length) k = c[Math.floor(Math.random() * c.length)]; } if (k > 0) this.items.unshift(this.items.splice(k, 1)[0]); }
         const show = new Set(this.items.map((it) => (f === 'all' ? it.btn : this.btns.find((b) => (b.dataset.key || b.dataset.id) === (it.d.key || it.d.id) && (b.dataset.group === f || String(b.dataset.also || '').split(',').includes(f))))));
         this.btns.forEach((b) => { b.parentElement.hidden = !show.has(b); });
         this.n = this.items.length;
