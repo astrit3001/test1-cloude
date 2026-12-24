@@ -1,0 +1,16 @@
+.lc-ext{background:#fff;color:#1c1b19;font-family:inherit}
+:where(.lc-ext) label{display:revert;gap:normal;font-size:inherit;font-weight:inherit}
+:where(.lc-ext) :is(input,select,textarea){width:auto;min-width:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:inherit}
+:where(.lc-ext) canvas{width:auto;height:auto;display:revert;background:none}
+:where(.lc-ext) details{background:none;border:0}
+:where(.lc-ext) summary{padding:revert;font-weight:revert}
+:where(.lc-ext) details p{padding:revert;color:inherit}
+:where(.lc-ext) dialog{background:revert;color:revert;max-width:revert;max-height:revert}
+:where(.lc-ext) dialog img{max-width:100%;max-height:none;margin:0}
+:where(.lc-ext) dialog div{display:revert;padding:0}
+:where(.lc-ext) dialog p{text-align:revert;font-size:inherit}
+:where(.lc-ext) dialog button{min-width:0;min-height:0;background:revert;color:revert;border:revert;font-size:inherit}
+:where(.lc-ext) :is(h1,h2,h3){margin:revert;line-height:revert;font-size:revert}
+:where(.lc-ext) p{margin:revert}
+:where(.lc-ext) img{max-width:revert;display:revert}
+:root{--lc-serif:"Avenir Next",Avenir,"Century Gothic","Segoe UI",system-ui,sans-serif}
