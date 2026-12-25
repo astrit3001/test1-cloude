@@ -29,6 +29,7 @@ Kunde: Handwerksbetrieb (Fliesen, Mikrozement, Trockenbau, Bodenbeläge). Ziel d
 ## Stil-Regeln
 
 - 1080×1920, 30 fps, H.264, stille Tonspur (Musik fügt der Nutzer in Instagram hinzu).
+- **Zittern/Flattern ist ein K.-o.-Kriterium** (Nutzer-Feedback Bellavue-Reel: „kacke, zittert und flattert zu viel"). Vor dem Schneiden jede Aufnahme auf Wackeln prüfen. Verwackelte Clips zuerst stabilisieren (ffmpeg `vidstabdetect`/`vidstabtransform`, sonst `deshake`) und danach erneut ansehen; bleibt es unruhig, Clip weglassen und lieber Fotos (mit ruhigem Zoom) oder nur die ruhigsten 1–2 Sekunden nehmen. Unruhige Handyschwenks nie in halber Geschwindigkeit strecken – das macht das Flattern sichtbarer. Im Kontrollschritt ausdrücklich auf Zittern prüfen und dem Nutzer vorher sagen, wenn das Material zu wackelig ist.
 - Vorher-Videos sind oft schnell geschwenkt → **halbe Geschwindigkeit** (`clip ... 0.5`), interpoliert. Verwischte Stellen meiden, ruhigere Sekunde wählen.
 - Text-Stil passend zum Wunsch: elegant (`tx_elegant`, Serif, ohne Kasten) **oder** kräftig (`tx_bold`, rot `0xD32F2F@0.95` = Vorher, grün `0x2E7D32@0.95` = Nachher).
 - Text nur in sicheren Zonen: Hauptzeile y≈330–500 oder Bildmitte y≈820–1000; unten nicht tiefer als y≈1500 (Instagram-Beschriftung), rechts Platz für Icons lassen.
