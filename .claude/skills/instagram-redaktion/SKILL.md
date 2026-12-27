@@ -9,7 +9,7 @@ Ziel: mehr Follower **und** mehr Anfragen (Showroom-Termin, WhatsApp, Konfigurat
 
 ## Feste Fakten (geprüft am 03.11.2026)
 
-- Blotato-Konto: **ein** Instagram-Konto `astrit.llukaj` (accountId `83191`). Vor jedem Posten trotzdem `blotato_list_accounts` aufrufen – IDs ändern sich, wenn neu verbunden wird.
+- Blotato-Konten (Stand 27.12.2026): Instagram `astrit.llukaj` (accountId `83191`) und Facebook-Seite „Unik Fliesen“ (accountId `73951`, pageId `364416300809022`). TikTok noch nicht verbunden. **Astrit 27.12.2026: Freigegebenes geht auf alle verbundenen Kanäle (Instagram, Facebook, TikTok)** – trotzdem vor jedem Post fragen, erst nach seinem „ok“ posten. TikTok: nur Videos ohne Chartmusik (Astrit musste schon einmal wegen Musikrechten zahlen); isAiGenerated true bei KI-Bildern. Vor jedem Posten trotzdem `blotato_list_accounts` aufrufen – IDs ändern sich, wenn neu verbunden wird.
 - LunaCeram (lunaceram.com): Fliesen aus Spanien & Italien, Feinsteinzeug, XXL-Formate, Holz- und Marmoroptik, Terrassenplatten. Marken: Navarti, AZUVI, Vitacer, APE Grupo, Energieker, Marca Corona. Showroom in **Rheine**. Online-Konfigurator/Badplaner, Angebot, Beratung per WhatsApp. Verlegung über Partner **Unik Fliesen GmbH**.
 - Neue Fakten (Preise, Aktionen, Lieferzeiten) nur aus der Website oder vom Nutzer – nie aus dem Gedächtnis.
 
