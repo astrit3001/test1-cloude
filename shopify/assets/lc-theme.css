@@ -1,0 +1,513 @@
+/* LunaCeram – Black & Gold */
+:root {
+  --lc-black: #111111;
+  --lc-gold: #b8955a;
+  --lc-gold-light: #d4b47a;
+  --lc-gold-text: #8a6a3a;
+  --lc-cream: #f7f4ef;
+  --lc-sand: #e9e1d6;
+  --lc-text: #1c1b19;
+  --lc-muted: #6f675c;
+  --lc-card: #ffffff;
+  --lc-border: #e4dccf;
+  --lc-green: #2e7d32;
+  --lc-radius: 2px;
+  --lc-radius-lg: 4px;
+  --lc-shadow: 0 1px 2px rgba(17, 17, 17, 0.06);
+  --lc-serif: var(--font-heading--family, 'Playfair Display', Georgia, serif);
+}
+
+.lc-wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+.lc-section { padding: 32px 0; color: var(--lc-text); }
+.lc-section *, .lc-section *::before, .lc-section *::after { box-sizing: border-box; }
+.lc-section h2, .lc-section h3, .lc-slide__title, .lc-hero__box h2 { font-family: var(--lc-serif); font-weight: 400; letter-spacing: .01em; }
+
+/* Buttons */
+.lc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: var(--lc-radius); border: 1px solid var(--lc-black);
+  background: var(--lc-black); color: #fff !important; text-decoration: none;
+  font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; line-height: 1.2; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.lc-btn:hover { background: var(--lc-gold); border-color: var(--lc-gold); color: var(--lc-black) !important; }
+.lc-btn--light { background: #fff; border-color: #fff; color: var(--lc-black) !important; }
+.lc-btn--light:hover { background: var(--lc-gold); border-color: var(--lc-gold); }
+.lc-btn--orange { background: var(--lc-gold); border-color: var(--lc-gold); color: var(--lc-black) !important; }
+.lc-btn--orange:hover { background: var(--lc-gold-light); border-color: var(--lc-gold-light); }
+.lc-btn--block { width: 100%; }
+
+/* Heading with fine gold lines */
+.lc-heading { display: flex; align-items: center; gap: 24px; margin: 0 0 26px; }
+.lc-heading::before, .lc-heading::after { content: ""; flex: 1; height: 1px; background: var(--lc-gold); opacity: .7; }
+.lc-heading h2 { margin: 0; font-size: clamp(26px, 3.2vw, 38px); color: var(--lc-black); text-align: center; line-height: 1.15; }
+.lc-subheading { font-family: var(--lc-serif); font-size: 24px; font-weight: 400; margin: 0 0 14px; color: var(--lc-black); }
+
+/* Carousel shell */
+.lc-carousel { position: relative; }
+.lc-track {
+  display: grid; grid-auto-flow: column; gap: 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--lc-gold) transparent;
+  overscroll-behavior-x: contain;
+}
+.lc-track > * { scroll-snap-align: start; }
+.lc-arrow {
+  position: absolute; top: 40%; transform: translateY(-50%); z-index: 2;
+  width: 40px; height: 40px; border-radius: 50%; border: 0;
+  background: var(--lc-black); color: var(--lc-gold-light); font-size: 22px; line-height: 1;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+.lc-arrow:hover { background: var(--lc-gold); color: var(--lc-black); }
+.lc-arrow--prev { left: -10px; }
+.lc-arrow--next { right: -10px; }
+.lc-arrow[disabled] { opacity: 0; pointer-events: none; }
+@media (max-width: 749px) { .lc-arrow { display: none; } }
+
+/* Topbar */
+.lc-topbar { background: var(--lc-black); color: #e9e1d6; font-size: 12px; letter-spacing: .04em; border-bottom: 1px solid rgba(184,149,90,.35); }
+.lc-topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; }
+.lc-topbar__inner::-webkit-scrollbar { display: none; }
+.lc-topbar__item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: inherit; text-decoration: none; }
+.lc-topbar__item:hover { color: var(--lc-gold-light); }
+.lc-topbar__item svg { width: 15px; height: 15px; flex: none; color: var(--lc-gold); }
+.lc-topbar__item--phone { font-weight: 600; color: var(--lc-gold-light); }
+
+/* Hero */
+.lc-hero__grid { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 989px) { .lc-hero__grid { grid-template-columns: 1fr; } }
+.lc-slider { position: relative; border-radius: var(--lc-radius-lg); overflow: hidden; background: #1a1a1a; aspect-ratio: 16 / 9; }
+.lc-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+.lc-slide.is-active { opacity: 1; pointer-events: auto; }
+.lc-slide img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+.lc-slide__overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 24px 24px 56px; text-align: center; color: #fff;
+  background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0) 55%);
+}
+.lc-slide__overlay:empty { display: none; }
+.lc-slide__kicker { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; color: var(--lc-gold-light); margin-bottom: 8px; }
+.lc-slide__title { font-size: clamp(26px, 3.4vw, 42px); margin: 0 0 18px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.lc-dots { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; z-index: 2; }
+.lc-dot { width: 26px; height: 2px; border-radius: 0; border: 0; background: rgba(255,255,255,.5); cursor: pointer; padding: 0; }
+.lc-dot.is-active { background: var(--lc-gold-light); }
+.lc-hero__box {
+  background: var(--lc-black); color: #e9e1d6; border-radius: var(--lc-radius-lg); border: 1px solid rgba(184,149,90,.4);
+  padding: 30px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px;
+}
+.lc-hero__box h2 { color: var(--lc-gold-light); margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; }
+.lc-hero__box .lc-hero__sub { font-size: 11px; letter-spacing: .35em; text-transform: uppercase; color: #e9e1d6; margin-top: -4px; }
+.lc-hero__box .lc-hero__sub::after { content: ""; display: block; width: 60px; height: 1px; background: var(--lc-gold); margin: 14px auto 0; }
+.lc-hero__box p { margin: 0; font-size: 15px; line-height: 1.6; opacity: .9; }
+.lc-hero__usps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 6px; }
+.lc-hero__usp {
+  border: 1px solid rgba(184,149,90,.45); border-radius: var(--lc-radius); padding: 8px;
+  font-size: 12px; letter-spacing: .05em; color: #e9e1d6; text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 38px;
+}
+a.lc-hero__usp:hover { background: rgba(184,149,90,.15); color: #fff; }
+
+/* Tiles */
+.lc-tile {
+  position: relative; display: block; width: 220px; aspect-ratio: 3 / 4; border-radius: var(--lc-radius-lg);
+  overflow: hidden; background: var(--lc-sand); text-decoration: none;
+}
+.lc-tile img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; display: block; transition: transform .6s ease; }
+.lc-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,0) 50%); }
+.lc-tile:hover img { transform: scale(1.05); }
+.lc-tile__label {
+  position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1;
+  color: #fff; font-family: var(--lc-serif); font-size: 18px; line-height: 1.2;
+}
+.lc-tile__label::after { content: ""; display: block; width: 28px; height: 1px; background: var(--lc-gold-light); margin-top: 8px; transition: width .3s ease; }
+.lc-tile:hover .lc-tile__label::after { width: 56px; }
+@media (max-width: 749px) { .lc-tile { width: 165px; } }
+
+/* Image + text */
+.lc-it { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.lc-it--reverse .lc-it__media { order: 2; }
+@media (max-width: 849px) { .lc-it { grid-template-columns: 1fr; } .lc-it--reverse .lc-it__media { order: 0; } }
+.lc-it__media { position: relative; border-radius: var(--lc-radius-lg); overflow: hidden; min-height: 320px; background: var(--lc-sand); }
+.lc-it__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lc-it__media .lc-slide__overlay { padding-bottom: 30px; }
+.lc-it__box { background: var(--lc-black); color: #e9e1d6; border-radius: var(--lc-radius-lg); padding: 40px 36px; display: flex; flex-direction: column; justify-content: center; }
+.lc-it__box h2 { color: #fff; margin: 0; font-size: 34px; line-height: 1.15; }
+.lc-it__box h3 { color: var(--lc-gold-light); margin: 8px 0 18px; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
+.lc-it__box .lc-it__text { font-size: 15px; line-height: 1.7; }
+.lc-it__box .lc-it__text p { margin: 0 0 12px; }
+.lc-it__box .lc-btn { align-self: flex-start; margin-top: 10px; background: var(--lc-gold); border-color: var(--lc-gold); color: var(--lc-black) !important; }
+.lc-it__box .lc-btn:hover { background: #fff; border-color: #fff; }
+.lc-it--light .lc-it__box { background: #fff; color: var(--lc-text); border: 1px solid var(--lc-border); }
+.lc-it--light .lc-it__box h2 { color: var(--lc-black); }
+.lc-it--light .lc-it__box h3 { color: var(--lc-gold-text); }
+.lc-it--light .lc-it__box .lc-btn { background: var(--lc-black); border-color: var(--lc-black); color: #fff !important; }
+.lc-it--light .lc-it__box .lc-btn:hover { background: var(--lc-gold); border-color: var(--lc-gold); color: var(--lc-black) !important; }
+
+/* Product card */
+.lc-pcard {
+  width: 270px; background: var(--lc-card); border: 1px solid var(--lc-border); border-radius: var(--lc-radius-lg);
+  display: flex; flex-direction: column; overflow: hidden; color: var(--lc-text); transition: box-shadow .25s ease, border-color .25s ease;
+}
+.lc-pcard:hover { border-color: var(--lc-gold); box-shadow: 0 8px 24px rgba(17,17,17,.08); }
+.lc-grid .lc-pcard { width: auto; }
+@media (max-width: 749px) { .lc-pcard { width: 220px; } }
+.lc-pcard__media { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--lc-cream); overflow: hidden; }
+.lc-pcard__media img, .lc-pcard__media svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; display: block; transition: transform .6s ease; }
+.lc-pcard:hover .lc-pcard__media img { transform: scale(1.04); }
+.lc-pcard__badges { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; z-index: 1; }
+.lc-badge { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; line-height: 1; padding: 6px 8px; border-radius: 0; color: #fff; background: var(--lc-black); }
+.lc-badge--orange { background: var(--lc-gold); color: var(--lc-black); }
+.lc-badge--dark { background: #fff; color: var(--lc-black); }
+.lc-pcard__body { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.lc-pcard__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.lc-chip { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--lc-border); border-radius: 0; padding: 3px 6px; color: var(--lc-muted); background: var(--lc-cream); }
+.lc-pcard__sku { font-size: 11px; color: var(--lc-muted); letter-spacing: .03em; }
+.lc-pcard__title { font-size: 14px; line-height: 1.4; margin: 0; color: var(--lc-text); text-decoration: none; }
+.lc-pcard__title strong { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lc-gold-text); font-weight: 600; margin-bottom: 2px; }
+.lc-pcard__title span { font-family: var(--lc-serif); font-size: 17px; color: var(--lc-black); font-weight: 400; }
+.lc-pcard__title:hover span { text-decoration: underline; text-decoration-color: var(--lc-gold); text-underline-offset: 3px; }
+.lc-pcard__formats { font-size: 12px; color: var(--lc-muted); }
+.lc-pcard__price { margin-top: auto; padding-top: 10px; text-align: right; border-top: 1px solid var(--lc-border); }
+.lc-pcard__price-main { color: var(--lc-black); font-size: 21px; font-weight: 600; }
+.lc-pcard__price-main small { font-size: 12px; font-weight: 500; color: var(--lc-muted); }
+.lc-pcard__price-from { font-size: 12px; color: var(--lc-muted); margin-right: 3px; }
+.lc-pcard__price-compare { display: block; font-size: 13px; color: var(--lc-muted); text-decoration: line-through; }
+.lc-pcard__note { font-size: 11px; color: var(--lc-muted); text-align: right; }
+.lc-pcard__stock { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lc-green); font-weight: 500; }
+.lc-pcard__stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.lc-pcard__stock--order { color: var(--lc-gold-text); }
+.lc-pcard__stock--out { color: #b3261e; }
+.lc-pcard form { margin: 0; }
+.lc-pcard .lc-btn { width: 100%; padding: 11px 12px; font-size: 12px; }
+
+.lc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+
+/* Brands */
+.lc-brands { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 48px; }
+.lc-brand { display: flex; align-items: center; justify-content: center; min-width: 120px; height: 56px; text-decoration: none; color: var(--lc-black); font-family: var(--lc-serif); font-size: 20px; letter-spacing: .14em; opacity: .7; transition: opacity .2s, color .2s; }
+.lc-brand:hover { opacity: 1; color: var(--lc-gold-text); }
+.lc-brand img { max-height: 48px; max-width: 160px; width: auto; height: auto; object-fit: contain; filter: grayscale(1); }
+
+/* Info cards */
+.lc-cards { display: grid; grid-template-columns: repeat(var(--lc-cols, 2), minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 849px) { .lc-cards { grid-template-columns: 1fr; } }
+.lc-card { background: #fff; border: 1px solid var(--lc-border); border-top: 2px solid var(--lc-gold); border-radius: var(--lc-radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+.lc-card__media { aspect-ratio: 16 / 9; background: var(--lc-sand); }
+.lc-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lc-card__body { padding: 24px 22px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.lc-card__body h3 { margin: 0; font-size: 24px; color: var(--lc-black); }
+.lc-card__body .lc-card__text { font-size: 14.5px; line-height: 1.7; color: var(--lc-text); }
+.lc-card__body .lc-card__text p { margin: 0 0 8px; }
+.lc-card__body .lc-btn { align-self: flex-start; margin-top: auto; }
+
+/* Global touches on Horizon */
+body { background: var(--lc-cream); }
+.header__row--top, .header__row--bottom { border-color: rgba(184,149,90,.35) !important; }
+.header__row--bottom { border-top: 1px solid rgba(184,149,90,.35); }
+.header .menu-list__link, .header__navigation-bar a { letter-spacing: .06em; }
+.price, product-price .price { color: var(--lc-black); font-weight: 600; }
+
+/* Konfigurator: deutliche Auswahl */
+lc-configurator .lc-cfg__oitem span,
+lc-configurator .lc-cfg__opt span { position: relative; border-width: 2px !important; }
+lc-configurator .lc-cfg__oitem input:checked + span,
+lc-configurator .lc-cfg__opt input:checked + span {
+  background: #111 !important; border: 2px solid #b8955a !important;
+  box-shadow: 0 0 0 3px rgba(184,149,90,.45), 0 6px 16px rgba(0,0,0,.18) !important;
+  transform: translateY(-1px);
+}
+lc-configurator .lc-cfg__oitem input:checked + span::after,
+lc-configurator .lc-cfg__opt input:checked + span::after,
+lc-configurator .lc-cfg__project input:checked + span::before {
+  content: "✓"; position: absolute; top: -10px; right: -10px; z-index: 3;
+  width: 24px; height: 24px; border-radius: 50%; background: #b8955a; color: #111;
+  font-size: 14px; font-weight: 700; line-height: 24px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+}
+lc-configurator .lc-cfg__project input:checked + span::before { top: 10px; right: 10px; width: 30px; height: 30px; line-height: 30px; font-size: 17px; }
+lc-configurator .lc-cfg__project input:checked + span { border: 3px solid #b8955a !important; box-shadow: 0 0 0 3px rgba(184,149,90,.45) !important; }
+lc-configurator .lc-cfg__oitem--none input:checked + span {
+  background: #fff !important; border: 2px dashed #9a9184 !important; box-shadow: none !important; transform: none;
+}
+lc-configurator .lc-cfg__oitem--none input:checked + span b { color: #6f675c !important; }
+lc-configurator .lc-cfg__oitem--none input:checked + span::after { content: none; }
+lc-configurator .lc-cfg__oitems, lc-configurator .lc-cfg__options { padding: 10px 10px 0 0; }
+lc-configurator .lc-cfg__prod.is-selected { border: 3px solid #b8955a !important; box-shadow: 0 0 0 3px rgba(184,149,90,.4) !important; position: relative; }
+lc-configurator .lc-cfg__prod.is-selected::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: #b8955a; color: #111; font-weight: 700; line-height: 28px; text-align: center; }
+lc-configurator .lc-cfg__check input:checked + span { font-weight: 600; }
+
+
+body { font-size:18px; line-height:1.65; }
+#MainContent :where(p,li,label,legend,dt,dd,td,th) { font-size:max(1em,18px); line-height:1.6; }
+#MainContent :where(input,select,textarea) { font-size:max(1em,16px); line-height:1.5; }
+#MainContent :where(small,.caption,.caption-large,.text-body-small,.product__tax,.product__inventory) { font-size:max(1em,16px); line-height:1.5; }
+#MainContent :where(.button,.button-secondary,.shopify-payment-button__button,.lc-btn,button[type="submit"]) { font-size:17px; min-height:48px; line-height:1.45; }
+#MainContent :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select) { min-height:46px; }
+#MainContent :where(.price,product-price .price,.price__regular,.price-item) { font-size:22px; line-height:1.4; }
+#MainContent :where(.facets__summary,.facets__label,.facets__pill,.facets__clear,.filter-toggle,.active-facets__button,.pagination__item) { font-size:16px; line-height:1.5; min-height:44px; }
+#header-group .menu-list__link,#header-group .menu-list__link>span,#header-group .header__navigation-bar a { font-size:16px; line-height:1.5; letter-spacing:.03em; }
+#header-group .menu-list__link { padding-top:10px; padding-bottom:10px; }
+/* Menüzeile am Computer: oben kein negativer Abstand (sonst liegt das Suchfeld darauf), unten reicht der Link bis zum Rand (Aufklappmenü) */
+#header-group .menu-list__list-item:not([slot="overflow"]) > .menu-list__link { margin-block:0 calc(-1 * var(--header-padding)); padding-bottom:calc(10px + var(--header-padding)); }
+@media screen and (min-width: 750px) { #header-group .header--collapse-row-paddings .header__row--top .header__columns { --padding-block-end:var(--header-padding); } }
+#header-group .lc-topbar { font-size:16px; line-height:1.5; letter-spacing:.02em; }
+#header-group .lc-topbar__inner { padding-top:10px; padding-bottom:10px; }
+#header-group .lc-topbar__item { min-height:28px; }
+.lc-section { font-size:18px; line-height:1.65; }
+.lc-btn,.lc-pcard .lc-btn { font-size:17px; min-height:48px; line-height:1.45; letter-spacing:.06em; }
+.lc-hero__box p,.lc-it__box .lc-it__text,.lc-card__body .lc-card__text { font-size:18px; line-height:1.7; }
+.lc-slide__kicker,.lc-hero__box .lc-hero__sub,.lc-it__box h3 { font-size:16px; line-height:1.5; letter-spacing:.1em; }
+.lc-hero__usps { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); }
+.lc-hero__usp { font-size:16px; line-height:1.5; min-height:48px; padding:10px 12px; overflow-wrap:anywhere; }
+.lc-tile__label { font-size:22px; line-height:1.3; }
+.lc-pcard { width:300px; }
+.lc-pcard__title { font-size:18px; line-height:1.5; }
+.lc-pcard__title strong { font-size:16px; line-height:1.4; letter-spacing:.07em; }
+.lc-pcard__title span { font-size:24px; line-height:1.3; }
+.lc-pcard__formats,.lc-pcard__sku,.lc-pcard__stock,.lc-pcard__note,.lc-chip,.lc-badge { font-size:16px; line-height:1.5; }
+.lc-pcard__price-main { font-size:26px; line-height:1.4; }
+.lc-pcard__price-main small,.lc-pcard__price-from,.lc-pcard__price-compare { font-size:16px; line-height:1.5; }
+.lc-grid { grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr)); gap:22px; }
+footer,.footer,.footer-utilities { font-size:16px; line-height:1.6; }
+footer :where(p,a,small),.footer-utilities :where(p,a,small) { font-size:16px; line-height:1.6; }
+@media (max-width:749px) {
+  .lc-pcard { width:270px; }
+  .lc-tile { width:200px; }
+  .lc-slide__overlay { padding-left:18px; padding-right:18px; }
+  .lc-slide__title { font-size:32px; line-height:1.2; }
+  .lc-it__box { padding:28px 22px; }
+  .lc-hero__usps { grid-template-columns:1fr; }
+}
+
+/* Produktgalerie Handy: Bildrahmen höchstens quadratisch. Vorher bestimmte das höchste Hochformat-Bild die Höhe aller Bilder, darüber entstand leerer Raum. */
+@media screen and (max-width: 749px) {
+  media-gallery slideshow-slides > .product-media-container { max-height: 100vw; }
+  media-gallery slideshow-slides > .product-media-container .product-media { max-height: 100vw; margin-inline: auto; }
+}
+
+/* Galerie-Punkte: die #MainContent-Buttonschrift (17px) ließ die Foliennummern neben den Punkten sichtbar werden */
+#MainContent .slideshow-controls__dots button { font-size: 0; min-height: 0; line-height: normal; }
+
+/* Produktgalerie Desktop: alle Bilder gleich groß (quadratisch, randlos gefüllt), damit das Raster bündig ist. Die Zoom-Ansicht zeigt weiterhin das ganze Bild. */
+@media screen and (min-width: 750px) {
+  media-gallery .media-gallery__grid > .product-media-container:not(:only-child) { aspect-ratio: 1 / 1; height: auto; max-height: none; }
+  media-gallery .media-gallery__grid > .product-media-container:not(:only-child) .product-media { width: 100%; height: 100%; max-height: 100%; aspect-ratio: auto; }
+  media-gallery .media-gallery__grid > .product-media-container:not(:only-child) .product-media img { object-fit: cover; width: 100%; height: 100%; }
+}
+
+/* Badplaner: Musik- und WhatsApp-Knopf überdeckten auf dem Handy Zurück/Weiter in der Planer-Leiste */
+.lc-mu, #md-wa-app [class*="wa-preview-corner-button"] { transition: transform .2s ease; }
+html.lc-cfg-nav-up .lc-mu,
+html.lc-cfg-nav-up #md-wa-app [class*="wa-preview-corner-button"] { transform: translateY(calc(-1 * var(--lc-cfg-lift, 84px))); }
+
+/* Badplaner Handy: Projekt-Kacheln lesbar (die #MainContent-Lesegrößen hatten Beschreibung und Schritt-Leiste aufgebläht), untere Leiste kompakt */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__project > span { padding: 12px; gap: 3px; }
+  #MainContent lc-configurator .lc-cfg__project strong { font-size: 19px; line-height: 1.15; hyphens: auto; overflow-wrap: break-word; }
+  #MainContent lc-configurator .lc-cfg__project--hero strong { font-size: 24px; }
+  #MainContent lc-configurator .lc-cfg__project small { font-size: 13.5px; line-height: 1.35; hyphens: auto; overflow-wrap: break-word; }
+  #MainContent lc-configurator .lc-cfg__progress li { font-size: 10px; letter-spacing: .04em; line-height: 1.3; }
+  #MainContent lc-configurator .lc-cfg__nav { padding-top: 8px; padding-bottom: 8px; gap: 10px; }
+  #MainContent lc-configurator .lc-cfg__nav > * { min-width: 0; }
+  #MainContent lc-configurator .lc-cfg__next { padding-inline: 16px; }
+  #MainContent lc-configurator .lc-cfg__live { text-align: right; line-height: 1.2; font-size: 16px; }
+  #MainContent lc-configurator .lc-cfg__live small { display: block; font-size: 9px; letter-spacing: 0; margin: 0 0 2px; white-space: nowrap; line-height: 1.2; }
+}
+
+/* Badplaner: Hinweis im 3D-Fenster darf umbrechen (lange Hinweise machten die Seite am Handy breiter als den Bildschirm) */
+#MainContent lc-configurator .lc-cfg__3d-hint { white-space: normal; width: max-content; max-width: calc(100% - 16px); text-align: center; line-height: 1.35; box-sizing: border-box; }
+
+/* Handy: unterster Fußzeilen-Bereich endet über den schwebenden Knöpfen (WhatsApp/Musik verdeckten die Rechtstexte-Links) */
+@media screen and (max-width: 749px) {
+  .shopify-section.footer-utilities { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+/* Badplaner Handy: 3D-Hinweis oben statt unten, damit die Maßangaben am Boden frei bleiben */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__3d-hint { top: 8px; bottom: auto; font-size: 11px; letter-spacing: .04em; padding: 5px 10px; }
+}
+
+/* Showroom: Raumname neben der Bildnummer besser lesbar */
+lc-showroom .lc-sr__idx i { font-size: 17px; color: rgba(244,239,231,.88); font-weight: 500; letter-spacing: .01em; }
+@media screen and (max-width: 749px) { lc-showroom .lc-sr__idx i { font-size: 16px; } }
+
+/* Badplaner Fortschrittsleiste: Schritte mit Abstand; Handy/Tablet: nur aktueller Schritt mit Namen, die anderen als Nummer */
+#MainContent lc-configurator .lc-cfg__progress { gap: 14px; counter-reset: lcstep; }
+#MainContent lc-configurator .lc-cfg__progress li { counter-increment: lcstep; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; letter-spacing: .08em; line-height: 1.3; }
+@media screen and (max-width: 999px) {
+  #MainContent lc-configurator .lc-cfg__progress { gap: 6px; overflow: visible; }
+  #MainContent lc-configurator .lc-cfg__progress li { flex: 1 1 0; font-size: 0; letter-spacing: 0; text-align: center; }
+  #MainContent lc-configurator .lc-cfg__progress li::before { content: counter(lcstep); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+  #MainContent lc-configurator .lc-cfg__progress li.is-active { flex: 0 0 auto; font-size: 11px; letter-spacing: .06em; text-align: left; padding-right: 2px; }
+  #MainContent lc-configurator .lc-cfg__progress li.is-active::before { content: counter(lcstep) " · "; font-size: 11px; }
+}
+
+/* Handy: Menüleiste beim Runterscrollen ausblenden, beim Hochscrollen wieder zeigen (nur Verschiebung, kein Layout-Sprung) */
+@media screen and (max-width: 749px) {
+  .header-section { transition: transform .25s ease; }
+  .header-section .header__row--top { position: relative; z-index: 3; transition: transform .25s ease; }
+  html.lc-navhide .header-section:not(:has(details[open])) { transform: translateY(calc(-1 * var(--lc-mrow, 60px))); }
+  html.lc-navhide .header-section:not(:has(details[open])) .header__row--top { transform: translateY(var(--lc-mrow, 60px)); }
+}
+@media (prefers-reduced-motion: reduce) { .header-section, .header-section .header__row--top { transition: none; } }
+
+/* Handy: Musik- und WhatsApp-Knopf ausblenden, solange der Badplaner im Bild ist (verdecken sonst dessen Bedienknöpfe) */
+@media screen and (max-width: 749px) {
+  .lc-mu, #md-wa-app { transition: opacity .2s ease, visibility .2s; }
+  html.lc-cfg-on .lc-mu, html.lc-cfg-on #md-wa-app { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* Badplaner Handy: Zurück/Weiter-Leiste einzeilig und flacher (verdeckt beim Scrollen weniger) */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__nav { padding-top: 6px; padding-bottom: 6px; gap: 8px; }
+  #MainContent lc-configurator .lc-cfg__back { white-space: nowrap; padding: 8px 10px; font-size: 11px; letter-spacing: .06em; line-height: 1.2; flex: 0 0 auto; }
+  #MainContent lc-configurator .lc-cfg__next { white-space: nowrap; padding: 8px 16px; line-height: 1.2; min-height: 44px; flex: 0 0 auto; }
+  #MainContent lc-configurator .lc-cfg__live { font-size: 15px; line-height: 1.15; flex: 1 1 auto; }
+  #MainContent lc-configurator .lc-cfg__live small { font-size: 9px; margin: 0 0 1px; }
+}
+
+/* Konfigurator Schritt 1: letzte Projekt-Kachel allein in der Reihe -> volle Breite statt Lücke */
+@media (max-width: 989px) {
+  #MainContent lc-configurator .lc-cfg__projects > .lc-cfg__project:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+/* Konfigurator: Weiter/Zurück wirklich ausblenden, wenn das Skript sie auf hidden setzt (z. B. "Weiter" im letzten Schritt) */
+#MainContent lc-configurator .lc-cfg__next[hidden],
+#MainContent lc-configurator .lc-cfg__back[hidden] { display: none !important; }
+
+/* Badplaner: "Angebot anfordern" in der Leiste nur im letzten Schritt (wenn "Weiter" ausgeblendet ist) */
+#MainContent lc-configurator .lc-cfg__cta { display: none; }
+#MainContent lc-configurator .lc-cfg__next[hidden] + .lc-cfg__cta { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; flex: 0 0 auto; }
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__next[hidden] + .lc-cfg__cta { padding: 8px 14px; line-height: 1.2; min-height: 44px; }
+}
+
+/* Badplaner Handy, letzter Schritt: Preis bleibt sichtbar (auch sechsstellig), "Zurück" nur als Pfeil, "Angebot anfordern" zweizeilig */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__nav:has(.lc-cfg__next[hidden]) .lc-cfg__back { font-size: 0; letter-spacing: 0; min-width: 44px; min-height: 44px; padding: 0 12px; }
+  #MainContent lc-configurator .lc-cfg__nav:has(.lc-cfg__next[hidden]) .lc-cfg__back::before { content: "\2190"; font-size: 18px; line-height: 1; }
+  #MainContent lc-configurator .lc-cfg__nav:has(.lc-cfg__next[hidden]) .lc-cfg__live { display: block; flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 14px; }
+  #MainContent lc-configurator .lc-cfg__nav:has(.lc-cfg__next[hidden]) .lc-cfg__live small { white-space: normal; }
+  #MainContent lc-configurator .lc-cfg__next[hidden] + .lc-cfg__cta { white-space: normal; text-align: center; flex: 0 1 auto; max-width: 42%; min-width: 0; padding: 6px 10px; font-size: 13px; line-height: 1.15; letter-spacing: .04em; }
+}
+@media screen and (max-width: 359px) {
+  #MainContent lc-configurator .lc-cfg__nav:has(.lc-cfg__next[hidden]) .lc-cfg__live { font-size: 13px; }
+  #MainContent lc-configurator .lc-cfg__next[hidden] + .lc-cfg__cta { padding: 6px 8px; font-size: 12px; letter-spacing: .02em; }
+}
+
+/* Badplaner: Hinweis über der Leiste, solange "Weiter" gesperrt ist */
+#MainContent lc-configurator .lc-cfg__hint { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); max-width: calc(100% - 24px); width: max-content; padding: 8px 14px; border: 0; border-radius: 999px; background: #1a1a1a; color: #fff; font: inherit; font-size: 13px; line-height: 1.3; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; animation: lcHintIn .25s ease-out; }
+#MainContent lc-configurator .lc-cfg__hint[hidden] { display: none; }
+@keyframes lcHintIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#MainContent lc-configurator .lc-cfg__pulse { animation: lcPulse 1.5s ease-out; }
+@keyframes lcPulse { 0%, 60% { box-shadow: 0 0 0 3px rgba(185,150,90,.9); } 100% { box-shadow: 0 0 0 3px rgba(185,150,90,0); } }
+@media (prefers-reduced-motion: reduce) { #MainContent lc-configurator .lc-cfg__hint, #MainContent lc-configurator .lc-cfg__pulse { animation: none; } }
+
+/* Badplaner Maße, Handy: bei 2 Spalten nimmt "Bedarf" (3. Feld) die volle Breite statt einer leeren Zelle daneben */
+@media screen and (max-width: 529px) {
+  #MainContent lc-configurator .lc-cfg__calc > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Verlegeservice-Zahlen, Handy: bei 2 Spalten nimmt das letzte Feld ("XXL") die volle Breite statt einer leeren Zelle */
+@media screen and (max-width: 529px) {
+  .lc-steps__facts > .lc-steps__fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Kollektionsseiten, Handy: lange Überschriften (z. B. XXL-Großformatfliesen …) kleiner, damit die ersten Fliesen früher sichtbar sind */
+@media screen and (max-width: 749px) {
+  [id^="shopify-section-template"][id$="__section"] .text-block > h1 { font-size: 28px; line-height: 1.15; }
+}
+
+/* Kollektionsseiten, Handy: Produktraster passt auf den Bildschirm (Spalten dürfen schmaler als ihr Inhalt werden, vorher 514 px breit) */
+@media screen and (max-width: 749px) {
+  .product-grid > .product-grid__item { min-width: 0; }
+}
+
+/* Kollektionsseiten, Handy: Produktkarten im 2er-Raster mit kleinerer Schrift, damit Preis und Knopf nicht umbrechen */
+@media screen and (max-width: 749px) {
+  .product-grid .lc-pcard__body { padding-left: 10px; padding-right: 10px; }
+  .product-grid .lc-pcard__sku { font-size: 11px; letter-spacing: .02em; }
+  .product-grid .lc-pcard__title { font-size: 12px; }
+  .product-grid .lc-pcard__title strong { font-size: 11px; letter-spacing: .06em; }
+  .product-grid .lc-pcard__title span { font-size: 16px; line-height: 1.25; }
+  .product-grid .lc-pcard__formats { font-size: 12px; line-height: 1.4; }
+  .product-grid .lc-pcard__price { font-size: 13px; }
+  .product-grid .lc-pcard__price-from { font-size: 12px; }
+  .product-grid .lc-pcard__price-main { font-size: 18px; }
+  .product-grid .lc-pcard__price-main small { font-size: 13px; }
+  .product-grid .lc-pcard__note { font-size: 11px; line-height: 1.35; }
+  .product-grid .lc-pcard .lc-delivery-status__text { font-size: 12px; }
+  .product-grid .lc-pcard .lc-btn { font-size: 12px !important; letter-spacing: .04em !important; padding: 10px 6px !important; min-height: 44px; white-space: nowrap; justify-content: center; text-align: center; }
+}
+
+/* Kollektionsseiten, Handy: Musik- und WhatsApp-Knopf kleiner, damit sie die Produktkarten weniger verdecken */
+@media screen and (max-width: 749px) {
+  body:has(.product-grid) .lc-mu__btn { width: 36px; height: 36px; padding: 0; justify-content: center; gap: 0; }
+  body:has(.product-grid) .lc-mu__btn [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body:has(.product-grid) #md-wa-app [class*="wa-preview-corner-button"] { transform: scale(.7); transform-origin: 100% 100%; }
+}
+
+/* Badplaner: Hinweis "zzgl. Preis auf Anfrage", wenn Produkte ohne Preis gewählt sind */
+#MainContent lc-configurator .lc-cfg__live small.lc-cfg__live-pa { display: block; margin: 2px 0 0; font-size: 10px; letter-spacing: 0; text-transform: none; white-space: normal; line-height: 1.2; }
+#MainContent lc-configurator .lc-cfg__estimate small.lc-cfg__estimate-pa { color: #8a6a3a; font-weight: 600; }
+@media screen and (max-width: 359px) {
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__live-pa { display: none; }
+}
+
+/* Produktseiten, Handy: Musik- und WhatsApp-Knopf kleiner wie auf den Kollektionsseiten */
+@media screen and (max-width: 749px) {
+  body:has(sticky-add-to-cart) .lc-mu__btn { width: 36px; height: 36px; padding: 0; justify-content: center; gap: 0; }
+  body:has(sticky-add-to-cart) .lc-mu__btn [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body:has(sticky-add-to-cart) #md-wa-app [class*="wa-preview-corner-button"] { transform: scale(.7); transform-origin: 100% 100%; }
+}
+
+
+/* Badplaner Übersicht, Handy: Tabellen bleiben im Kasten (lange Produktnamen umbrechen, "Preis auf Anfrage" darf umbrechen) */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table { width: 100%; max-width: 100%; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table td:first-child { overflow-wrap: anywhere; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table--evt td:last-child { white-space: normal; min-width: 7em; }
+}
+
+/* Startseite, Handy: Musik- und WhatsApp-Knopf kleiner wie auf Kollektions- und Produktseiten */
+@media screen and (max-width: 749px) {
+  body:has(.lc-home-seo) .lc-mu__btn { width: 36px; height: 36px; padding: 0; justify-content: center; gap: 0; }
+  body:has(.lc-home-seo) .lc-mu__btn [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body:has(.lc-home-seo) #md-wa-app [class*="wa-preview-corner-button"] { transform: scale(.7); transform-origin: 100% 100%; }
+}
+
+/* Badplaner Handy, Zwischenschritte: "Zurück" nur als Pfeil, Preis auf einer Zeile, "Weiter"/"Überspringen" schmaler – Preis bleibt ganz sichtbar */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__back { font-size: 0; letter-spacing: 0; min-width: 44px; min-height: 44px; padding: 0 12px; }
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__back::before { content: "\2190"; font-size: 18px; line-height: 1; }
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__live { min-width: 0; white-space: nowrap; font-size: 13px; }
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__live small.lc-cfg__live-pa { white-space: normal; }
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__next { padding: 8px 12px; font-size: 15px; flex-shrink: 1; min-width: 0; }
+}
+@media screen and (max-width: 389px) {
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__next { padding: 8px 10px; font-size: 13px; letter-spacing: .02em; }
+}
+@media screen and (max-width: 359px) {
+  #MainContent lc-configurator .lc-cfg__nav:not(:has(.lc-cfg__next[hidden])) .lc-cfg__live > small:not(.lc-cfg__live-pa) { white-space: normal; line-height: 1.15; }
+}
+
+/* Badplaner Übersicht, sehr schmale Handys (bis 380 px): Materialtabelle ohne seitliches Scrollen, "Summe" ganz sichtbar */
+@media screen and (max-width: 380px) {
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table { display: table; overflow: visible; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table:not(.lc-cfg__table--sv) { table-layout: fixed; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table:not(.lc-cfg__table--sv) th:nth-child(2) { width: 18%; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table:not(.lc-cfg__table--sv) th:nth-child(3) { width: 0; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table:not(.lc-cfg__table--sv) th:last-child { width: 36%; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table th:not(:nth-child(3)), #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table td:not(:nth-child(3)) { padding-left: 4px; padding-right: 4px; }
+  #MainContent lc-configurator .lc-cfg__summary .lc-cfg__table th { letter-spacing: .02em; font-size: 10px; }
+}
+
+/* Badplaner Handy: Leiste erst zeigen, wenn ein Projekt gewählt ist (sonst nur ein grauer, leerer Balken) */
+@media screen and (max-width: 749px) {
+  #MainContent lc-configurator:not(:has(input[name="lc-projekt"]:checked)) .lc-cfg__nav { display: none; }
+}
+/* Social-Icons rechts in der Info-Leiste (WhatsApp, YouTube, Facebook, Instagram) */
+.lc-topbar__row { display:flex; align-items:center; gap:10px; }
+.lc-topbar__row > .lc-topbar__inner { flex:1 1 auto; min-width:0; padding-left:0; padding-right:0; gap:14px; }
+.lc-topbar__social { display:flex; align-items:center; gap:2px; flex:none; padding-left:10px; border-left:1px solid rgba(184,149,90,.35); }
+.lc-topbar__social a { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; color:#fff; }
+.lc-topbar__social a:hover { color:var(--lc-gold-light); background:rgba(255,255,255,.08); }
+.lc-topbar__social svg { width:21px; height:21px; }
