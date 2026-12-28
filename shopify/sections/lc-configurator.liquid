@@ -25,10 +25,10 @@
           <script type="application/json" data-tile-json>{%- render 'lc-cfg-tile-json', p: p, c: 'Outdoor' -%}</script>
         {%- endfor -%}
       {%- endif -%}
-      <script type="application/json" data-sanitary>
+      <script type="application/json" data-sanitary{% if s.col_sanitary != blank %} data-url="{{ s.col_sanitary.url }}"{% endif %}>
         [
         {%- if s.col_sanitary != blank -%}
-          {%- paginate s.col_sanitary.products by 100 -%}
+          {%- paginate s.col_sanitary.products by 250 -%}
           {%- for p in s.col_sanitary.products -%}
             {%- liquid
               # 3D-Modell: Metafeld custom.modell_3d (Datei .glb) oder 3D-Modell in den Produktmedien
@@ -171,7 +171,7 @@
       </div>
 
       <div class="lc-cfg__step" data-step="sanitaer">
-        <h3>Waschtisch, Badewanne, WC & Badmöbel von Ilbagno (APE Grupo)</h3>
+        <h3>Waschtisch, Badewanne, Dusche, WC & Badmöbel</h3>
         <p class="lc-cfg__sub">Wählen Sie konkrete Produkte – oder überspringen Sie diesen Schritt.</p>
         <p class="lc-cfg__sync" data-sync hidden></p>
         <div class="lc-cfg__chips" data-san-filter></div>
@@ -247,7 +247,7 @@
       </div>
 
       <div class="lc-cfg__nav">
-        <button type="button" class="lc-cfg__back" data-back hidden>&larr; Zurück</button>
+        <button type="button" class="lc-cfg__back" data-back aria-label="Zurück" title="Zurück" hidden>&larr; Zurück</button>
         <span class="lc-cfg__live" data-live></span>
         <button type="button" class="lc-btn lc-cfg__next" data-next disabled>Weiter</button>
       </div>
@@ -282,12 +282,12 @@
     const EUR2 = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
     const NUM = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const clean = (t) => String(t).replace(/\s*[–-]\s*Preis pro (m²|m2|Stück)\s*$/i, '');
+    const clean = (t) => String(t).replace(/\s*[–-]\s*(Preis pro (m²|m2|Stück)|Preis auf Anfrage)\s*$/i, '');
     const short = (c) => String(c).split(' – ')[0].replace(/^Fliesen in /, '').replace('Beton- & Zementoptik', 'Betonoptik');
     const range = (a, b) => (a === b ? EUR.format(a) : EUR.format(a) + ' – ' + EUR.format(b));
     const r100 = (v) => Math.round(v / 100) * 100;
     const SAN_CATS = ['Waschtische', 'Badewannen', 'Duschwannen', 'WC', 'Badmöbel', 'Armaturen', 'Spiegel', 'Waschtischplatten', 'Heizkörper', 'Zubehör'];
-    const SAN_TYPE = { Waschbecken: 'Waschtische', Aufsatzwaschbecken: 'Waschtische', Standwaschbecken: 'Waschtische', 'Sanitär': 'Waschtische', Badewanne: 'Badewannen', Badewannen: 'Badewannen', 'WC-Komplettset': 'WC', 'Badmöbel': 'Badmöbel', 'Badmöbel-Set': 'Badmöbel', Armaturen: 'Armaturen', Spiegel: 'Spiegel', Waschtischplatten: 'Waschtischplatten', 'Zubehör': 'Zubehör', Waschtische: 'Waschtische', Waschtisch: 'Waschtische', Waschtischkonsolen: 'Waschtische', Waschtischkonsole: 'Waschtische', Duschwannen: 'Duschwannen', Duschwanne: 'Duschwannen', Heizpaneele: 'Heizkörper', 'Heizkörper': 'Heizkörper', 'Badzubehör': 'Zubehör' };
+    const SAN_TYPE = { Waschbecken: 'Waschtische', Aufsatzwaschbecken: 'Waschtische', Standwaschbecken: 'Waschtische', 'Sanitär': 'Waschtische', Badewanne: 'Badewannen', Badewannen: 'Badewannen', 'WC-Komplettset': 'WC', WC: 'WC', Bidets: 'Bidets', Urinale: 'Urinale', 'Badmöbel': 'Badmöbel', 'Badmöbel-Set': 'Badmöbel', Armaturen: 'Armaturen', Spiegel: 'Spiegel', Waschtischplatten: 'Waschtischplatten', 'Zubehör': 'Zubehör', Waschtische: 'Waschtische', Waschtisch: 'Waschtische', Waschtischkonsolen: 'Waschtische', Waschtischkonsole: 'Waschtische', Duschwannen: 'Duschwannen', Duschwanne: 'Duschwannen', Heizpaneele: 'Heizkörper', 'Heizkörper': 'Heizkörper', 'Badzubehör': 'Zubehör' };
     const LABELS = { projekt: 'Projekt', masse: 'Maße', ausstattung: 'Ausstattung', fliesen: 'Fliesen', sanitaer: 'Sanitär', arbeitsplatte: 'Arbeitsplatte', leistung: 'Leistung', anfrage: 'Übersicht' };
     const UNIT = { pauschal: '', m2_boden: '/m² Boden', m2_wand: '/m² Wand', m2_fliesen: '/m² Fliesenfläche', m2_rest: '/m² Wand ohne Fliesen', m2_decke: '/m² Decke' };
     const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
@@ -2043,7 +2043,30 @@
         if (this.tileErrors.length) console.warn('Konfigurator: ' + this.tileErrors.length + ' Fliesen mit fehlerhaften Daten übersprungen', this.tileErrors);
         const seen = {};
         this.tiles = this.tiles.filter((p) => (seen[p.id] ? false : (seen[p.id] = true)));
+        // Fliesen ohne Preis (Preis auf Anfrage) ans Ende, sonst bleibt die Reihenfolge der Kollektionen
+        const priced = (p) => p.vs.some((v) => v.p > 0);
+        this.tiles = this.tiles.filter(priced).concat(this.tiles.filter((p) => !priced(p)));
         this.sanitary = this.readJSON('[data-sanitary]');
+        // Zusatz "– Preis auf Anfrage" aus Produkttiteln ausblenden (steht schon als Preis auf der Karte)
+        const noPA = (t) => String(t).replace(/\s*[–-]\s*Preis auf Anfrage\s*$/i, '');
+        this.sanitary.forEach((p) => { p.t = noPA(p.t); });
+        // Mehr als 250 Sanitärprodukte: Liquid liefert höchstens 250, den Rest über products.json nachladen (ohne Doppelte)
+        const sanEl = this.$('[data-sanitary]');
+        if (this.sanitary.length >= 250 && sanEl && sanEl.dataset.url) {
+          const have = new Set(this.sanitary.map((p) => p.id));
+          const get = (pg) => fetch(sanEl.dataset.url + '/products.json?limit=250&page=' + pg).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+          Promise.all([get(1), get(2)]).then((rs) => {
+            let n = 0;
+            rs.forEach((r) => (r.products || []).forEach((j) => {
+              if (have.has(j.id)) return;
+              have.add(j.id); n++;
+              const im = j.images && j.images[0] && j.images[0].src;
+              this.sanitary.push({ id: j.id, t: noPA(j.title), v: j.vendor, u: '/products/' + j.handle, tags: j.tags || [], pt: j.product_type || '', img: im ? im + (im.indexOf('?') > -1 ? '&' : '?') + 'width=400' : '', m3d: '',
+                vs: (j.variants || []).slice(0, 20).map((v) => ({ id: v.id, t: v.title, p: Math.round(parseFloat(v.price) * 100) || 0, ok: v.available !== false })) });
+            }));
+            if (n) { try { this.renderSanitary(); } catch (e) {} }
+          });
+        }
         this.opts = this.parseOptions(this.$('[data-options]').textContent);
         this.cfg = { layMax: +this.dataset.layMax || 0, layBath: +this.dataset.layBath || 0, xxlMax: +this.dataset.xxlMax || 0, bathFrom: +this.dataset.bathFrom || 0, spread: this.dataset.spread === undefined ? 15 : +this.dataset.spread, patternExtra: +this.dataset.patternExtra || 0 };
         this.choice = {};
@@ -2264,7 +2287,7 @@
           const v = this.variant(sel);
           const pc = v.a ? 0 : this.pieceM2(v.t + ' ' + sel.p.t);
           const qty = v.a ? this.need(m2) : (pc ? Math.ceil((m2 * 1.1) / pc) : 0);
-          out.push({ label, title: clean(sel.p.t), vt: v.t + (pc ? ' · ' + NUM.format(pc) + ' m² je Platte' : ''), vid: v.id, qty, unit: v.a ? 'm²' : 'Stk', price: v.p, sum: qty * v.p, area: v.a });
+          out.push({ label, title: clean(sel.p.t), vt: (v.t === 'Default Title' ? '' : v.t) + (pc ? (v.t === 'Default Title' ? '' : ' · ') + NUM.format(pc) + ' m² je Platte' : ''), vid: v.id, qty, unit: v.a ? 'm²' : 'Stk', price: v.p, sum: qty * v.p, area: v.a });
         };
         // Akzentflächen ersetzen Boden-/Wandfliesen in ihrem Bereich
         const acc = this.accentAreas();
@@ -2484,7 +2507,8 @@
             '<div><span>Bedarf inkl. 10 % Verschnitt</span><b>' + (this.need(a.floor) + this.need(a.wall)) + ' m²</b></div>';
         } else calc.hidden = true;
         const e = this.estimate();
-        this.$('[data-live]').innerHTML = this.project() ? '<small>Ihr aktueller Wert</small> <b data-live-v>' + EUR.format(Math.round(e.base)) + '</b>' : '';
+        const pa = this.lines().some((l) => !l.price), val = e.min > 0 ? e.min : Math.round(e.base); // Wert 0 mit Positionen ohne Preis: nur "Preis auf Anfrage" statt "0 €"
+        this.$('[data-live]').innerHTML = this.project() ? '<small>Ihr aktueller Wert</small> <b data-live-v>' + (pa && val <= 0 ? 'Preis auf Anfrage' : (e.min > 0 ? 'ab ' : '') + EUR.format(val)) + '</b>' + (pa && val > 0 ? '<small class="lc-cfg__live-pa">zzgl. Preis auf Anfrage</small>' : '') : ''; // Hinweis, wenn Produkte ohne Preis gewählt sind
         this.next.disabled = !this.valid();
         if (this.flow[this.idx] === 'sanitaer') this.next.textContent = Object.keys(this.sel.san).length ? 'Weiter' : 'Überspringen';
         else this.next.textContent = 'Weiter';
@@ -2666,7 +2690,7 @@
             return '<div class="lc-cfg__slot' + active + '" data-slot="' + sl + '"><div><em>' + name[sl] + '</em><span class="lc-cfg__slot-empty">' + hint + '</span></div></div>';
           }
           const v = this.variant(sel);
-          const opts = sel.p.vs.map((vv) => '<option value="' + vv.id + '"' + (vv.id === v.id ? ' selected' : '') + '>' + esc(vv.t) + ' – ' + EUR2.format(vv.p / 100) + (vv.a ? '/m²' : '/Stk') + '</option>').join('');
+          const opts = sel.p.vs.map((vv) => '<option value="' + vv.id + '"' + (vv.id === v.id ? ' selected' : '') + '>' + esc(vv.t) + (vv.p > 0 ? ' – ' + EUR2.format(vv.p / 100) + (vv.a ? '/m²' : '/Stk') : '') + '</option>').join('');
           return '<div class="lc-cfg__slot is-filled' + active + '" data-slot="' + sl + '">' + (sel.p.img ? '<img src="' + sel.p.img + '" alt="">' : '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="background:rgb(' + this.flatRgb(v.t) + ')">') + '<div><em>' + name[sl] + '</em><strong>' + esc(clean(sel.p.t)) + '</strong>' +
             (sel.p.vs.length > 1 ? '<select data-variant="' + sl + '">' + opts + '</select>' : '<span>' + EUR2.format(v.p / 100) + (v.a ? '/m²' : '/Stk') + '</span>') +
             '</div><button type="button" class="lc-cfg__x" data-clear="' + sl + '" aria-label="Entfernen">×</button></div>';
@@ -2708,7 +2732,7 @@
           return '<button type="button" class="lc-cfg__prod' + (chosen.indexOf(p.id) > -1 ? ' is-selected' : '') + '" data-tile="' + p.id + '">' +
             '<span class="lc-cfg__prod-img"' + (!p.img && p.vs[0] ? ' style="background:rgb(' + this.flatRgb(p.vs[0].t) + ')"' : '') + '>' + (p.img ? '<img loading="lazy" src="' + p.img + '" alt="">' : '') + '</span>' +
             '<span class="lc-cfg__prod-v">' + esc(p.v) + '</span><span class="lc-cfg__prod-t">' + esc(clean(p.t)) + '</span>' +
-            '<span class="lc-cfg__prod-p">' + (p.vs.length > 1 ? 'ab ' : '') + EUR2.format(min / 100) + (area ? '/m²' : '/Stk') + '</span></button>';
+            '<span class="lc-cfg__prod-p">' + (min > 0 ? (p.vs.length > 1 ? 'ab ' : '') + EUR2.format(min / 100) + (area ? '/m²' : '/Stk') : 'Preis auf Anfrage') + '</span></button>';
         }).join('') || '<p class="lc-cfg__sub">Keine Produkte in dieser Kategorie.' + (!this.tiles.length && this.tileErrors.length ? ' (Fliesendaten fehlerhaft: ' + esc(this.tileErrors[0]) + ')' : '') + '</p>';
         grid.querySelectorAll('[data-tile]').forEach((b) => b.addEventListener('click', () => {
           const p = this.tiles.find((x) => x.id === parseInt(b.dataset.tile, 10));
@@ -2727,11 +2751,14 @@
         const f = this.$('[data-san-filter]');
         f.innerHTML = cats.map((c) => '<button type="button" class="' + (c === this.sanFilter ? 'is-active' : '') + '" data-c="' + c + '">' + c + '</button>').join('');
         f.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { this.sanFilter = b.dataset.c; this.renderSanitary(); }));
-        const list = this.sanitary.filter((p) => this.sanFilter === 'Alle' || this.sanCat(p) === this.sanFilter);
+        const list = this.sanitary.filter((p) => this.sanFilter === 'Alle' || this.sanCat(p) === this.sanFilter || (this.sanFilter === 'WC' && /^(Bidets|Urinale)$/.test(this.sanCat(p))));
+        // Filter WC: zuerst WCs, dann Hocktoilette, Bidets, Urinale
+        const wcRank = (p) => (this.sanCat(p) === 'Urinale' ? 3 : this.sanCat(p) === 'Bidets' ? 2 : /^Hock/i.test(p.t) ? 1 : 0);
+        if (this.sanFilter === 'WC') list.sort((a, b) => wcRank(a) - wcRank(b));
         grid.innerHTML = list.map((p) => {
           const s = this.sel.san[p.id];
           const min = Math.min.apply(null, p.vs.map((v) => v.p));
-          const opts = p.vs.length > 1 ? '<select data-svar="' + p.id + '">' + p.vs.map((v) => '<option value="' + v.id + '"' + (s && s.vid === v.id ? ' selected' : '') + '>' + esc(v.t) + ' – ' + EUR2.format(v.p / 100) + '</option>').join('') + '</select>' : '';
+          const opts = p.vs.length > 1 ? '<select data-svar="' + p.id + '">' + p.vs.map((v) => '<option value="' + v.id + '"' + (s && s.vid === v.id ? ' selected' : '') + '>' + esc(v.t) + (v.p > 0 ? ' – ' + EUR2.format(v.p / 100) : '') + '</option>').join('') + '</select>' : '';
           return '<div class="lc-cfg__prod lc-cfg__prod--san' + (s ? ' is-selected' : '') + '">' +
             '<span class="lc-cfg__prod-img">' + (p.img ? '<img loading="lazy" src="' + p.img + '" alt="">' : '') + '</span>' +
             '<span class="lc-cfg__prod-v">' + esc(this.sanCat(p)) + '</span><span class="lc-cfg__prod-t">' + esc(p.t) + '</span>' +
@@ -2744,14 +2771,35 @@
           const cur = this.sel.san[id] || { p, vid: p.vs[0].id, q: 0 };
           cur.q += parseInt(b.dataset.q, 10);
           if (cur.q <= 0) delete this.sel.san[id]; else this.sel.san[id] = cur;
-          if (cur.q > 0) this.syncOptions();
+          this.syncOptions(); // auch beim Entfernen: automatisch gesetzte Ausstattung zurücknehmen
           this.renderSanitary(); this.update();
         }));
         grid.querySelectorAll('[data-svar]').forEach((el) => el.addEventListener('change', () => { this.sel.san[el.dataset.svar].vid = parseInt(el.value, 10); this.syncOptions(); this.update(); }));
       }
       // Ausstattung an die gewählten Sanitärprodukte angleichen (Montage/Einbau passt dann zum Produkt)
+      // merkt sich, welche Ausstattung syncOptions automatisch gesetzt hat (und was vorher gewählt war)
+      syncMark(name, label, next, used) {
+        used[name] = 1;
+        this.syncSet = this.syncSet || {};
+        const now = (this.choice[name] || []).slice();
+        if (now.join() === next.join()) return;
+        if (!this.syncSet[name]) this.syncSet[name] = { prev: now, label };
+        this.syncSet[name].now = next.join();
+      }
+      // Produkt wieder entfernt: automatisch gesetzte Ausstattung zurücknehmen, sofern der Kunde sie nicht selbst geändert hat
+      syncRevert(used) {
+        let changed = false;
+        Object.keys(this.syncSet || {}).forEach((name) => {
+          if (used[name]) return;
+          const s = this.syncSet[name];
+          if ((this.choice[name] || []).join() === s.now) { this.choice[name] = s.prev; changed = true; }
+          delete this.syncSet[name];
+          if (this.syncNotes) delete this.syncNotes[s.label];
+        });
+        if (changed) this.renderOptions('A');
+      }
       syncOptions() {
-        const san = Object.values(this.sel.san), notes = [];
+        const san = Object.values(this.sel.san), notes = [], used = {};
         const txt = (cat) => san.filter((x) => this.sanCat(x.p) === cat).map((x) => x.p.t + ' ' + ((x.p.vs.find((v) => v.id === x.vid) || {}).t || ''))[0] || '';
         const group = (prefix) => this.opts.find((g) => g.step === 'A' && g.name.indexOf(prefix) === 0);
         const pick = (prefix, re, drop) => {
@@ -2760,6 +2808,7 @@
           const cur = g.multi ? (this.choice[g.name] || []).filter((id) => !(drop && drop.test((g.items.find((i) => i.id === id) || {}).label || ''))) : [];
           if (cur.indexOf(it.id) < 0) cur.push(it.id);
           const before = (this.choice[g.name] || []).join();
+          this.syncMark(g.name, g.name.replace(/ \(.*\)$/, ""), cur, used);
           this.choice[g.name] = cur;
           if (before !== cur.join()) notes.push(g.name.replace(/ \(.*\)$/, '') + ' → ' + it.label);
         };
@@ -2767,10 +2816,10 @@
         if (tray) {
           pick('Dusche', /Duschwanne/, /Bodengleich/);
           const m = tray.match(/(\d{2,3})\s*[x×]\s*(\d{2,3})/), g = group('Duschgröße');
-          if (m && g) {
+          if (m && g) { used[g.name] = 1;
             const w = Math.max(+m[1], +m[2]);
             const best = g.items.map((i) => { const n = i.label.match(/(\d+)\s*×/); return [i, n ? Math.abs(+n[1] - w) + (/ab/.test(i.label) && w >= +n[1] ? -1 : 0) : 999]; }).sort((a, b) => a[1] - b[1])[0];
-            if (best && best[1] < 999 && (this.choice[g.name] || [])[0] !== best[0].id) { this.choice[g.name] = [best[0].id]; notes.push('Duschgröße → ' + best[0].label); }
+            if (best && best[1] < 999 && (this.choice[g.name] || [])[0] !== best[0].id) { this.syncMark(g.name, 'Duschgröße', [best[0].id], used); this.choice[g.name] = [best[0].id]; notes.push('Duschgröße → ' + best[0].label); }
           }
         }
         const tub = txt('Badewannen');
@@ -2778,27 +2827,28 @@
         const vt = txt('Waschtische') || txt('Badmöbel');
         if (vt) pick('Waschplatz', /doppel|doble|double|2 becken|zwei becken/i.test(vt) ? /Doppel/ : /Einzel/);
         const wc = txt('WC');
-        if (wc) pick('WC', /stand/i.test(wc) ? /Stand-WC/ : /dusch/i.test(wc) ? /Dusch-WC/ : /Wand-WC/);
+        if (wc) pick('WC', /stand/i.test(wc) ? /Stand-WC/ : /dusch/i.test(wc) && !/easy ?wash/i.test(wc) ? /Dusch-WC/ : /Wand-WC/); // Easy Wash (einfache Bidet-Brause) nach Montageart, nicht als Dusch-WC
         if (txt('Heizkörper')) pick('Heizung & Licht', /Handtuch/);
+        this.syncRevert(used);
         const box = this.$('[data-sync]');
         // alle Anpassungen sammeln, je Gruppe nur die letzte
         this.syncNotes = this.syncNotes || {};
         notes.forEach((n) => { this.syncNotes[n.split(' → ')[0]] = n; });
         const all = Object.values(this.syncNotes);
-        if (all.length) { box.hidden = false; box.textContent = 'Ausstattung passend zum Produkt angepasst: ' + all.join(' · '); }
+        if (all.length) { box.hidden = false; box.textContent = 'Ausstattung passend zum Produkt angepasst: ' + all.join(' · '); } else box.hidden = true;
       }
       summary() {
         const a = this.areas();
         // Produkte ohne Preis (Preis auf Anfrage) sind Eventualpositionen: sichtbar, aber nicht in der Summe
         const all = this.lines();
-        const evt = all.filter((l) => !l.price && l.qty);
+        const evt = all.filter((l) => !l.price); // auch ohne berechenbare Menge (z. B. Fliese ohne Plattengröße)
         const lines = all.filter((l) => evt.indexOf(l) < 0);
         const total = this.total();
         const est = this.estimate();
         const leistung = (this.$('input[name="lc-leistung"]:checked') || {}).value || '';
         const projName = { komplettbad: 'Komplettbadsanierung', bad: 'Bad neu fliesen', wohnen: 'Küche & Wohnbereich', terrasse: 'Terrasse & Pool' }[this.project()] || '';
         this.$('[data-bathnote]').hidden = this.project() !== 'komplettbad';
-        let html = '<div class="lc-cfg__estimate"><span>Geschätzte Gesamtkosten</span><b>' + range(est.min, est.max) + '</b><small>Unverbindliche Schätzung inkl. MwSt. – der verbindliche Preis folgt nach Besichtigung bzw. anhand Ihrer Fotos.</small></div>';
+        let html = '<div class="lc-cfg__estimate"><span>Geschätzte Gesamtkosten</span><b>' + range(est.min, est.max) + '</b>' + (evt.length ? '<small class="lc-cfg__estimate-pa">zzgl. ' + evt.length + (evt.length === 1 ? ' Position' : ' Positionen') + ' mit Preis auf Anfrage (siehe unten)</small>' : '') + '<small>Unverbindliche Schätzung inkl. MwSt. – der verbindliche Preis folgt nach Besichtigung bzw. anhand Ihrer Fotos.</small></div>';
         html += '<dl class="lc-cfg__facts"><div><dt>Projekt</dt><dd>' + projName + '</dd></div><div><dt>Fläche</dt><dd>Boden ' + NUM.format(a.floor) + ' m²' + (a.wall ? ' · Wand ' + NUM.format(a.wall) + ' m²' : '') + '</dd></div><div><dt>Leistung</dt><dd>' + esc(leistung) + '</dd></div></dl>';
         html += '<h4>Material</h4>';
         if (lines.length) {
@@ -2816,8 +2866,8 @@
             '</tbody><tfoot><tr><td>Arbeitsleistungen & Ausstattung</td><td>ca. ' + EUR.format(Math.round(est.svSum)) + '</td></tr></tfoot></table>';
         }
         if (evt.length) {
-          html += '<h4>Eventualpositionen – Preis folgt im Angebot</h4><table class="lc-cfg__table lc-cfg__table--sv"><tbody>' +
-            evt.map((l) => '<tr><td><small>' + l.label + '</small>' + esc(l.title) + (l.vt ? '<br><small>' + esc(l.vt) + '</small>' : '') + '</td><td>' + l.qty + (l.area ? ' m²' : ' Stk') + ' · Preis auf Anfrage</td></tr>').join('') +
+          html += '<h4>Eventualpositionen – Preis folgt im Angebot</h4><table class="lc-cfg__table lc-cfg__table--sv lc-cfg__table--evt"><tbody>' +
+            evt.map((l) => '<tr><td><small>' + l.label + '</small>' + esc(l.title) + (l.vt ? '<br><small>' + esc(l.vt) + '</small>' : '') + '</td><td>' + (l.qty ? l.qty + (l.area ? ' m²' : ' Stk') : 'Menge nach Plan') + ' · Preis auf Anfrage</td></tr>').join('') +
             '</tbody></table><p class="lc-cfg__sub">Diese Produkte sind in der Schätzung noch nicht enthalten und werden im Angebot ergänzt.</p>';
         }
         html += '<p class="lc-cfg__note">Die Gesamtschätzung enthält ' + this.cfg.spread + ' % Spielraum. Fliesenmengen inkl. ca. 10 % Verschnitt. XXL-Platten zzgl. Spezialtransport. Ausstattungspreise sind Richtwerte inkl. Montage und Standard-Material.</p>';
@@ -2829,7 +2879,7 @@
           (sl ? '\nDachschräge: ' + { back: 'hinten', front: 'vorne', left: 'links', right: 'rechts' }[sl.side] + ', Kniestock ' + fmtM(sl.k) + ', reicht ' + fmtM(sl.d) + ' in den Raum' : '') +
           '\nLeistung: ' + leistung + '\n' +
           (lines.length ? 'Material:\n' + lines.map((l) => '- ' + l.label + ': ' + l.title + (l.vt ? ' (' + l.vt + ')' : '') + (l.area ? ', ' + l.qty + ' m²' : (l.qty ? ', ' + l.qty + ' Stk' : '')) + (l.sum ? ' = ' + EUR2.format(l.sum / 100) : '')).join('\n') + '\n' : '') +
-          (evt.length ? 'Eventualpositionen (Preis folgt im Angebot):\n' + evt.map((l) => '- ' + l.label + ': ' + l.title + (l.vt ? ' (' + l.vt + ')' : '') + ', ' + l.qty + (l.area ? ' m²' : ' Stk')).join('\n') + '\n' : '') +
+          (evt.length ? 'Eventualpositionen (Preis folgt im Angebot):\n' + evt.map((l) => '- ' + l.label + ': ' + l.title + (l.vt ? ' (' + l.vt + ')' : '') + ', ' + (l.qty ? l.qty + (l.area ? ' m²' : ' Stk') : 'Menge nach Plan')).join('\n') + '\n' : '') +
           this.apText(apr) +
           (svText ? 'Ausstattung & Leistungen:\n' + svText + '\n' : '') +
           (this.room3d && this.isBath() && this.room3d.wallText() ? 'Wandfliesen: ' + this.room3d.wallText() + '\n' : '') +

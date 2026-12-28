@@ -137,7 +137,7 @@
     </script>
     <script>
       (() => {
-        const els = document.querySelectorAll('lc-configurator');
+        const els = document.querySelectorAll('lc-configurator, .lc-hero__box');
         if (!els.length || !('IntersectionObserver' in window)) return;
         const on = new Set();
         const io = new IntersectionObserver((entries) => {
@@ -145,6 +145,72 @@
           document.documentElement.classList.toggle('lc-cfg-on', on.size > 0);
         }, { rootMargin: '-15% 0px -15% 0px' });
         els.forEach((el) => io.observe(el));
+      })();
+    </script>
+    <script>
+      (() => {
+        // Badplaner: im letzten Schritt (Übersicht) statt "Weiter" einen Knopf "Angebot anfordern" in der Leiste zeigen
+        document.querySelectorAll('lc-configurator .lc-cfg__next').forEach((next) => {
+          if (next.nextElementSibling && next.nextElementSibling.classList.contains('lc-cfg__cta')) return;
+          const cta = document.createElement('button');
+          cta.type = 'button';
+          cta.className = 'lc-btn lc-cfg__cta';
+          cta.textContent = 'Angebot anfordern';
+          cta.addEventListener('click', () => {
+            const root = next.closest('lc-configurator');
+            const step = root && root.querySelector('.lc-cfg__step.is-active');
+            const target = step && (step.querySelector('[data-wa-link]') || step.querySelector('form'));
+            if (!target) return;
+            const hdr = document.querySelector('.header-section');
+            const off = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 16;
+            window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - Math.max(off, 16), behavior: 'smooth' });
+          });
+          next.after(cta);
+        });
+      })();
+    </script>
+    <script>
+      (() => {
+        // Badplaner: solange "Weiter" gesperrt ist, über der Leiste sagen, was noch fehlt (antippbar, springt zur Auswahl)
+        const TXT = {
+          masse: ['Bitte Länge und Breite eingeben', '[data-m="l"]'],
+          fliesen: ['Bitte eine Fliese wählen – oder Beratung ankreuzen', '.lc-cfg__step.is-active'],
+          leistung: ['Bitte wählen: Material + Verlegung oder Nur Material', 'input[name="lc-leistung"]']
+        };
+        document.querySelectorAll('lc-configurator').forEach((root) => {
+          const nav = root.querySelector('.lc-cfg__nav');
+          const next = root.querySelector('.lc-cfg__next');
+          if (!nav || !next || nav.querySelector('.lc-cfg__hint')) return;
+          const hint = document.createElement('button');
+          hint.type = 'button';
+          hint.className = 'lc-cfg__hint';
+          hint.hidden = true;
+          nav.prepend(hint);
+          const key = () => { const s = root.querySelector('.lc-cfg__step.is-active'); return s ? s.dataset.step : ''; };
+          let raf = 0;
+          const sync = () => {
+            raf = 0;
+            const t = TXT[key()];
+            const show = !!t && next.disabled && !next.hidden;
+            if (show && hint.textContent !== '↑ ' + t[0]) hint.textContent = '↑ ' + t[0];
+            if (hint.hidden === show) hint.hidden = !show;
+          };
+          new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(sync); })
+            .observe(root, { subtree: true, attributes: true, attributeFilter: ['disabled', 'class', 'hidden'] });
+          sync();
+          hint.addEventListener('click', () => {
+            const t = TXT[key()];
+            if (!t) return;
+            let el = root.querySelector('.lc-cfg__step.is-active ' + t[1]) || root.querySelector(t[1]);
+            if (!el) return;
+            el = el.closest('.lc-cfg__opts, .lc-cfg__options, .lc-cfg__fields') || el.closest('.lc-cfg__opt') || el;
+            const hdr = document.querySelector('.header-section');
+            const off = (hdr ? Math.max(hdr.getBoundingClientRect().bottom, 0) : 0) + 16;
+            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
+            el.classList.remove('lc-cfg__pulse'); void el.offsetWidth; el.classList.add('lc-cfg__pulse');
+            setTimeout(() => el.classList.remove('lc-cfg__pulse'), 1600);
+          });
+        });
       })();
     </script>
   </body>
