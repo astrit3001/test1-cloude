@@ -1174,7 +1174,7 @@
         if (window.Shopify && window.Shopify.designMode && d.key && !d.id) this.$('[data-z-vendor]').textContent = d.vendor + ' · Bilddatei: ' + d.key;
         const wa = this.$('[data-z-wa]');
         if (wa) wa.style.display = this.ask ? 'none' : '';
-        if (wa) wa.href = 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent('Guten Tag, ich interessiere mich für ' + d.title + ' (' + location.origin + d.url + ').');
+        if (wa) wa.href = 'https://wa.me/' + this.dataset.wa + '?text=' + encodeURIComponent('Guten Tag, ich interessiere mich für ' + d.title + ' (' + "https://lunaceram.com" + d.url + ').');
         { const zi = this.$('[data-z-i]'), rl = this.roomLabel(this.items[i]); zi.textContent = String(i + 1).padStart(2, '0'); if (rl) { const s = document.createElement('small'); s.textContent = rl; zi.appendChild(s); } }
         // Musterfliese im echten Seitenverhältnis (erste Formatangabe, z. B. 60x120)
         const slab = this.$('[data-slab]');
@@ -1424,7 +1424,7 @@
       askUrl(d) {
         const chip = this.querySelector('[data-filter="' + (this.flt === 'grosskeramik' ? 'grosskeramik' : d.group) + '"]');
         const art = chip ? chip.textContent.trim() : '';
-        let t = 'Guten Tag, ich habe eine Projektanfrage' + (art ? ' (' + art + ')' : '') + ' und interessiere mich für ' + d.title + (d.url && d.url.charAt(0) === '/' ? ' (' + location.origin + d.url + ')' : '') + '.';
+        let t = 'Guten Tag, ich habe eine Projektanfrage' + (art ? ' (' + art + ')' : '') + ' und interessiere mich für ' + d.title + (d.url && d.url.charAt(0) === '/' ? ' (' + "https://lunaceram.com" + d.url + ')' : '') + '.';
         // Großkeramik: Format aus dem Titel (falls vorhanden) und Felder für Maße, Einsatz und Ort zum Ausfüllen
         if (this.flt === 'grosskeramik') {
           const fm = String(d.title || '').match(/(\d{2,3})\s*[×x]\s*(\d{2,3})\s*cm/);
@@ -2179,3 +2179,4 @@ A|bad|LED-Spots in der abgehängten Decke|single|8 LED-Spots inkl. Anschluss|880
 
 
 </div>
+<script>(function(){if(window.customElements&&customElements.get("lc-configurator"))return;var s=document.createElement("script");s.src=LCB+"lc-configurator.js";document.head.appendChild(s)})();</script>
