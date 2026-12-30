@@ -1,0 +1,162 @@
+{%- liquid
+  assign lc_cur = product.id
+  assign lc_ok = false
+  if product.type == 'Duschwannen' and product.title contains 'wanne' and product.vendor contains 'Ilbagno'
+    assign lc_ok = true
+  endif
+  assign lc_c1 = collections['lc-ilbagno-duschwannen']
+  assign lc_c2 = blank
+  assign lc_t1 = 'Weitere Duschwannen von Ilbagno (APE)'
+  assign lc_t2 = ''
+-%}
+{%- if lc_ok -%}
+{%- for lc_i in (1..1) -%}
+  {%- liquid
+    if lc_i == 1
+    assign c = lc_c1
+    assign lc_title = lc_t1
+  else
+    assign c = lc_c2
+    assign lc_title = lc_t2
+    endif
+  -%}
+  {%- if c != blank and c.products_count > 0 -%}
+<section class="lc-section" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+  <div class="lc-wrap">
+    {%- assign title = lc_title -%}
+    {%- if title != blank -%}
+      {%- if section.settings.heading_style == 'lines' -%}
+        <div class="lc-heading"><h2>{{ title }}</h2></div>
+      {%- else -%}
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+          <h2 class="lc-subheading">{{ title }}</h2>
+          {%- if c != blank -%}<a href="{{ c.url }}" style="color:var(--lc-blue);font-weight:500;white-space:nowrap;">Alle ansehen &rsaquo;</a>{%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if section.settings.layout == 'grid' -%}
+      <div class="lc-grid">
+        {%- if c != blank -%}
+          {%- for product in c.products limit: section.settings.limit -%}
+            {%- unless product.id == lc_cur -%}{%- render 'lc-product-card', product: product, badge_tags: section.settings.badge_tags, note: section.settings.note -%}{%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- elsif section.settings.layout == 'coverflow' -%}
+      <style>
+        .lc-cf{position:relative;perspective:1500px;overflow:hidden;padding:28px 0 12px;touch-action:pan-y;--cfw:min(300px,66vw);outline:none}
+        .lc-cf__stage{position:relative;margin:0 auto;height:420px;transform-style:preserve-3d}
+        .lc-cf__item{position:absolute;top:0;left:50%;width:var(--cfw);margin-left:calc(var(--cfw) / -2);transition:transform .6s cubic-bezier(.22,.8,.3,1),opacity .45s,filter .45s;will-change:transform;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.22);background:#fff;user-select:none;-webkit-user-select:none}
+        .lc-cf__item .lc-pcard{width:100%;max-width:none;flex:none;margin:0}
+        .lc-cf__item img{-webkit-user-drag:none;pointer-events:none}
+        .lc-cf__btn{position:absolute;top:50%;z-index:300;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:0;background:rgba(15,15,15,.78);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .lc-cf__btn--prev{left:8px}.lc-cf__btn--next{right:8px}
+        .lc-cf__hint{text-align:center;font-size:13px;opacity:.6;margin-top:6px}
+        @media (prefers-reduced-motion:reduce){.lc-cf__item{transition:none}}
+      </style>
+      <div class="lc-cf" data-lc-cf tabindex="0" aria-roledescription="carousel">
+        <button type="button" class="lc-cf__btn lc-cf__btn--prev" aria-label="Zurück">&#8249;</button>
+        <div class="lc-cf__stage">
+          {%- if c != blank -%}
+            {%- for product in c.products limit: section.settings.limit -%}
+              {%- unless product.id == lc_cur -%}<div class="lc-cf__item">{%- render 'lc-product-card', product: product, badge_tags: section.settings.badge_tags, note: section.settings.note -%}</div>{%- endunless -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+        <button type="button" class="lc-cf__btn lc-cf__btn--next" aria-label="Weiter">&#8250;</button>
+      </div>
+      <script>
+        (function(){
+          document.querySelectorAll('[data-lc-cf]').forEach(function(root){
+            if(root.__cf) return; root.__cf=1;
+            var stage=root.querySelector('.lc-cf__stage');
+            var items=[].slice.call(root.querySelectorAll('.lc-cf__item'));
+            var n=items.length; if(!n) return;
+            var i=0, drag=null, moved=false;
+            function layout(){
+              var small=window.innerWidth<750;
+              var w=items[0].offsetWidth;
+              var step=w*(small?0.5:0.6), h=0;
+              items.forEach(function(el){ if(el.offsetHeight>h) h=el.offsetHeight; });
+              stage.style.height=h+'px';
+              items.forEach(function(el,k){
+                var o=k-i, a=Math.abs(o), s=o===0?1:Math.max(.7,.86-a*.04);
+                var rot=o===0?0:(o>0?-1:1)*(small?42:50);
+                var x=o*step+(o===0?0:(o>0?1:-1)*w*.14);
+                el.style.transform='translate3d('+x+'px,0,'+(-a*90)+'px) rotateY('+rot+'deg) scale('+s+')';
+                el.style.zIndex=100-a;
+                el.style.opacity=a>3?0:1;
+                el.style.filter=o===0?'none':'brightness('+Math.max(.6,.88-a*.07)+')';
+                el.style.pointerEvents=a>3?'none':'auto';
+              });
+            }
+            function go(k){ i=Math.max(0,Math.min(n-1,k)); layout(); }
+            root.querySelector('.lc-cf__btn--prev').addEventListener('click',function(){go(i-1)});
+            root.querySelector('.lc-cf__btn--next').addEventListener('click',function(){go(i+1)});
+            root.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft')go(i-1); if(e.key==='ArrowRight')go(i+1); });
+            items.forEach(function(el,k){
+              el.addEventListener('click',function(e){
+                if(moved){ e.preventDefault(); e.stopPropagation(); return; }
+                if(k!==i){ e.preventDefault(); e.stopPropagation(); go(k); }
+              },true);
+            });
+            stage.addEventListener('pointerdown',function(e){ drag={x:e.clientX}; moved=false; });
+            window.addEventListener('pointermove',function(e){ if(drag&&Math.abs(e.clientX-drag.x)>10) moved=true; });
+            window.addEventListener('pointerup',function(e){
+              if(!drag) return; var dx=e.clientX-drag.x; drag=null;
+              if(Math.abs(dx)>45){ go(i+(dx<0?1:-1)); }
+              setTimeout(function(){moved=false},50);
+            });
+            window.addEventListener('resize',layout);
+            window.addEventListener('load',layout);
+            items.forEach(function(el){ el.querySelectorAll('img').forEach(function(im){ if(!im.complete) im.addEventListener('load',layout); }); });
+            layout();
+          });
+        })();
+      </script>
+    {%- else -%}
+      <div class="lc-carousel" data-lc-carousel>
+        <button type="button" class="lc-arrow lc-arrow--prev" aria-label="Zurück">&#8249;</button>
+        <div class="lc-track">
+          {%- if c != blank -%}
+            {%- for product in c.products limit: section.settings.limit -%}
+              {%- unless product.id == lc_cur -%}{%- render 'lc-product-card', product: product, badge_tags: section.settings.badge_tags, note: section.settings.note -%}{%- endunless -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for i in (1..4) -%}
+              <div class="lc-pcard"><div class="lc-pcard__media">{{ 'product-1' | placeholder_svg_tag }}</div><div class="lc-pcard__body">Bitte Kollektion wählen</div></div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+        <button type="button" class="lc-arrow lc-arrow--next" aria-label="Weiter">&#8250;</button>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank and c != blank -%}
+      <div style="text-align:center;margin-top:16px;"><a class="lc-btn" href="{{ c.url }}">{{ section.settings.button_label }}</a></div>
+    {%- endif -%}
+  </div>
+</section>
+
+  {%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "LC Wannen-Karussell",
+  "settings": [
+    { "type": "select", "id": "heading_style", "label": "Überschrift-Stil", "default": "plain",
+      "options": [ { "value": "plain", "label": "Links, mit „Alle ansehen“" }, { "value": "lines", "label": "Zentriert mit orangen Linien" } ] },
+    { "type": "select", "id": "layout", "label": "Darstellung", "default": "coverflow",
+      "options": [ { "value": "carousel", "label": "Karussell" }, { "value": "grid", "label": "Raster" }, { "value": "coverflow", "label": "3D-Coverflow" } ] },
+    { "type": "range", "id": "limit", "label": "Anzahl Produkte", "min": 4, "max": 24, "step": 1, "default": 12 },
+    { "type": "text", "id": "badge_tags", "label": "Tags als Badge", "default": "Großformat,Neu,Topseller" },
+    { "type": "text", "id": "note", "label": "Hinweis unter dem Preis", "default": "inkl. MwSt., zzgl. Versand" },
+    { "type": "text", "id": "button_label", "label": "Button unter dem Karussell" },
+    { "type": "range", "id": "padding_top", "label": "Abstand oben", "min": 0, "max": 80, "step": 4, "default": 20 },
+    { "type": "range", "id": "padding_bottom", "label": "Abstand unten", "min": 0, "max": 80, "step": 4, "default": 20 }
+  ],
+  "presets": [{ "name": "LC Wannen-Karussell" }]
+}
+{% endschema %}

@@ -1,0 +1,48 @@
+<section class="lc-cs-wrap" aria-labelledby="lc-cs-title">
+  <h2 id="lc-cs-title" class="lc-cs__h">{{ section.settings.heading | escape }}</h2>
+  {%- if section.settings.intro != blank -%}<p class="lc-cs__intro">{{ section.settings.intro | escape }}</p>{%- endif -%}
+  <div class="lc-cs">
+    <a class="lc-cs__card" href="/pages/badmoebel-konfigurator">
+      <span class="lc-cs__tag">3D-Konfigurator</span>
+      <strong>Badmöbel</strong>
+      <span class="lc-cs__sub">Unterschrank, Waschtisch, Spiegel und Armatur nach Hersteller wählen – in 3D ansehen</span>
+      <span class="lc-cs__cta">Badmöbel konfigurieren →</span>
+    </a>
+    <a class="lc-cs__card" href="/pages/konfigurator-waschtisch-arbeitsplatte">
+      <span class="lc-cs__tag">3D-Konfigurator</span>
+      <strong>Waschtisch &amp; Arbeitsplatte nach Maß</strong>
+      <span class="lc-cs__sub">Maße, Keramik und Ausschnitte wählen – Preis sofort sehen</span>
+      <span class="lc-cs__cta">Waschtisch konfigurieren →</span>
+    </a>
+    <a class="lc-cs__card" href="/pages/keramiktisch-konfigurator">
+      <span class="lc-cs__tag">3D-Konfigurator</span>
+      <strong>Keramiktisch nach Maß</strong>
+      <span class="lc-cs__sub">Form, Größe, Keramikplatte und Gestell wählen – in 3D ansehen</span>
+      <span class="lc-cs__cta">Tisch konfigurieren →</span>
+    </a>
+  </div>
+  <p class="lc-cs__more">Außerdem:
+    <a href="/pages/konfigurator-waschtisch-arbeitsplatte?lck_prod=us#lck-root">Waschtisch nach Maß mit Ilbagno-Unterschrank</a> ·
+    <a href="/pages/ilbagno-bespoke">Fertige Badmöbel in Standardgrößen</a>
+  </p>
+</section>
+<style>
+.lc-cs-wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+.lc-cs__h{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:1.9rem;margin:0 0 6px}
+.lc-cs__intro{margin:0 0 14px;opacity:.8}
+.lc-cs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lc-cs__card{display:flex;flex-direction:column;gap:8px;padding:28px 30px;border-radius:14px;background:#14110d;color:#fff;text-decoration:none;border:1px solid #b8935a}
+.lc-cs__tag{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#d4b074;font-weight:600}
+.lc-cs__card strong{font-size:1.6rem;line-height:1.2;font-family:"Playfair Display",Georgia,serif;font-weight:500}
+.lc-cs__sub{font-size:.95rem;opacity:.8;flex:1}
+.lc-cs__cta{display:inline-block;align-self:flex-start;margin-top:10px;padding:10px 18px;background:#b8935a;color:#14110d;border-radius:6px;font-weight:700;font-size:.9rem}
+.lc-cs__card:hover .lc-cs__cta,.lc-cs__card:focus-visible .lc-cs__cta{background:#d4b074}
+.lc-cs__card:focus-visible{outline:3px solid #d4b074;outline-offset:2px}
+.lc-cs__more{margin:12px 0 0;font-size:.95rem}
+.lc-cs__more a{color:inherit;text-decoration:underline}
+@media(max-width:900px){.lc-cs{grid-template-columns:1fr}.lc-cs__card{padding:22px 22px}.lc-cs__card strong{font-size:1.35rem}.lc-cs__h{font-size:1.5rem}}
+header-menu .menu-list__submenu::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px}
+</style>
+{% schema %}
+{"name":"Konfigurator-Kacheln","settings":[{"type":"text","id":"heading","label":"Überschrift","default":"Unsere Konfiguratoren in 3D"},{"type":"text","id":"intro","label":"Einleitung","default":"Selbst zusammenstellen, in 3D ansehen und Preis sofort sehen."}],"presets":[{"name":"Konfigurator-Kacheln"}]}
+{% endschema %}

@@ -1,0 +1,79 @@
+{%- liquid
+  assign lc_acc = blank
+  assign lc_acc_title = 'Passendes Zubehör'
+  if product.handle == 'lc-ilbagno-urban-duschwanne'
+    assign lc_a1 = all_products['ilbagno-urban-ablauf-mit-rost']
+    assign lc_a1_label = 'Ablauf mit Rost'
+    assign lc_a1_hint = 'Bei Urban ist der Ablauf nicht im Wannenpreis enthalten.'
+  elsif product.handle == 'lc-ilbagno-forum-duschwanne'
+    assign lc_a1 = all_products['ilbagno-forum-ablaufdeckel']
+    assign lc_a1_label = 'Farbiger Ablaufdeckel'
+    assign lc_a1_hint = 'Der Ablauf ist bei Forum im Wannenpreis enthalten.'
+  endif
+  assign lc_a2 = all_products['ilbagno-duschwanne-gerader-zuschnitt']
+-%}
+{%- if lc_a1 != blank and lc_a1.available -%}
+<section class="lc-section lc-acc" style="padding-top:20px;padding-bottom:20px;">
+  <div class="lc-wrap">
+    <h2 class="lc-subheading">{{ lc_acc_title }}</h2>
+    <p style="margin:6px 0 14px;opacity:.75;">{{ lc_a1_hint }} Direkt hier in den Warenkorb legen, dann sparen Sie sich die Suche.</p>
+    <div class="lc-acc__grid">
+      {%- for lc_p in (1..2) -%}
+        {%- liquid
+          if lc_p == 1
+          assign ap = lc_a1
+          assign ap_label = lc_a1_label
+        else
+          assign ap = lc_a2
+          assign ap_label = 'Gerader Zuschnitt'
+          endif
+        -%}
+        {%- if ap != blank and ap.available -%}
+        <div class="lc-acc__card" data-lc-acc>
+          <strong>{{ ap_label }}</strong>
+          <select class="lc-acc__sel" aria-label="{{ ap_label }} Ausführung">
+            {%- for v in ap.variants -%}
+              <option value="{{ v.id }}" {% unless v.available %}disabled{% endunless %}>{{ v.title }} – {{ v.price | money }}</option>
+            {%- endfor -%}
+          </select>
+          <button type="button" class="lc-acc__btn">In den Warenkorb</button>
+          <span class="lc-acc__msg" role="status" aria-live="polite"></span>
+        </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <p style="font-size:13px;opacity:.65;margin-top:10px;">Preise inkl. MwSt., zzgl. Versand. RAL-Farbe und Zuschnittmaß stimmen wir nach der Bestellung mit Ihnen ab.</p>
+  </div>
+</section>
+<style>
+  .lc-acc__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .lc-acc__card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid rgba(0,0,0,.12);border-radius:10px;background:#fff}
+  .lc-acc__sel{padding:10px;border:1px solid rgba(0,0,0,.25);border-radius:6px;font:inherit;background:#fff}
+  .lc-acc__btn{padding:12px 16px;border:0;border-radius:6px;background:var(--lc-blue,#1b4f9c);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  .lc-acc__btn[disabled]{opacity:.6;cursor:wait}
+  .lc-acc__msg{font-size:14px;min-height:1.2em}
+</style>
+<script>
+  (function(){
+    document.querySelectorAll('[data-lc-acc]').forEach(function(card){
+      if(card.__acc) return; card.__acc=1;
+      var btn=card.querySelector('.lc-acc__btn'), sel=card.querySelector('.lc-acc__sel'), msg=card.querySelector('.lc-acc__msg');
+      btn.addEventListener('click',function(){
+        btn.disabled=true; msg.textContent='';
+        fetch('{{ routes.cart_add_url }}.js',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({items:[{id:Number(sel.value),quantity:1}]})})
+          .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+          .then(function(){ msg.innerHTML='Im Warenkorb. <a href="{{ routes.cart_url }}">Zum Warenkorb</a>'; document.dispatchEvent(new CustomEvent('cart:update')); })
+          .catch(function(){ msg.textContent='Das hat nicht geklappt. Bitte erneut versuchen.'; })
+          .finally(function(){ btn.disabled=false; });
+      });
+    });
+  })();
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "LC Wannen-Zubehör",
+  "settings": [],
+  "presets": [{ "name": "LC Wannen-Zubehör" }]
+}
+{% endschema %}

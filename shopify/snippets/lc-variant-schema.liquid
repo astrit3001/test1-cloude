@@ -1,0 +1,57 @@
+{%- capture mode -%}{% render 'lc-meta-mode', item: item %}{%- endcapture -%}
+{%- assign mode = mode | strip -%}
+{%- assign base = item.url | split: '?' | first | prepend: request.origin -%}
+{%- assign last_batch = item.variants.size | minus: 1 | divided_by: 50 -%}
+{%- if mode == 'standard' -%}
+  {%- for batch in (0..last_batch) -%}
+    {%- assign start = batch | times: 50 -%}
+    {%- for v in item.variants offset: start limit: 50 -%}
+      {%- if v.metafields.custom.keramundo_lieferstatus.value == 'Auf Anfrage' -%}
+        {%- assign mode = 'mixed' -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if mode == 'standard' -%}
+  <script type="application/ld+json">{% render 'lc-merchant', item: item %}</script>
+{%- else -%}
+  {%- assign details = item.description | strip_html | strip | truncate: 450 | json | replace: '<', '\u003c' -%}
+  {%- assign label = item.title | json | replace: '<', '\u003c' -%}
+  {%- capture entries -%}
+    {%- assign emitted = false -%}
+    {%- if mode == 'mixed' -%}
+      {%- for batch in (0..last_batch) -%}
+        {%- assign start = batch | times: 50 -%}
+        {%- for v in item.variants offset: start limit: 50 -%}
+          {%- if v.price > 0 and v.metafields.custom.keramundo_lieferstatus.value != 'Auf Anfrage' -%}
+            {%- assign link = base | append: '?variant=' | append: v.id -%}
+            {%- assign pic = v.featured_image | default: item.featured_image -%}
+            {%- if emitted -%},{%- endif -%}
+            {%- assign emitted = true -%}
+            {
+              "@type":"Product","@id":{{ link | append: '#product' | json }},
+              "url":{{ link | json }},
+              "name":{{ item.title | append: ' – ' | append: v.title | json | replace: '<', '\u003c' }},
+              "description":{{ details }},"model":{{ v.title | json | replace: '<', '\u003c' }},
+              {% if v.sku != blank %}"sku":{{ v.sku | json | replace: '<', '\u003c' }},{% endif %}
+              {% if pic %}"image":{{ pic | image_url: width: 1600 | prepend: 'https:' | json }},{% endif %}
+              "offers":{"@type":"Offer","url":{{ link | json }},
+                "price":{{ v.price | divided_by: 100.0 }},"priceCurrency":{{ cart.currency.iso_code | json }},
+                "availability":"https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}"}
+            }
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","name":{{ label }},"url":{{ base | json }},
+  {% if entries != blank %}
+    "@type":"ProductGroup","variesBy":["https://schema.org/model"],"productGroupID":{{ item.id | append: '' | json }},
+    "description":{{ details }},"hasVariant":[{{ entries }}]
+  {% else %}
+    "@type":"ItemPage"
+  {% endif %}}
+  </script>
+{%- endif -%}

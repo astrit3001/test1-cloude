@@ -1,0 +1,159 @@
+{%- doc -%}
+  LunaCeram Produktkarte im Fliesenrabatte-Stil.
+  @param {object} product
+  @param {string} [badge_tags] - Kommagetrennte Tags, die als Badge gezeigt werden
+  @param {string} [note] - Kleiner Hinweis unter dem Preis
+{%- enddoc -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign badge_list = badge_tags | default: '' | split: ','
+  assign is_tile = false
+  assign is_area = false
+  assign lc_card_price = product.price_min
+  assign lc_seranit = false
+  assign lc_seranit_unit_min = nil
+  if product.vendor == 'Seranit'
+    assign lc_seranit = true
+    for lc_variant in product.variants
+      if lc_variant.unit_price != blank
+        if lc_seranit_unit_min == nil or lc_variant.unit_price < lc_seranit_unit_min
+          assign lc_seranit_unit_min = lc_variant.unit_price
+        endif
+      endif
+    endfor
+  endif
+  if product.type == 'Fliesen'
+    assign is_tile = true
+    assign is_area = true
+  elsif v.unit_price_measurement and v.unit_price_measurement.measured_type == 'area'
+    assign is_area = true
+  endif
+  if product.title contains 'Preis pro Stück' or product.description contains 'Preis pro Stück'
+    assign is_area = false
+  endif
+  assign title_text = product.title | remove: ' – ab 24 €/m² | Palettenware' | remove: ' – ab 26 €/m² | Palettenware' | remove: ' – ab 27 €/m² | Palettenware' | remove: ' – ab 28 €/m² | Palettenware' | remove: ' – Preis pro m²' | remove: ' - Preis pro m²' | remove: ' – Preis pro m2' | remove: ' – Preis pro Stück' | remove: ' - Preis pro Stück' | remove: ' – Preis auf Anfrage' | remove: ' – Auf Anfrage' | remove: ' – auf Anfrage' | remove: ' | auf Anfrage' | remove: ' – Angebot'
+  if product.available == false
+    assign title_text = title_text | remove: ' | Lagerware' | remove: ' | Palettenware'
+  endif
+  assign vendor_prefix = product.vendor | append: ' '
+  assign title_rest = title_text
+  if product.vendor != blank and title_text contains vendor_prefix
+    assign title_rest = title_text | remove_first: vendor_prefix
+  endif
+  assign sizes = ''
+  for opt in product.options_with_values
+    assign opt_name = opt.name | downcase
+    if opt_name contains 'größe' or opt_name contains 'format' or opt_name contains 'size' or opt_name contains 'maß'
+      assign sizes = opt.values | join: ', '
+    endif
+  endfor
+-%}
+<div class="lc-pcard">
+  <a class="lc-pcard__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_image != blank -%}
+      {{ product.featured_image | image_url: width: 540 | image_tag: loading: 'lazy', sizes: '270px', alt: product.title }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag }}
+    {%- endif -%}
+    <span class="lc-pcard__badges">
+      {%- if product.compare_at_price > product.price or product.tags contains 'Angebot' -%}
+        <span class="lc-badge lc-badge--orange">Angebot</span>
+      {%- endif -%}
+      {%- for t in badge_list -%}
+        {%- assign t_clean = t | strip -%}
+        {%- if t_clean != blank and t_clean != 'Angebot' and product.tags contains t_clean -%}
+          <span class="lc-badge{% cycle '', ' lc-badge--orange', ' lc-badge--dark' %}">{{ t_clean }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+    </span>
+  </a>
+  <div class="lc-pcard__body">
+    {%- liquid
+      assign chips = ''
+      if product.metafields.custom.oberflaeche.value != blank
+        assign chips = product.metafields.custom.oberflaeche.value | join: '|'
+      endif
+      if product.metafields.custom.optik.value != blank
+        assign optik_str = product.metafields.custom.optik.value | join: '|'
+        assign chips = chips | append: '|' | append: optik_str
+      endif
+      assign chip_list = chips | split: '|' | uniq
+    -%}
+    {%- if chip_list.size > 0 -%}
+      <div class="lc-pcard__chips">
+        {%- for c in chip_list limit: 4 -%}{%- if c != blank -%}<span class="lc-chip">{{ c }}</span>{%- endif -%}{%- endfor -%}
+      </div>
+    {%- endif -%}
+    {%- if v.sku != blank -%}<div class="lc-pcard__sku">Art.-Nr.: {{ v.sku }}</div>{%- endif -%}
+    <a class="lc-pcard__title" href="{{ product.url }}">
+      {%- if product.vendor != blank -%}<strong>{{ product.vendor }}</strong> {% endif -%}
+      <span>{{ title_rest }}</span>
+    </a>
+    {%- if sizes != blank -%}<div class="lc-pcard__formats">Formate: {{ sizes }}</div>{%- endif -%}
+
+    {%- assign ilbagno_vk = product.metafields.custom.ilbagno_bespoke_verkaufspreis.value -%}
+    {%- if ilbagno_vk != blank -%}
+      <div class="lc-pcard__price"><span class="lc-pcard__price-main">{{ ilbagno_vk | escape }}</span></div>
+    {%- elsif product.vendor == 'La Fenice' or product.tags contains 'Preis auf Anfrage' or product.price_max == 0 -%}
+      <div class="lc-pcard__price"><span class="lc-pcard__price-main">Preis auf Anfrage</span></div>
+    {%- elsif product.handle contains 'seranit-' -%}
+      {%- liquid
+        assign lc_explicit_sqm_price = lc_seranit_unit_min
+      -%}
+      <div class="lc-pcard__price">
+        {% if lc_explicit_sqm_price != nil %}
+          <span class="lc-pcard__price-from">ab</span>
+          <span class="lc-pcard__price-main">{{ lc_explicit_sqm_price | money }}<small>/m²</small></span>
+        {% else %}
+          <span class="lc-pcard__price-main">Preis auf Anfrage</span>
+        {% endif %}
+      </div>
+      <div class="lc-pcard__note">inkl. MwSt. · Mindestabnahme eine Palette · Transport 150,00 € je Palette zusätzlich</div>
+    {%- else -%}
+    <div class="lc-pcard__price">
+      {%- if lc_seranit == false and product.compare_at_price > product.price -%}
+        <span class="lc-pcard__price-compare">{{ product.compare_at_price | money }}{% if is_area %}/m²{% endif %}</span>
+      {%- endif -%}
+      {%- if lc_seranit and lc_seranit_unit_min != nil -%}
+        <span class="lc-pcard__price-from">ab</span>
+      {%- elsif product.price_varies and product.price_min > 0 -%}
+        <span class="lc-pcard__price-from">ab</span>
+      {%- endif -%}
+      <span class="lc-pcard__price-main">
+        {%- if lc_seranit and lc_seranit_unit_min != nil -%}
+          {{ lc_seranit_unit_min | money }}<small>/m²</small>
+        {%- elsif product.price_min == 0 -%}
+          Preis je Ausführung
+        {%- else -%}
+          {{ lc_card_price | money }}{% if is_area %}<small>/m²</small>{% endif %}
+        {%- endif -%}
+      </span>
+    </div>
+    {%- if lc_seranit -%}<div class="lc-pcard__note">Nur volle Paletten · 150,00 € Versand je Palette · inkl. MwSt.</div>{%- elsif note != blank -%}<div class="lc-pcard__note">{{ note }}</div>{%- endif -%}
+
+    {%- endif -%}
+
+    {%- render 'lc-delivery-status', product: product -%}
+    {%- capture km_freight -%}{% render 'lc-keramundo-mode', product: product %}{%- endcapture -%}
+    {%- if product.vendor == 'La Fenice' or product.tags contains 'Preis auf Anfrage' or product.price_max == 0 or km_freight == 'quote' or km_freight == 'chem' -%}
+      <a class="lc-btn" href="{{ product.url }}">Angebot anfragen</a>
+    {%- elsif product.has_only_default_variant and product.available and v.price > 0 -%}
+      <form method="post" action="{{ routes.cart_add_url }}">
+        <input type="hidden" name="id" value="{{ v.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="lc-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4l.4 2H21l-2 8H7.4l.4 2H19v2H6L3.4 4H1V2h3.6z"/></svg>
+          hinzufügen
+        </button>
+      </form>
+    {%- elsif product.available -%}
+      <a class="lc-btn" href="{{ product.url }}">Format wählen</a>
+    {%- else -%}
+      <a class="lc-btn" href="{{ product.url }}">Verfügbarkeit anfragen</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-grid__item .lc-pcard { width: auto; height: 100%; }
+{% endstylesheet %}

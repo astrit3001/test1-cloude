@@ -1,0 +1,77 @@
+{% doc %}
+  Preserve Shopify offers, images and identifiers. Normalize merchant listing text.
+  @param {product} item - Product used by the product information section.
+{% enddoc %}
+{%- liquid
+  assign schema = item | structured_data
+  assign description = item.description | replace: '</p>', ' ' | replace: '</li>', ' ' | replace: '<br>', ' ' | replace: '<br />', ' ' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip
+  if description == blank
+    assign description = item.title | append: ' – ' | append: item.type | append: ' ' | append: item.vendor | strip
+  endif
+  assign short_text = description | truncate: 450 | json | replace: '<', '\u003c'
+  assign group_text = description | truncate: 4500 | json | replace: '<', '\u003c'
+  assign marker = '"@type":"Product",'
+  assign group_marker = '"@type":"ProductGroup",'
+  assign desc_key = '"description":"'
+  assign root = schema | split: '"hasVariant":[' | first
+  if root contains desc_key
+    assign old_text = schema | split: desc_key | slice: 1 | first | split: '","' | first
+    assign old_pair = desc_key | append: old_text | append: '","'
+    assign new_pair = '"description":' | append: group_text | append: ',"'
+    if old_text.size > 4900 or old_text == blank
+      assign schema = schema | replace_first: old_pair, new_pair
+    endif
+  elsif root contains group_marker
+    assign replacement = group_marker | append: '"description":' | append: group_text | append: ','
+    assign schema = schema | replace_first: group_marker, replacement
+  endif
+  if schema contains marker
+    assign pieces = schema | split: marker
+    assign last_page = pieces.size | minus: 1 | divided_by: 50
+    for page_index in (0..last_page)
+      assign start_index = page_index | times: 50
+      for piece in pieces offset: start_index limit: 50
+        if page_index == 0 and forloop.first
+          echo piece
+          continue
+        endif
+        echo marker
+        assign fields = piece | split: '"offers":' | first
+        unless fields contains '"description":'
+          echo '"description":'
+          echo short_text
+          echo ','
+        endunless
+        assign name_key = '"name":"'
+        if fields contains name_key
+          assign first_fields = piece | split: ',"offers":' | first
+          assign old_name = first_fields | split: name_key | last | append: ',"' | split: '","' | first
+          assign old_field = name_key | append: old_name | append: '"'
+          if old_name.size > 150 and piece contains old_field
+            assign title = item.title
+            if schema contains group_marker
+              assign previous = start_index | plus: forloop.index0 | minus: 1
+              assign variant_id = pieces[previous] | split: '?variant=' | last | split: '#' | first | plus: 0
+              assign variant = item.variants | where: 'id', variant_id | first
+              if variant == blank
+                echo piece
+                continue
+              else
+                assign label = variant.title | truncate: 105
+                assign room = 147 | minus: label.size
+                assign title = item.title | replace: 'SPC Rigid Premium Designvinyl Klebe Diele', 'SPC Rigid Klebediele' | truncate: room | append: ' - ' | append: label
+              endif
+            endif
+            assign title_json = title | truncate: 150 | json | replace: '<', '\u003c'
+            assign new_field = '"name":' | append: title_json
+            echo piece | replace_first: old_field, new_field
+            continue
+          endif
+        endif
+        echo piece
+      endfor
+    endfor
+  else
+    echo schema
+  endif
+-%}

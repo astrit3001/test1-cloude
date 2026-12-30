@@ -1,0 +1,83 @@
+{%- doc -%}
+  LunaCeram-Lieferstatus nach Warenart und konkreter Bestellbarkeit.
+  @param {object} product - Shopify-Produkt
+  @param {object} [variant] - Optional: ausgewählte Variante auf Produktseiten
+  @example
+    {% render 'lc-delivery-status', product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign lc_delivery_available = product.available
+  if variant != blank
+    assign lc_delivery_available = variant.available
+  endif
+  assign km_variant = variant
+  if km_variant == blank and product.variants_count == 1
+    assign km_variant = product.variants.first
+  endif
+  assign km_delivery_status = km_variant.metafields.custom.keramundo_lieferstatus.value
+  assign lc_delivery_state = 'order'
+  if product.tags contains 'Lagerware'
+    if lc_delivery_available
+      assign lc_delivery_state = 'stock'
+    else
+      assign lc_delivery_state = 'stock_inquiry'
+    endif
+  elsif km_delivery_status != blank
+    if km_delivery_status == 'Auf Anfrage'
+      assign lc_delivery_state = 'supplier_inquiry'
+    else
+      assign lc_delivery_state = 'supplier_delivery'
+    endif
+  elsif product.tags contains 'Bestellware'
+    assign partner_vendors = 'energieker|marca corona|la fenice|villa ceramica|vitacer|crz64|american tile spain (ats)|cifre cerámica|ape grupo|azuvi|navarti' | split: '|'
+    assign product_vendor = product.vendor | strip | downcase
+    assign product_tags = product.tags | join: '|' | downcase
+    if partner_vendors contains product_vendor
+      unless product_tags contains 'keramundo'
+        assign lc_delivery_state = 'partner_order'
+      endunless
+    endif
+  endif
+  if lc_delivery_state == 'order' and lc_delivery_available == false
+    assign lc_delivery_state = 'order_inquiry'
+  endif
+-%}
+{%- if product != blank -%}
+  <div class="lc-delivery-status lc-delivery-status--{{ lc_delivery_state }}" data-lc-delivery-status>
+    <span class="lc-delivery-status__dot" aria-hidden="true"></span>
+    <span class="lc-delivery-status__text">
+      {%- case lc_delivery_state -%}
+        {%- when 'stock' -%}
+          Lagerware – Lieferzeit 3 Tage oder Abholung in Rheine
+        {%- when 'stock_inquiry' -%}Lagerware – Verfügbarkeit anfragen
+        {%- when 'supplier_inquiry', 'supplier_delivery' -%}{{ km_delivery_status | escape }}
+        {%- when 'partner_order' -%}{{ 'lc_delivery.partner_order' | t }}
+        {%- when 'order' -%}Bestellware – Lieferzeit auf Anfrage
+        {%- else -%}Bestellware – Verfügbarkeit und Lieferzeit anfragen
+      {%- endcase -%}
+    </span>
+  </div>
+{%- endif -%}
+{% stylesheet %}
+  .lc-delivery-status {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.93rem;
+    line-height: 1.4;
+    font-weight: 500;
+    margin-block: 0.35rem 0.6rem;
+  }
+  .lc-delivery-status__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: 0 0 0.5rem;
+    background: currentColor;
+    border-radius: 50%;
+  }
+  .lc-delivery-status--stock { color: #287a43; }
+  .lc-delivery-status--order, .lc-delivery-status--partner_order, .lc-delivery-status--supplier_delivery { color: #8a6c43; }
+  .lc-delivery-status--order_inquiry, .lc-delivery-status--stock_inquiry, .lc-delivery-status--supplier_inquiry { color: #a63c3c; }
+  .lc-pcard .lc-delivery-status { margin-block: 0.45rem 0.7rem; }
+  .product-card .lc-delivery-status { padding-inline: 0.35rem; }
+{% endstylesheet %}

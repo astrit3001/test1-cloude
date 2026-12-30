@@ -1,0 +1,165 @@
+{%- liquid
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign usps = section.blocks | where: 'type', 'usp'
+-%}
+<section class="lc-section lc-hero" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+  <div class="lc-wrap lc-hero__grid">
+    <div class="lc-slider" data-lc-slider data-autoplay="{{ section.settings.autoplay }}">
+      {%- for block in slides -%}
+        {%- liquid
+          assign img = block.settings.image
+          if img == blank and block.settings.collection != blank
+            assign img = block.settings.collection.featured_image
+            if img == blank
+              assign img = block.settings.collection.products.first.featured_image
+            endif
+          endif
+          assign url = block.settings.link
+          if url == blank and block.settings.collection != blank
+            assign url = block.settings.collection.url
+          endif
+          assign img_loading = 'lazy'
+          if forloop.first
+            assign img_loading = 'eager'
+          endif
+          assign focus = block.settings.focus_mobile | default: '50%'
+        -%}
+        <div class="lc-slide{% if forloop.first %} is-active{% endif %}" style="--lc-focus-m: {{ focus }} 30%;" {{ block.shopify_attributes }}>
+          {%- if img != blank -%}
+            <picture>
+              {%- if block.settings.image_mobile != blank -%}
+                <source media="(max-width: 749px)" {% if forloop.first or request.design_mode %}srcset{% else %}data-lc-srcset{% endif %}="{{ block.settings.image_mobile | image_url: width: 750 }} 750w, {{ block.settings.image_mobile | image_url: width: 1100 }} 1100w, {{ block.settings.image_mobile | image_url: width: 1500 }} 1500w" sizes="calc(100vw - 24px)">
+              {%- endif -%}
+              {%- capture lc_img -%}{{ img | image_url: width: 3000 | image_tag: loading: img_loading, widths: '750,1100,1600,2000,2400,3000', sizes: '(min-width: 990px) 66vw, calc(100vw - 24px)', alt: block.settings.title, class: 'lc-slide__img' }}{%- endcapture -%}
+              {%- if forloop.first or request.design_mode -%}{{ lc_img }}{%- else -%}{{ lc_img | replace: ' srcset="', ' data-lc-srcset="' | replace: ' src="', ' data-lc-src="' }}{%- endif -%}
+            </picture>
+          {%- else -%}
+            {{ 'hero-apparel-1' | placeholder_svg_tag }}
+          {%- endif -%}
+          {%- if block.settings.kicker != blank or block.settings.title != blank or block.settings.button_label != blank -%}
+          <div class="lc-slide__overlay">
+            {%- if block.settings.kicker != blank -%}<div class="lc-slide__kicker">{{ block.settings.kicker }}</div>{%- endif -%}
+            {%- if block.settings.title != blank -%}<h2 class="lc-slide__title">{{ block.settings.title }}</h2>{%- endif -%}
+            {%- if block.settings.button_label != blank and url != blank -%}
+              <a class="lc-btn lc-btn--light" href="{{ url }}">{{ block.settings.button_label }}</a>
+            {%- endif -%}
+          </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+      {%- if slides.size > 1 -%}
+        <div class="lc-dots">
+          {%- for block in slides -%}
+            <button type="button" class="lc-dot{% if forloop.first %} is-active{% endif %}" aria-label="Slide {{ forloop.index }}"></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <aside class="lc-hero__box">
+      {%- if section.settings.box_title != blank -%}<h2>{{ section.settings.box_title }}</h2>{%- endif -%}
+      {%- if section.settings.box_subtitle != blank -%}<div class="lc-hero__sub">{{ section.settings.box_subtitle }}</div>{%- endif -%}
+      {%- if section.settings.box_image != blank -%}
+        {{ section.settings.box_image | image_url: width: 600 | image_tag: loading: 'lazy', style: 'max-width:100%;height:auto;max-height:110px;object-fit:contain;' }}
+      {%- endif -%}
+      {%- if section.settings.box_text != blank -%}<p>{{ section.settings.box_text }}</p>{%- endif -%}
+      {%- if usps.size > 0 -%}
+        <div class="lc-hero__usps">
+          {%- for block in usps -%}
+            {%- if block.settings.link != blank -%}
+              <a class="lc-hero__usp" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</a>
+            {%- else -%}
+              <span class="lc-hero__usp" {{ block.shopify_attributes }}>{{ block.settings.text }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if section.settings.box_button_label != blank and section.settings.box_button_link != blank -%}
+        <a class="lc-btn lc-btn--orange" href="{{ section.settings.box_button_link }}">{{ section.settings.box_button_label }}</a>
+      {%- endif -%}
+    </aside>
+  </div>
+</section>
+
+{% stylesheet %}
+  .lc-slide picture { display: contents; }
+  .lc-slide__overlay { background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 65%) !important; }
+  .lc-slide__kicker { color: #f3e3c3 !important; text-shadow: 0 1px 6px rgba(0,0,0,.6); font-weight: 600; }
+  @media (max-width: 749px) {
+    .lc-hero .lc-wrap { padding: 0 12px; }
+    .lc-slider { aspect-ratio: 4 / 5; }
+    .lc-slide img { object-position: var(--lc-focus-m, 50% 30%); }
+    .lc-slide__overlay { padding: 20px 18px 48px; }
+    .lc-slide__title { font-size: 30px; }
+    .lc-hero__box { padding: 26px 18px; }
+    .lc-hero__box h2 { font-size: 28px; }
+  }
+{% endstylesheet %}
+
+<script>
+  (function () {
+    var done = false;
+    function loadRest() {
+      if (done) return; done = true;
+      document.querySelectorAll('.lc-hero [data-lc-srcset], .lc-hero [data-lc-src]').forEach(function (el) {
+        if (el.dataset.lcSrcset) { el.setAttribute('srcset', el.dataset.lcSrcset); el.removeAttribute('data-lc-srcset'); }
+        if (el.dataset.lcSrc) { el.setAttribute('src', el.dataset.lcSrc); el.removeAttribute('data-lc-src'); }
+      });
+    }
+    if (document.readyState === 'complete') setTimeout(loadRest, 300);
+    else window.addEventListener('load', function () { setTimeout(loadRest, 300); });
+    setTimeout(loadRest, 4000);
+    document.querySelectorAll('.lc-hero [data-lc-slider]').forEach(function (s) {
+      ['touchstart', 'mouseenter', 'focusin'].forEach(function (ev) { s.addEventListener(ev, loadRest, { passive: true, once: true }); });
+    });
+  })();
+</script>
+{% schema %}
+{
+  "name": "LC Hero + Vorteilsbox",
+  "settings": [
+    { "type": "range", "id": "autoplay", "label": "Automatisch wechseln (Sekunden, 0 = aus)", "min": 0, "max": 10, "step": 1, "default": 6 },
+    { "type": "header", "content": "Box neben dem Slider" },
+    { "type": "text", "id": "box_title", "label": "Titel", "default": "LunaCeram" },
+    { "type": "text", "id": "box_subtitle", "label": "Untertitel", "default": "Fliesen & Verlegung aus einer Hand" },
+    { "type": "image_picker", "id": "box_image", "label": "Bild / Siegel (optional)" },
+    { "type": "textarea", "id": "box_text", "label": "Text" },
+    { "type": "text", "id": "box_button_label", "label": "Button-Text" },
+    { "type": "url", "id": "box_button_link", "label": "Button-Link" },
+    { "type": "range", "id": "padding_top", "label": "Abstand oben", "min": 0, "max": 80, "step": 4, "default": 20 },
+    { "type": "range", "id": "padding_bottom", "label": "Abstand unten", "min": 0, "max": 80, "step": 4, "default": 20 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Bild (Desktop, Querformat)" },
+        { "type": "image_picker", "id": "image_mobile", "label": "Bild Handy (Hochformat 4:5, optional)" },
+        {
+          "type": "select", "id": "focus_mobile", "label": "Bildausschnitt auf dem Handy", "default": "50%",
+          "options": [
+            { "value": "15%", "label": "Links" }, { "value": "30%", "label": "Halb links" }, { "value": "50%", "label": "Mitte" },
+            { "value": "70%", "label": "Halb rechts" }, { "value": "85%", "label": "Rechts" }
+          ]
+        },
+        { "type": "collection", "id": "collection", "label": "Kollektion (Bild + Link, falls leer)" },
+        { "type": "text", "id": "kicker", "label": "Kleiner Text oben" },
+        { "type": "text", "id": "title", "label": "Titel" },
+        { "type": "text", "id": "button_label", "label": "Button-Text", "default": "Mehr erfahren" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    },
+    {
+      "type": "usp",
+      "name": "Vorteil (Kachel)",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Fachberatung" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "LC Hero + Vorteilsbox" }]
+}
+{% endschema %}

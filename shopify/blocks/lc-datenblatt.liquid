@@ -1,0 +1,71 @@
+{%- liquid
+  assign lc_d = closest.product.metafields.custom.datenblatt.value
+  assign lc_skip = false
+  if closest.product.description contains 'Technische Eigenschaften'
+    assign lc_skip = true
+  endif
+  assign lc_series = closest.product.title | split: ' –' | first
+-%}
+{%- if lc_d != blank and lc_skip == false -%}
+  {%- capture lc_q1 -%}Wie viele Quadratmeter sind in einem Karton von {{ lc_series }}?{%- endcapture -%}
+  {%- capture lc_a1 -%}Laut Navarti-Datenblatt: {% for pk in lc_d.packs %}{{ pk.f }} cm: {{ pk.s }} {% if pk.s == 1 %}Fliese{% else %}Fliesen{% endif %} = {{ pk.m }} m² pro Karton{% unless forloop.last %}; {% endunless %}{% endfor %}. Bestellt wird bei LunaCeram nach m²; die Menge wird auf volle Kartons gerechnet.{%- endcapture -%}
+  {%- capture lc_q2 -%}Ist {{ lc_series }} rektifiziert?{%- endcapture -%}
+  {%- capture lc_a2 -%}{% if lc_d.rect %}Ja, laut Navarti-Datenblatt ist die Serie rektifiziert. Rektifizierte Fliesen haben nachgeschliffene, gleichmäßige Kanten und lassen sich mit schmalen Fugen verlegen.{% else %}Das Datenblatt weist die Serie nicht als rektifiziert aus.{% endif %}{%- endcapture -%}
+  {%- capture lc_q3 -%}Welche Farben und Oberflächen gibt es bei {{ lc_series }}?{%- endcapture -%}
+  {%- capture lc_a3 -%}Farben laut Datenblatt: {{ lc_d.colors }}. Oberfläche laut Datenblatt: {{ lc_d.fin }}. Welche Varianten bei LunaCeram bestellbar sind, zeigt die Auswahl oben auf der Seite.{%- endcapture -%}
+  {%- capture lc_q4 -%}Kann LunaCeram {{ lc_series }} auch verlegen?{%- endcapture -%}
+  {%- capture lc_a4 -%}In Rheine und Umgebung verlegt unser Partnerbetrieb Unik Fliesen die Fliesen fachgerecht. Details finden Sie unter Verlegeservice.{%- endcapture -%}
+
+  <section class="lc-db">
+    <h2 class="lc-db__h">Technische Daten laut Navarti-Datenblatt</h2>
+    <ul class="lc-db__list">
+      <li><strong>Material:</strong> {{ lc_d.mat }}</li>
+      <li><strong>Oberfläche:</strong> {{ lc_d.fin }}</li>
+      <li><strong>Kanten:</strong> {% if lc_d.rect %}rektifiziert{% else %}nicht als rektifiziert angegeben{% endif %}</li>
+      <li><strong>Farben:</strong> {{ lc_d.colors }}</li>
+      {%- for n in lc_d.notes -%}<li>{{ n }}</li>{%- endfor -%}
+    </ul>
+    <table class="lc-db__table">
+      <thead><tr><th>Format (cm)</th><th>Fliesen/Karton</th><th>m²/Karton</th>{% if lc_d.packs[0].k %}<th>kg/Karton</th>{% endif %}</tr></thead>
+      <tbody>
+        {%- for pk in lc_d.packs -%}
+          <tr><td>{{ pk.f }}</td><td>{{ pk.s }}</td><td>{{ pk.m }}</td>{% if lc_d.packs[0].k %}<td>{{ pk.k }}</td>{% endif %}</tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+    <p class="lc-db__src">Quelle: Navarti-Serienblatt. Angaben ohne Gewähr; maßgeblich ist die Auftragsbestätigung.</p>
+
+    <h2 class="lc-db__h">Häufige Fragen</h2>
+    <h3 class="lc-db__q">{{ lc_q1 }}</h3><p>{{ lc_a1 }}</p>
+    <h3 class="lc-db__q">{{ lc_q2 }}</h3><p>{{ lc_a2 }}</p>
+    <h3 class="lc-db__q">{{ lc_q3 }}</h3><p>{{ lc_a3 }}</p>
+    <h3 class="lc-db__q">{{ lc_q4 }}</h3><p>{{ lc_a4 }}</p>
+  </section>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+      {"@type":"Question","name":{{ lc_q1 | json }},"acceptedAnswer":{"@type":"Answer","text":{{ lc_a1 | json }}}},
+      {"@type":"Question","name":{{ lc_q2 | json }},"acceptedAnswer":{"@type":"Answer","text":{{ lc_a2 | json }}}},
+      {"@type":"Question","name":{{ lc_q3 | json }},"acceptedAnswer":{"@type":"Answer","text":{{ lc_a3 | json }}}},
+      {"@type":"Question","name":{{ lc_q4 | json }},"acceptedAnswer":{"@type":"Answer","text":{{ lc_a4 | json }}}}
+    ]}
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LC Datenblatt",
+  "settings": [],
+  "presets": [{ "name": "LC Datenblatt" }]
+}
+{% endschema %}
+
+{% stylesheet %}
+  .lc-db { margin: 16px 0; font-size: 15px; color: #212529; }
+  .lc-db__h { font-size: 18px; margin: 18px 0 8px; }
+  .lc-db__q { font-size: 15px; margin: 12px 0 2px; }
+  .lc-db__list { padding-left: 18px; margin: 0 0 10px; }
+  .lc-db__table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-collapse: collapse; font-size: 14px; }
+  @media (max-width: 749px) { .lc-db .lc-db__table { font-size: 13px; } .lc-db .lc-db__table th, .lc-db .lc-db__table td { padding: 5px 6px; } }
+  .lc-db__table th, .lc-db__table td { border: 1px solid #dee2e6; padding: 6px 8px; text-align: left; }
+  .lc-db__src { font-size: 12px; color: #6c757d; margin: 6px 0 0; }
+{% endstylesheet %}

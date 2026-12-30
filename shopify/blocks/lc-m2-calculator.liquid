@@ -1,0 +1,161 @@
+{%- liquid
+  assign product = closest.product
+  assign is_area = false
+  for v in product.variants
+    if v.unit_price_measurement and v.unit_price_measurement.measured_type == 'area'
+      assign is_area = true
+      break
+    endif
+  endfor
+  if block.settings.always_show
+    assign is_area = true
+  endif
+  assign vendor_key = product.vendor | downcase
+  assign tier_on = false
+  if vendor_key == 'azuvi'
+    assign tier_on = true
+  elsif vendor_key == 'navarti' and product.title contains 'Preis pro m²'
+    assign tier_on = true
+  endif
+  assign tier_on = false
+  assign direct_import_area_price = false
+  assign direct_import_vendors = 'american tile spain (ats)|vitacer|villa ceramica|crz64|ape grupo|marca corona' | split: '|'
+  assign has_area_price = false
+  if product.title contains 'Preis pro m²' or vendor_key == 'marca corona'
+    assign has_area_price = true
+  endif
+  if direct_import_vendors contains vendor_key and product.type == 'Fliesen' and has_area_price and product.price_min > 0
+    unless product.tags contains 'Preis auf Anfrage'
+      assign direct_import_area_price = true
+      assign is_area = true
+    endunless
+  endif
+  assign pack_m2 = product.metafields.custom.paket_m2.value
+-%}
+{%- if product != blank and product.vendor == 'Seranit' -%}
+  <lc-seranit-pallet-calculator class="lc-calc" {{ block.shopify_attributes }}>
+    <div class="lc-calc__title">Seranit-Palettenrechner</div>
+    <div class="lc-calc__row">
+      <label class="lc-calc__field">
+        <span>Benötigte Fläche in m²</span>
+        <input data-area type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="z. B. 45">
+      </label>
+      <label class="lc-calc__field lc-calc__field--small">
+        <span>Verschnitt</span>
+        <select data-waste>
+          <option value="0"{% if block.settings.waste == 0 %} selected{% endif %}>0 %</option>
+          <option value="5"{% if block.settings.waste == 5 %} selected{% endif %}>5 %</option>
+          <option value="10"{% if block.settings.waste == 10 %} selected{% endif %}>10 %</option>
+          <option value="15"{% if block.settings.waste == 15 %} selected{% endif %}>15 %</option>
+        </select>
+      </label>
+    </div>
+    <div class="lc-calc__result" data-result hidden>
+      <div data-detail></div>
+      <div>Fliesenpreis: <strong data-tiles></strong></div>
+      <div>Spedition (150,00 € je Palette): <strong data-shipping></strong></div>
+      <div><strong>Gesamt inkl. Transport: <span class="lc-calc__total" data-total></span></strong></div>
+      <div class="lc-calc__note" data-excess></div>
+    </div>
+    <button type="button" class="lc-btn lc-btn--orange lc-calc__apply" data-apply disabled>Palettenmenge übernehmen</button>
+    <p class="lc-calc__note">Mindestabnahme eine volle Palette je Variante. Berechnung nach der realen Palettenfläche; auf volle Paletten wird aufgerundet. Lagerware, versandbereit in 3 Werktagen.</p>
+    <script type="application/json" data-pallet-variants>{
+      {%- for variant in product.variants -%}
+        "{{ variant.id }}": {"area": {{ variant.unit_price_measurement.quantity_value | json }}, "price": {{ variant.price | json }}, "sqmPrice": {{ variant.unit_price | json }}}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    }</script>
+  </lc-seranit-pallet-calculator>
+  <script src="{{ 'lc-seranit-pallets.js' | asset_url }}" defer></script>
+{%- elsif product != blank and is_area -%}
+  <lc-m2-calculator class="lc-calc" data-waste="{{ block.settings.waste }}"{% if direct_import_area_price %} data-price-basis="area"{% endif %}{% if pack_m2 %} data-pack="{{ pack_m2 }}"{% endif %}{% if tier_on %} data-tier20="2463" data-tier30="3284"{% endif %} {{ block.shopify_attributes }}>
+    <div class="lc-calc__title">{{ block.settings.title }}</div>
+    <div class="lc-calc__row">
+      <label class="lc-calc__field">
+        <span>Fläche in m²</span>
+        <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="z. B. 25" data-area>
+      </label>
+      <label class="lc-calc__field lc-calc__field--small">
+        <span>Verschnitt</span>
+        <select data-waste-select>
+          {%- assign w = block.settings.waste -%}
+          <option value="0"{% if w == 0 %} selected{% endif %}>0 %</option>
+          <option value="5"{% if w == 5 %} selected{% endif %}>5 %</option>
+          <option value="10"{% if w == 10 %} selected{% endif %}>10 %</option>
+          <option value="15"{% if w == 15 %} selected{% endif %}>15 %</option>
+        </select>
+      </label>
+    </div>
+    <div class="lc-calc__result" data-result hidden>
+      <div>Benötigte Menge: <strong data-qty></strong> m²</div>
+      <div>Gesamtpreis: <strong class="lc-calc__total" data-total></strong></div>
+    </div>
+    <button type="button" class="lc-btn lc-btn--orange lc-calc__apply" data-apply disabled>Menge übernehmen</button>
+    {%- if block.settings.note != blank -%}<p class="lc-calc__note">{{ block.settings.note }}</p>{%- endif -%}
+    <script type="application/json" data-prices>
+      { {%- for v in product.variants -%}"{{ v.id }}": {{ v.price }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }
+    </script>
+    {%- render 'lc-calc-cartons', product: product -%}
+  </lc-m2-calculator>
+  {%- if pack_m2 -%}<script src="{{ 'lc-paket.js' | asset_url }}" defer></script>{%- endif -%}
+  {%- if tier_on -%}<script src="{{ 'lc-tiers.js' | asset_url }}" defer></script>{%- endif -%}
+{%- endif -%}
+
+{%- liquid
+  assign lc_pt = closest.product.type
+  assign lc_t = closest.product.title | downcase
+  assign lc_desc = closest.product.description
+  assign lc_show = false
+  if lc_pt == 'Fliesen' or lc_pt == 'Vinyl' or lc_pt == 'Terrassenplatten'
+    assign lc_show = true
+  endif
+  if lc_desc contains 'lc-verlegung' or lc_desc contains 'Unik Fliesen die Verlegung'
+    assign lc_show = false
+  endif
+  assign lc_out = false
+  if lc_pt == 'Terrassenplatten' or lc_t contains 'terrass' or lc_t contains 'solid20' or lc_t contains '2 cm' or lc_t contains '20 mm' or lc_t contains 'outdoor'
+    assign lc_out = true
+  endif
+-%}
+{%- if lc_show -%}
+  <div class="lc-verlegung">
+    {%- if lc_out -%}
+      <strong>Terrasse verlegen lassen?</strong> In Rheine und Umgebung verlegt unser Partnerbetrieb ALL-Bauservice Terrassenplatten ab 2 cm inklusive Unterbau.
+    {%- else -%}
+      <strong>Verlegung gewünscht?</strong> In Rheine und Umgebung verlegt unser Partnerbetrieb Unik Fliesen Ihre {% if lc_pt == 'Vinyl' %}Vinylböden{% else %}Fliesen{% endif %} fachgerecht.
+    {%- endif -%}
+    <a href="/pages/verlegeservice">Zum Verlegeservice</a>
+  </div>
+{%- endif -%}
+
+{%- render 'lc-room-visualizer', product: closest.product -%}
+{% schema %}
+{
+  "name": "LC m²-Rechner",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titel", "default": "Mengenrechner" },
+    { "type": "range", "id": "waste", "label": "Standard-Verschnitt (%)", "min": 0, "max": 15, "step": 5, "default": 10 },
+    { "type": "text", "id": "note", "label": "Hinweis", "default": "Wir empfehlen 10 % Verschnitt, bei Diagonalverlegung 15 %." },
+    { "type": "checkbox", "id": "always_show", "label": "Auch bei Produkten ohne m²-Grundpreis anzeigen", "default": false }
+  ],
+  "presets": [{ "name": "LC m²-Rechner" }]
+}
+{% endschema %}
+
+{% stylesheet %}
+  .lc-calc { display: block; background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #f39322; border-radius: 8px; padding: 14px 16px; margin: 4px 0; }
+  .lc-calc__title { font-weight: 700; font-size: 16px; margin-bottom: 10px; color: #212529; }
+  .lc-calc__tiers { display: grid; gap: 2px; font-size: 14px; color: #212529; margin: 0 0 12px; }
+  .lc-calc__tiers strong { font-size: 13px; color: #495057; margin-bottom: 2px; }
+  .lc-calc__row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lc-calc__field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 140px; font-size: 13px; color: #495057; }
+  .lc-calc__field--small { flex: 0 1 110px; }
+  .lc-calc__field input, .lc-calc__field select { height: 42px; border: 1px solid #ced4da; border-radius: 6px; padding: 0 10px; font-size: 16px; background: #fff; color: #212529; width: 100%; }
+  .lc-calc__field input:focus, .lc-calc__field select:focus { outline: 2px solid #006eb7; outline-offset: 0; border-color: #006eb7; }
+  .lc-calc__result { margin-top: 12px; font-size: 15px; display: grid; gap: 2px; }
+  .lc-calc__total { color: #f39322; font-size: 18px; }
+  .lc-calc__apply { margin-top: 12px; width: 100%; }
+  .lc-calc__apply:disabled { opacity: .5; cursor: not-allowed; }
+  .lc-calc__note { margin: 8px 0 0; font-size: 12px; color: #6c757d; }
+  .lc-verlegung { margin: 10px 0 4px; padding: 10px 14px; border: 1px solid #dee2e6; border-radius: 8px; font-size: 14px; color: #212529; background: #fff; }
+  .lc-verlegung a { color: #006eb7; font-weight: 600; margin-left: 4px; }
+{% endstylesheet %}

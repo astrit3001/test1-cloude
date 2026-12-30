@@ -1,0 +1,12 @@
+{% if mode == 'disc' %}
+  <p>Separater Versand von Trennscheiben innerhalb Deutschlands: 15 € pro Bestellung.</p>
+{% else %}
+  {% if mode == 'chem' %}
+    <p><strong>Ab 1.000 kg Bauchemie versandkostenfrei innerhalb Deutschlands.</strong> Für kleinere Mengen und zusätzlich bestellte Artikel ermitteln wir die Fracht individuell.</p>
+  {% else %}
+    <p>Die Lieferkosten richten sich nach Menge und Lieferort.</p>
+  {% endif %}
+  <p>Teile uns deine Wunschmenge und Liefer-PLZ mit. Vor der Bestellung erhältst du ein unverbindliches Angebot inklusive Lieferung.</p>
+  {% capture inquiry %}Hallo Luna Ceram, bitte sendet mir ein Angebot inklusive Lieferung für {{ product.title }}{% unless product.has_only_default_variant %} ({{ product.selected_or_first_available_variant.title }}){% endunless %}. Meine Wunschmenge: __. Meine Liefer-PLZ: __.{% endcapture %}
+  <a class="button" href="https://wa.me/4917662596394?text={{ inquiry | strip | url_encode }}" target="_blank" rel="noopener">Lieferpreis anfragen</a>
+{% endif %}

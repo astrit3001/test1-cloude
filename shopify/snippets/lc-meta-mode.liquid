@@ -1,0 +1,15 @@
+{%- liquid
+  capture freight
+    render 'lc-keramundo-mode', product: item
+  endcapture
+  assign freight = freight | strip
+  if item.price_max == 0 or item.vendor == 'La Fenice' or item.tags contains 'Preis auf Anfrage' or freight == 'quote' or freight == 'chem' or item.metafields.custom.ilbagno_bespoke_verkaufspreis.value != blank
+    echo 'quote'
+  elsif item.vendor == 'Navarti' and item.template_suffix == 'anfrage'
+    echo 'quote'
+  elsif item.price_min == 0
+    echo 'mixed'
+  else
+    echo 'standard'
+  endif
+-%}

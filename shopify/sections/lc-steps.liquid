@@ -1,0 +1,104 @@
+{%- liquid
+  assign s = section.settings
+  assign steps = section.blocks | where: 'type', 'step'
+  assign facts = section.blocks | where: 'type', 'fact'
+  assign focus = s.focus | default: '15% 20%'
+  assign focus_style = 'object-position: ' | append: focus
+-%}
+<section class="lc-section lc-steps-section" style="padding-top: {{ s.padding_top }}px; padding-bottom: {{ s.padding_bottom }}px;">
+  <div class="lc-steps">
+    <div class="lc-steps__media">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '800,1200,1600,2000,2400', sizes: '(min-width: 990px) 45vw, 100vw', alt: s.image.alt, style: focus_style }}
+      {%- endif -%}
+    </div>
+    <div class="lc-steps__content">
+      {%- if s.kicker != blank -%}<div class="lc-steps__kicker">{{ s.kicker }}</div>{%- endif -%}
+      {%- if s.title != blank -%}<h2 class="lc-steps__title">{{ s.title }}</h2>{%- endif -%}
+      {%- if s.text != blank -%}<div class="lc-steps__text">{{ s.text }}</div>{%- endif -%}
+
+      {%- if facts.size > 0 -%}
+        <div class="lc-steps__facts">
+          {%- for b in facts -%}
+            <div class="lc-steps__fact" {{ b.shopify_attributes }}><strong>{{ b.settings.value }}</strong><span>{{ b.settings.label }}</span></div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if steps.size > 0 -%}
+        <ol class="lc-steps__list">
+          {%- for b in steps -%}
+            <li {{ b.shopify_attributes }}>
+              <span class="lc-steps__num">{{ forloop.index | prepend: '0' }}</span>
+              <div><h3>{{ b.settings.title }}</h3><p>{{ b.settings.text }}</p></div>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+
+      <div class="lc-steps__actions">
+        {%- if s.btn1_label != blank -%}<a class="lc-btn lc-btn--orange" href="{{ s.btn1_link }}">{{ s.btn1_label }}</a>{%- endif -%}
+        {%- if s.btn2_label != blank -%}<a class="lc-btn lc-steps__btn2" href="{{ s.btn2_link }}">{{ s.btn2_label }}</a>{%- endif -%}
+      </div>
+      {%- if s.note != blank -%}<p class="lc-steps__note">{{ s.note }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .lc-steps { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); background: #111; color: #e9e1d6; }
+  @media (max-width: 989px) { .lc-steps { grid-template-columns: 1fr; } }
+  .lc-steps__media { position: sticky; top: 90px; align-self: start; aspect-ratio: 4 / 5; background: #1a1a1a; }
+  .lc-steps__media img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; }
+  @media (max-width: 989px) { .lc-steps__media { position: relative; top: 0; aspect-ratio: 16 / 10; } }
+  .lc-steps__content { padding: clamp(32px, 5vw, 72px) clamp(20px, 5vw, 72px); }
+  .lc-steps__kicker { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: #d4b47a; margin-bottom: 12px; }
+  .lc-steps__title { color: #fff; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.1; margin: 0 0 18px; }
+  .lc-steps__text { font-size: 16px; line-height: 1.75; max-width: 620px; }
+  .lc-steps__text p { margin: 0 0 12px; }
+  .lc-steps__text strong { color: #fff; }
+  .lc-steps__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: rgba(184,149,90,.35); border: 1px solid rgba(184,149,90,.35); margin: 26px 0; }
+  .lc-steps__fact { background: #111; padding: 16px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .lc-steps__fact strong { font-family: var(--lc-serif, serif); font-weight: 400; font-size: 30px; color: #d4b47a; line-height: 1; }
+  .lc-steps__fact span { font-size: 12px; letter-spacing: .06em; color: #bfb5a6; }
+  .lc-steps__list { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 18px; }
+  .lc-steps__list li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+  .lc-steps__num { font-family: var(--lc-serif, serif); font-size: 26px; color: #b8955a; line-height: 1; }
+  .lc-steps__list h3 { color: #fff; font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: .02em; margin: 0 0 4px; }
+  .lc-steps__list p { margin: 0; font-size: 14.5px; line-height: 1.6; color: #cfc6b8; }
+  .lc-steps__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lc-steps__btn2 { background: transparent !important; border-color: #d4b47a !important; color: #d4b47a !important; }
+  .lc-steps__btn2:hover { background: #d4b47a !important; color: #111 !important; }
+  .lc-steps__note { margin: 14px 0 0; font-size: 12px; color: #9a9184; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LC Verlegeservice",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Bild" },
+    { "type": "select", "id": "focus", "label": "Bildausschnitt", "default": "15% 20%", "options": [ { "value": "15% 20%", "label": "Links" }, { "value": "30% 20%", "label": "Halb links" }, { "value": "50% 20%", "label": "Mitte" }, { "value": "70% 20%", "label": "Halb rechts" }, { "value": "85% 20%", "label": "Rechts" } ] },
+    { "type": "text", "id": "kicker", "label": "Kleiner Text oben", "default": "Verlegeservice" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Fliesen kaufen. Verlegen lassen. Fertig." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "btn1_label", "label": "Button 1", "default": "Projekt konfigurieren" },
+    { "type": "url", "id": "btn1_link", "label": "Link 1" },
+    { "type": "text", "id": "btn2_label", "label": "Button 2", "default": "Per WhatsApp anfragen" },
+    { "type": "url", "id": "btn2_link", "label": "Link 2" },
+    { "type": "text", "id": "note", "label": "Hinweis unten" },
+    { "type": "range", "id": "padding_top", "label": "Abstand oben", "min": 0, "max": 80, "step": 4, "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Abstand unten", "min": 0, "max": 80, "step": 4, "default": 32 }
+  ],
+  "blocks": [
+    { "type": "fact", "name": "Fakt", "limit": 4, "settings": [
+      { "type": "text", "id": "value", "label": "Wert", "default": "30" },
+      { "type": "text", "id": "label", "label": "Beschriftung", "default": "Mitarbeiter" }
+    ] },
+    { "type": "step", "name": "Schritt", "limit": 6, "settings": [
+      { "type": "text", "id": "title", "label": "Titel", "default": "Schritt" },
+      { "type": "textarea", "id": "text", "label": "Text" }
+    ] }
+  ],
+  "presets": [{ "name": "LC Verlegeservice" }]
+}
+{% endschema %}

@@ -1,0 +1,29 @@
+{%- comment -%} Musik-Knopf: eigene, selbst erzeugte Lounge-Musik (keine Fremdrechte, kein Drittanbieter). Startet immer bei 0:00. {%- endcomment -%}
+{%- assign lc_audio = 'https://cdn.shopify.com/s/files/1/1012/9604/6412/files/lunaceram-lounge.mp3?v=1796985640' -%}
+<div class="lc-mu" data-lc-mu>
+  <button type="button" class="lc-mu__btn" data-toggle aria-pressed="false" aria-label="Hintergrundmusik abspielen">
+    <svg class="lc-mu__ic lc-mu__ic--play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg>
+    <span class="lc-mu__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span data-label>Musik</span>
+  </button>
+  <audio data-audio preload="none" loop src="{{ lc_audio }}"></audio>
+</div>
+<style>
+  .lc-mu { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 90; font-family: inherit; }
+  .lc-mu__btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #111; color: #f4efe7; font-size: 14px; font-weight: 600; letter-spacing: .02em; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .lc-mu__btn:hover { background: #2a2420; }
+  .lc-mu__btn:focus-visible { outline: 2px solid #b8955a; outline-offset: 3px; }
+  .lc-mu__bars { display: none; align-items: flex-end; gap: 2px; height: 14px; }
+  .lc-mu__bars i { display: block; width: 3px; height: 100%; background: #b8955a; border-radius: 1px; animation: lc-mu-eq 1s ease-in-out infinite; transform-origin: bottom; }
+  .lc-mu__bars i:nth-child(2) { animation-delay: -.35s; } .lc-mu__bars i:nth-child(3) { animation-delay: -.7s; }
+  @keyframes lc-mu-eq { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  .lc-mu.is-on .lc-mu__bars { display: inline-flex; } .lc-mu.is-on .lc-mu__ic--play { display: none; }
+  @media (prefers-reduced-motion: reduce) { .lc-mu__bars i { animation: none; transform: scaleY(.7); } }
+  @media (max-width: 749px) { .lc-mu { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); } .lc-mu__btn { height: 40px; padding: 0 14px; font-size: 13px; } }
+</style>
+<script>
+(function(){var r=document.querySelector('[data-lc-mu]');if(!r)return;var b=r.querySelector('[data-toggle]'),a=r.querySelector('[data-audio]'),l=r.querySelector('[data-label]');a.volume=.6;
+function set(on){r.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Hintergrundmusik pausieren':'Hintergrundmusik abspielen');l.textContent=on?'Pause':'Musik';}
+b.addEventListener('click',function(){if(a.paused){if(!a.dataset.started){a.currentTime=0;a.dataset.started='1';}var p=a.play();if(p&&p.catch)p.catch(function(){set(false);});set(true);}else{a.pause();set(false);}});
+a.addEventListener('pause',function(){set(false);});a.addEventListener('play',function(){set(true);});})();
+</script>

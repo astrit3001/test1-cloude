@@ -1,0 +1,84 @@
+{%- assign tabs = section.blocks | where: 'type', 'tab' -%}
+<section class="lc-section lc-ot" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+  <div class="lc-wrap">
+    {%- if section.settings.title != blank -%}<div class="lc-heading"><h2>{{ section.settings.title }}</h2></div>{%- endif -%}
+    <div class="lc-ot__tabs" role="tablist" aria-label="{{ section.settings.title | escape }}">
+      {%- for block in tabs -%}
+        <button type="button" role="tab" class="lc-ot__tab" id="lc-ot-t-{{ block.id }}" aria-controls="lc-ot-p-{{ block.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {% unless forloop.first %}tabindex="-1"{% endunless %} {{ block.shopify_attributes }}>{{ block.settings.label }}</button>
+      {%- endfor -%}
+    </div>
+    {%- for block in tabs -%}
+      {%- assign c = block.settings.collection -%}
+      <div class="lc-ot__panel" role="tabpanel" id="lc-ot-p-{{ block.id }}" aria-labelledby="lc-ot-t-{{ block.id }}" {% unless forloop.first %}hidden{% endunless %}>
+        <div class="lc-carousel" data-lc-carousel>
+          <button type="button" class="lc-arrow lc-arrow--prev" aria-label="Zurück">&#8249;</button>
+          <div class="lc-track">
+            {%- if c != blank -%}
+              {%- for product in c.products limit: section.settings.limit -%}
+                {%- render 'lc-product-card', product: product, badge_tags: section.settings.badge_tags, note: section.settings.note -%}
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+          <button type="button" class="lc-arrow lc-arrow--next" aria-label="Weiter">&#8250;</button>
+        </div>
+        {%- if block.settings.button_label != blank and c != blank -%}
+          <div style="text-align:center;margin-top:16px;"><a class="lc-btn" href="{{ c.url }}">{{ block.settings.button_label }}</a></div>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+<script>
+  (function () {
+    document.querySelectorAll('.lc-ot').forEach(function (root) {
+      if (root.dataset.otReady) return; root.dataset.otReady = '1';
+      var tabs = [].slice.call(root.querySelectorAll('.lc-ot__tab'));
+      function show(t) {
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+          x.tabIndex = on ? 0 : -1;
+          var p = document.getElementById(x.getAttribute('aria-controls'));
+          if (p) p.hidden = !on;
+        });
+        window.dispatchEvent(new Event('resize'));
+      }
+      tabs.forEach(function (t, k) {
+        t.addEventListener('click', function () { show(t); });
+        t.addEventListener('keydown', function (e) {
+          var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return; e.preventDefault();
+          var n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); show(n);
+        });
+      });
+    });
+  })();
+</script>
+{% stylesheet %}
+  .lc-ot__tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .lc-ot__tab { appearance: none; border: 1px solid #1a1a1a; background: transparent; color: #1a1a1a; padding: 10px 20px; min-height: 44px; border-radius: 999px; font: inherit; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .lc-ot__tab[aria-selected="true"] { background: #1a1a1a; color: #fff; }
+  .lc-ot__tab:focus-visible { outline: 2px solid #b8955a; outline-offset: 2px; }
+  @media (max-width: 749px) { .lc-ot__tabs { gap: 6px; } .lc-ot__tab { padding: 10px 14px; font-size: 13px; flex: 1 1 0; } }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "LC Fliesen nach Optik",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Überschrift", "default": "Fliesen nach Optik" },
+    { "type": "range", "id": "limit", "label": "Produkte je Reiter", "min": 4, "max": 24, "step": 1, "default": 12 },
+    { "type": "text", "id": "badge_tags", "label": "Tags als Badge", "default": "Großformat,Neu,Topseller" },
+    { "type": "text", "id": "note", "label": "Hinweis unter Preis", "default": "inkl. MwSt., zzgl. Versand" },
+    { "type": "range", "id": "padding_top", "label": "Abstand oben", "min": 0, "max": 100, "step": 4, "default": 24, "unit": "px" },
+    { "type": "range", "id": "padding_bottom", "label": "Abstand unten", "min": 0, "max": 100, "step": 4, "default": 24, "unit": "px" }
+  ],
+  "blocks": [
+    { "type": "tab", "name": "Reiter", "settings": [
+      { "type": "text", "id": "label", "label": "Name", "default": "Holz" },
+      { "type": "collection", "id": "collection", "label": "Kollektion" },
+      { "type": "text", "id": "button_label", "label": "Knopf-Text" }
+    ] }
+  ],
+  "presets": [ { "name": "LC Fliesen nach Optik" } ]
+}
+{% endschema %}

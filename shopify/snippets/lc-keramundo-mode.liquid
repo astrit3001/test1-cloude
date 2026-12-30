@@ -1,0 +1,19 @@
+{%- liquid
+  assign tags = product.tags | join: '|' | downcase
+  assign vendor = product.vendor | downcase
+  if tags contains 'keramundo' or vendor == 'keramundo'
+    if product.tags contains 'Trennscheiben' or product.type == 'Trennscheiben'
+      echo 'disc'
+    elsif product.tags contains 'Bauchemie' or product.type == 'Bauchemie'
+      echo 'chem'
+    elsif product.price_max > 0 and product.description contains 'beträgt die Speditionsfracht deutschlandweit 100 €'
+      unless product.tags contains 'Preis auf Anfrage'
+        echo 'standard'
+      else
+        echo 'quote'
+      endunless
+    else
+      echo 'quote'
+    endif
+  endif
+-%}

@@ -1,0 +1,45 @@
+{%- doc -%}
+  Kleines Farbfeld vor dem Farbnamen in der Variantenauswahl (nur Option "Farbe").
+  Die Farbtöne sind Näherungswerte, maßgeblich ist die Farbtafel des Herstellers.
+
+  @param {string} option_name - Name der Option
+  @param {string} value - Name des Optionswerts
+{%- enddoc -%}
+{%- liquid
+  assign lc_dot = null
+  if option_name == 'Farbe'
+    case value
+      when 'White'
+        assign lc_dot = '#f2f2ef'
+      when 'Black'
+        assign lc_dot = '#1e1e1e'
+      when 'Anthracite'
+        assign lc_dot = '#3d4044'
+      when 'Sand'
+        assign lc_dot = '#d6c7a8'
+      when 'Grey'
+        assign lc_dot = '#8e9091'
+      when 'Light Grey'
+        assign lc_dot = '#c5c7c8'
+      when 'Taupe'
+        assign lc_dot = '#8a7c70'
+      when 'Weiß (RAL 9003)'
+        assign lc_dot = '#f4f4f1'
+      when 'Hellgrau (RAL 7035)'
+        assign lc_dot = '#cbd0cc'
+      when 'Grau (RAL 7037)'
+        assign lc_dot = '#7d7f7d'
+      when 'Graphit (RAL 7016)'
+        assign lc_dot = '#293133'
+      when 'Schwarz (RAL 9005)'
+        assign lc_dot = '#0e0e10'
+      when 'Beige (RAL 9001)'
+        assign lc_dot = '#e8dcc0'
+      when 'Mokka (RAL 1001)'
+        assign lc_dot = '#c2b078'
+    endcase
+  endif
+-%}
+{%- if lc_dot -%}
+  <span class="lc-color-dot" style="--lc-dot: {{ lc_dot }};" aria-hidden="true"></span>
+{%- endif -%}
