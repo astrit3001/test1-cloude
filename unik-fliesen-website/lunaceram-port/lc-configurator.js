@@ -2616,7 +2616,9 @@
         const items = this.lines().filter((l) => l.qty > 0 && l.price > 0).map((l) => ({ id: l.vid, quantity: l.qty }));
         if (!items.length) return;
         // Unik Fliesen: Warenkorb liegt im Shop LunaCeram, deshalb Warenkorb-Link statt /cart/add.js
-        window.open('https://lunaceram.com/cart/' + items.map((i) => i.id + ':' + i.quantity).join(',') + '?storefront=true', '_blank', 'noopener');
+        const menge = {};
+        items.forEach((i) => { menge[i.id] = (menge[i.id] || 0) + i.quantity; });
+        window.open('https://lunaceram.com/cart/' + Object.keys(menge).map((id) => id + ':' + menge[id]).join(',') + '?storefront=true', '_blank', 'noopener');
       }
     });
   }
