@@ -2006,6 +2006,15 @@
         const add = (label, sel, m2) => {
           if (!sel || !m2) return;
           const v = this.variant(sel);
+          // Palettenware (z. B. „46,08 m² je Palette“): der Preis gilt je Palette, Boden und Wand teilen sich die Paletten
+          const pm = String(v.t).match(/(\d+(?:,\d+)?)\s*m²\s*je Palette/i);
+          if (pm) {
+            const je = parseFloat(pm[1].replace(',', '.'));
+            let z = out.find((x) => x.pal && x.vid === v.id);
+            if (z) { z.m2 += m2; z.label += ' + ' + label; } else { z = { label, title: clean(sel.p.t), vt: v.t, vid: v.id, unit: 'Stk', price: v.p, area: false, pal: 1, m2 }; out.push(z); }
+            z.qty = Math.ceil((z.m2 * 1.1) / je); z.sum = z.qty * v.p;
+            return;
+          }
           const pc = v.a ? 0 : this.pieceM2(v.t + ' ' + sel.p.t);
           const qty = v.a ? this.need(m2) : (pc ? Math.ceil((m2 * 1.1) / pc) : 0);
           out.push({ label, title: clean(sel.p.t), vt: (v.t === 'Default Title' ? '' : v.t) + (pc ? (v.t === 'Default Title' ? '' : ' · ') + NUM.format(pc) + ' m² je Platte' : ''), vid: v.id, qty, unit: v.a ? 'm²' : 'Stk', price: v.p, sum: qty * v.p, area: v.a });
